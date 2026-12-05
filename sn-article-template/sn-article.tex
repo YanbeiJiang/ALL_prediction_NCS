@@ -53,9 +53,9 @@ marrow smear, examined in every patient, rarely enters such models.
 We asked how much local data a large language model (LLM) is worth
 along the clinical timeline, and what automatically measured marrow
 morphology adds.
-In 301 patients split by enrolment year, a routine external cohort of
-20 patients and an external cohort of 21 patients who all relapsed, we
-predicted Final Risk, day-19 and day-46 minimal residual disease (MRD),
+We studied 301 internal patients (300 with dated smears for temporal
+validation), 20 patients in a routine external cohort and 21 in an
+external relapse cohort. We predicted Final Risk, day-19 and day-46 minimal residual disease (MRD),
 relapse, event-free survival (EFS) and overall survival (OS) from six
 timeline-ordered feature sets available before any MRD assessment.
 Cell size, cytoplasm, chromatin, nucleoli and vacuoles were measured
@@ -65,16 +65,19 @@ images, and random forests and random survival forests received them
 as variables.
 An equal-weight ensemble of five LLMs matched random forests trained on
 about 50 local patients for Final Risk and 100 for day-19 MRD.
-Morphology improved the ensemble for all six targets.
-With it, the ensemble reached an AUROC of 0.95 for Final Risk and 0.81
+The selected morphology configurations increased the ensemble's point
+estimates for all six targets in the main internal test set.
+With morphology, the ensemble reached an AUROC of 0.95 for Final Risk and 0.81
 for day-19 MRD, close to fully trained forests (0.95 and 0.84), and
-C-indices of 0.71 for EFS and 0.72 for OS, whereas survival forests
-stayed at or below 0.61 with or without morphology.
+C-indices of 0.71 for EFS and 0.72 for OS, compared with 0.59 and 0.61
+for survival forests with morphology. For EFS, adding morphology to
+the same clinical inputs increased the ensemble's C-index by 0.032
+(95\% CI 0.004 to 0.063).
 In the relapse cohort, both approaches flagged only a minority of the
 children at diagnosis (29\% and 38\%).
-The LLM ensemble still ordered the time to relapse and to death
-(C-index 0.67 and 0.83), but the survival forests did not (0.40 and
-0.57, $P<0.01$ and $P<0.05$).
+With clinical inputs alone, the ensemble ranked time to relapse and
+death more accurately than the survival forest (C-indices 0.67 versus
+0.40 and 0.83 versus 0.57, respectively).
 LLMs given routine data and an automated morphology report can
 therefore be used before local data accrue, and they remain
 complementary to trained models afterwards.
@@ -236,10 +239,10 @@ for all six targets.
 accumulating local data.
 The LLM ensemble matched random forests trained on about 50 and 100
 local patients for Final Risk and day-19 MRD.
-For EFS and OS, locally trained survival forests did not reach it at
-any training size, with or without morphology, and in an external
-cohort in which every patient relapsed the LLM ensemble ordered the
-time to relapse and to death while the survival forests did not.
+For EFS and OS, the clinical-only survival forest had a lower mean
+C-index than the ensemble at every training size on Split~2. In an
+external cohort in which every patient relapsed, the ensemble also
+ranked time to relapse and death more accurately from clinical inputs alone.
 (\textit{iv})~A retrieval-based belief revision extended to censored
 survival outcomes, with narratives written by an LLM for physician
 review.
@@ -328,7 +331,8 @@ At each level we compare an equal-weight ensemble of five LLMs
 Qwen3.6-35B-A3B) with random forests (RF) and random survival forests
 (RSF) trained on patients from earlier enrolment years.
 The main internal test set is the 2018--19 enrolment cohort (Split~2,
-with 186 training and 114 test patients).
+with 186 training and 114 test patients, including 51 and 28 EFS
+events, respectively).
 The other two temporal splits are reported in Supplementary
 Table~\ref{tab:supp_decision}.
 Discrimination is measured by AUROC for classification and by
@@ -382,7 +386,7 @@ D19MRD $\geq 1\%$ & 42 (14.0\%) & 0 & 4 (19.0\%) \\
 D46MRD $\geq 0.01\%$ & 29 (9.7\%) & 1 & 0 \\
 \midrule
 \multicolumn{4}{l}{\textit{Survival endpoints}} \\
-EFS events & 75 (24.9\%) & 3 (15.0\%) & 21 (100\%) \\
+EFS events & 80 (26.6\%) & 3 (15.0\%) & 21 (100\%) \\
 OS events & 24 (8.0\%) & 1 (5.0\%) & 6 (28.6\%) \\
 \bottomrule
 \end{tabular}
@@ -459,8 +463,8 @@ protocols~\cite{[CITE:Borowitz2008],[CITE:Conter2010]}, the trained
 models had few local events to learn from.
 The Fudan relapse cohort showed the same pattern
 (Section~\ref{sec:external}).
-In Lianyungang, which had only three events, the RSF was ahead at most
-levels.
+In Lianyungang, which had three EFS events, the RSF had a higher EFS
+C-index than the ensemble at four of the six clinical feature levels.
 
 Relapse and D46 MRD stay close to chance.
 Neither approach exceeded an AUROC of 0.70 for either target at any
@@ -500,12 +504,15 @@ OS, and Fudan D46 MRD).}
 \label{sec:morph_results}
 %%--------------------------------------------------------------%%
 
-Adding morphology improved the LLM ensemble for all six targets in the
-2018--19 test set (Table~\ref{tab:main}).
+The selected morphology configurations gave higher point estimates
+for the LLM ensemble on all six targets in the 2018--19 test set
+(Table~\ref{tab:main}).
 The largest gain was for D46 MRD (AUROC 0.60 to 0.67), the target that
 clinical features alone left closest to chance.
-Only the gain for EFS (C-index 0.68 to 0.71) had a confidence interval
-that excluded zero.
+Only the EFS gain had a 95\% confidence interval above zero. Adding
+M1 to the same $\mathcal{F}_6$ clinical inputs increased the ensemble's
+C-index from 0.679 to 0.711 (paired difference $+0.032$, 95\% CI
+$+0.004$ to $+0.063$, $p=0.028$).
 The trained models gained little.
 With morphology they stayed within 0.01 of their clinical-only values
 for Final Risk, D19 MRD and OS and fell for the other three targets.
@@ -524,18 +531,21 @@ tested them on the same 2018--19 patients as the LLM ensemble
 (Fig.~\ref{fig:worth}).
 The LLM ensemble matched trained models built from about 50 patients
 for Final Risk and about 100 for D19 MRD.
-For EFS and OS the RSF stayed below the LLM ensemble at every training
-size, including all 186 training patients.
+For EFS and OS the mean C-index of the clinical-only RSF remained below
+that of the LLM ensemble at every training size, including all 186
+training patients.
 
 With all training data and with morphology added to both approaches
 (Table~\ref{tab:main}), the LLM ensemble was level with the RF for
 Final Risk and somewhat behind it for D19 MRD.
-It was ahead of the RSF for EFS (C-index 0.71 versus 0.58, $p=0.050$)
-and for OS (0.72 versus 0.61, not significant).
-Without morphology the differences pointed the same way but none was
-significant, and the survival differences also favoured the LLM
-ensemble in the other temporal splits where they could be estimated
-(Supplementary Table~\ref{tab:supp_decision}).
+For EFS, both methods used $\mathcal{F}_6$ and M1. The ensemble's
+C-index was 0.711 and the RSF's was 0.593 (paired difference $+0.118$,
+95\% CI $-0.011$ to $+0.239$, $p=0.069$). For OS, their C-indices
+were 0.72 and 0.61, respectively.
+With clinical inputs alone, EFS point estimates favoured the ensemble
+in Splits~1 and~2 and the RSF in Split~3 (0.584 versus 0.636, six
+events among 17 patients). All three paired confidence intervals
+included zero (Supplementary Table~\ref{tab:supp_decision}).
 The OS training sets contained only 8 and 13 deaths, which leaves a
 trained model little to learn from.
 
@@ -546,8 +556,8 @@ trained model little to learn from.
 worth.}
 Random forests (AUROC) and random survival forests (C-index) were
 trained on $m$ patients drawn at random from the 2015--17 enrolment
-years and evaluated on the 2018--19 test patients at the decision level
-$\mathcal{F}_6$.
+years and evaluated on the 2018--19 test patients using clinical
+features alone at $\mathcal{F}_6$.
 Each training size was repeated 20 times.
 Lines show the mean and bands the 10th to 90th percentile.
 The blue line and band show the LLM ensemble on the same patients with
@@ -620,9 +630,9 @@ Relapse & Internal & 0.631 & 0.663 & 0.623 & 0.613 & +0.051 [$-$0.164, +0.268] &
  & Lianyungang & 0.542 & 0.722 & 0.514 & 0.875 & $-$0.153 [$-$0.611, +0.316] & \\
  & Fudan$^{\S}$ & 29\% & 33\% & 38\% & 71\% & $-$38 [$-$57, $-$19]$^{*}$ & \\
 \addlinespace[2pt]
-EFS & Internal & 0.682 & 0.705 & 0.599 & 0.575 & +0.130 [+0.000, +0.261] & $>$186 \\
- & Lianyungang & 0.786 & 0.810 & 0.762 & 0.738 & +0.071 [$-$0.047, +0.234] & \\
- & Fudan & 0.665 & 0.702 & 0.404 & 0.591 & +0.111 [$-$0.080, +0.307] & \\
+EFS & Internal & 0.679 & 0.711 & 0.615 & 0.593 & +0.118 [$-$0.011, +0.239] & $>$186 \\
+ & Lianyungang & 0.762 & 0.810 & 0.619 & 0.667 & +0.143 [+0.000, +0.474] &  \\
+ & Fudan & 0.670 & 0.702 & 0.399 & 0.665 & +0.037 [$-$0.112, +0.197] &  \\
 \addlinespace[2pt]
 OS & Internal & 0.713 & 0.719 & 0.599 & 0.607 & +0.112 [$-$0.027, +0.264] & $>$186 \\
  & Lianyungang & \multicolumn{5}{l}{not evaluable (1 death)} & \\
@@ -636,11 +646,11 @@ OS & Internal & 0.713 & 0.719 & 0.599 & 0.607 & +0.112 [$-$0.027, +0.264] & $>$1
 \label{sec:external}
 %%--------------------------------------------------------------%%
 
-Applied without retraining to the 20 Lianyungang patients, both
-approaches transferred for Final Risk and EFS (Table~\ref{tab:main},
-Fig.~\ref{fig:external}a).
-With two relapses, three EFS events and one death, this routine series
-cannot test relapse, OS or MRD prediction.
+In the 20 Lianyungang patients, both approaches retained discrimination
+for Final Risk (Table~\ref{tab:main}, Fig.~\ref{fig:external}a).
+For EFS, the clinical-only C-indices were 0.762 for the ensemble and
+0.619 for the RSF, based on three events. This routine series had
+only two relapses and one death, limiting assessment of those outcomes.
 It does show how the relapse predictions behave at another hospital.
 The RF predicted relapse for 16 of the 18 patients who did not
 relapse, and the LLM ensemble for 4.
@@ -653,9 +663,9 @@ The LLM ensemble flagged 6 of the 21 children (29\%) and the RF 8
 (Supplementary Table~\ref{tab:relapse_detection}).
 Neither approach therefore identified most of these children at
 diagnosis.
-The LLM ensemble's predicted risk did, however, order the events.
-Its C-index was 0.67 for the time to relapse and 0.83 for death after
-relapse, against 0.40 and 0.57 for the RSF ($p=0.005$ and $p=0.028$).
+Using clinical features alone, the ensemble ranked time to relapse
+(C-index 0.670 versus 0.399 for the RSF, $p=0.004$) and death after
+relapse (0.83 versus 0.57, $p=0.028$).
 Children placed above the median risk by the LLM ensemble relapsed
 earlier (log-rank $p=0.037$, Fig.~\ref{fig:external}c), whereas the
 RSF's higher-risk group tended to relapse later ($p=0.078$,
@@ -665,8 +675,12 @@ Morphology profiles were obtained for 40 of the 41 external patients.
 With morphology the LLM ensemble improved in seven of the eight
 evaluable external comparisons (Supplementary
 Table~\ref{tab:morph_config_ext}).
-The survival forests gained more in the Fudan cohort, so with
-morphology the LLM ensemble stayed ahead but no longer significantly.
+In Fudan, the best EFS configurations yielded C-indices of 0.702 for
+the ensemble and 0.665 for the RSF (paired difference $+0.037$, 95\%
+CI $-0.112$ to $+0.197$). The RSF comparison with its clinical-only
+value of 0.399 changed both the clinical level ($\mathcal{F}_6$ to
+$\mathcal{F}_4$) and the morphology input (M2 available for 4 of 21
+children).
 With morphology the RF flagged 15 of the 21 Fudan children and the LLM
 ensemble 7.
 Because no Fudan patient was free of relapse, a higher detection rate
@@ -708,10 +722,11 @@ Revising RF probabilities towards the outcomes of the five most similar
 training cases (Methods) changed the classification AUROC in both
 directions, by at most about 0.07 in all test sets except the
 17-patient 2019 test set (Supplementary Table~\ref{tab:belief_revision}).
-For survival, a censoring-aware variant that replaces neighbour
-outcomes with a similarity-weighted Kaplan--Meier event probability
-gave small but consistent gains (mean C-index change $+0.006$ over 48
-comparisons, Wilcoxon $p=0.022$).
+For EFS, revision using the 24-month event probability estimated from
+the five neighbours increased the C-index in 17 of 30 comparisons across
+feature levels and test cohorts. The mean change was $-0.003$
+(Wilcoxon $p=0.805$). Across all 48 evaluable EFS and OS comparisons,
+the mean change was $+0.003$ ($p=0.141$).
 For each of the 17 patients in the 2019 test set and each
 classification target, an LLM (Gemini-4-Argon) then wrote a short
 narrative from the prediction, the decision-tree path and the
@@ -731,14 +746,15 @@ expected for several of them.
 With every decision made at the end of diagnostic work-up, before any
 MRD result, an ensemble of five LLMs matched random forests trained on
 about 50 and 100 local patients for Final Risk and D19 MRD.
-For EFS and OS, survival forests did not reach it with any available
-number of local patients.
-In an external cohort in which every patient relapsed, it ordered the
-time to relapse and to death and the trained survival forests did not.
+For EFS and OS, the ensemble's clinical-only C-index exceeded the
+mean of the survival forest learning curve throughout Split~2.
+In the external relapse cohort, the ensemble also ranked time to
+relapse and death more accurately than the clinical-only forest.
 A short automated report of the Day-1 marrow smear, given to the LLMs
 as text, improved the ensemble for every target and brought it level
 with fully trained random forests for Final Risk.
-The same measures added little to the trained models.
+The same measures added little to the trained models on the main
+internal test set.
 
 Prompted LLMs have outperformed conventional models trained on ten
 examples~\cite{[CITE:Zhu2026ClinicRealm]} but fallen well short of
@@ -746,8 +762,8 @@ models trained on full
 datasets~\cite{[CITE:ClinicalBench2026],[CITE:Brown2025JAMIA]}.
 Our learning curves place the crossover within a single disease, at
 about 50 patients for Final Risk and about 100 for D19 MRD, and beyond
-the available data for EFS and OS, where the training sets held only
-8 to 13 deaths.
+the available data for EFS and OS. The EFS learning curve in Split~2
+was based on 51 training events.
 The LLMs helped most where local events were scarce and where the case
 mix shifted, as in a referral series of relapsed patients.
 In both situations a locally trained model has little to learn from or
@@ -779,9 +795,10 @@ patient.
 A forest, by contrast, has to learn the role of each added variable
 from 186 training patients, which may explain why the same measures
 helped the trained models little in the internal test set.
-In the Fudan relapse cohort the survival forests gained more from
-morphology than the LLM ensemble did, a result that rests on 21
-patients and needs confirmation.
+In Fudan, the difference between the forest's clinical-only and best
+morphology configurations for EFS also reflected a change in clinical
+feature level. Only four children had the selected M2 profile, limiting
+what this comparison can establish about the contribution of morphology.
 
 Because all predictions were made before treatment response was
 measured, they show what can be anticipated from diagnostic data
@@ -806,12 +823,12 @@ molecular profiles~\cite{[CITE:Good2018],[CITE:Mosquera2024]}, which our
 routine feature set does not include.
 Adding such data at the right point of the timeline is the next step.
 
-Revising model probabilities with similar past cases gave small but
-consistent gains for survival and mixed results for classification.
-Retrieval helps when patients with similar features have similar
-outcomes, and it adds noise when they do not, as for relapse.
-Revising only when the neighbours' outcomes agree beyond a calibrated
-threshold would be a simple safeguard.
+Using five similar historical cases changed both classification and
+survival performance in either direction. For EFS, small gains in the
+two larger internal test sets were accompanied by a decrease in the
+17-patient 2019 test set. The average change across feature levels and
+cohorts was close to zero. Whether neighbourhood agreement identifies
+patients who benefit from revision requires independent testing.
 
 This study has several limitations.
 The internal cohort comes from a single institution, is smaller than
@@ -829,9 +846,11 @@ relapse is flagged and whether event times are ordered, but not
 whether patients who do not relapse are spared a false alarm.
 The confidence intervals of the external differences are wide, and
 larger, prospectively collected external cohorts are needed.
-Internally, the survival advantage of the LLM ensemble did not reach
-statistical significance in any single test set, and most of the
-morphology gains have confidence intervals that include zero.
+In all three internal test sets, the confidence interval for the
+clinical-only EFS difference between the ensemble and the RSF included
+zero. Morphology configurations were selected from twelve combinations
+within each test cohort. The reported intervals condition on that
+selection, and independent evaluation is needed to confirm the gains.
 The morphology measures are approximate.
 Cell types were not separated, so all nucleated cells on the
 diagnostic smear were treated as the leukaemic population, and batch
@@ -1020,7 +1039,10 @@ temperature~$0$ (greedy decoding, with the thinking mode of Qwen3.6
 disabled).
 The proprietary models were queried with the providers' default
 decoding settings (Gemini-4-Argon on 30 and 31 October 2026 and
-GPT-6.1-Sol on 31 October 2026).
+GPT-6.1-Sol on 31 October 2026). For the EFS reanalysis on 5 December
+2026, we regenerated the scores from GPT-6.1-Sol and the three
+open-weight models and used the previously recorded Gemini-4-Argon
+scores in the five-model ensemble.
 Because each classification output is a single hard label,
 classification performance of a single LLM is summarised by balanced
 accuracy, $\mathrm{BA}=\tfrac{1}{2}(\mathrm{TPR}+\mathrm{TNR})$, which
@@ -1073,7 +1095,11 @@ A single survival tree, the survival counterpart of the classification
 DT, was trained under the same protocol.
 EFS was the time from diagnosis to the first of relapse, induction
 failure or death, and OS was the time to death.
-Patients were censored at last follow-up.
+Patients without an event were censored at last follow-up. The
+30 November 2026 follow-up extract identified induction failure at one
+month in six internal patients. Five had previously been recorded as
+event-free and one as relapsing later. The revised internal cohort
+therefore contained 80 EFS events among 301 children.
 Evaluation used Harrell's C-index (Eq.~\ref{eq:cindex}), the IPCW
 time-dependent AUC (Eq.~\ref{eq:itauc}) at $t^*\in\{12,24,36\}$
 months, and the log-rank test on Kaplan--Meier curves split at the
@@ -1156,7 +1182,7 @@ retrieved by cosine similarity in the standardised feature space:
        {\|\mathbf{z}_i\|_2 \|\mathbf{z}_j\|_2}, \quad K = 5.
 \label{eq:rag}
 \end{equation}
-The RAG evidence probability is
+For classification, the neighbourhood event probability is
 \begin{equation}
 p_{\text{rag}} =
   \frac{\sum_{j \in \mathcal{N}(i)} s_j\, y_j}
@@ -1164,9 +1190,11 @@ p_{\text{rag}} =
 \label{eq:prag}
 \end{equation}
 where $s_j$ is the cosine similarity to neighbour $j$ and
-$y_j \in \{0,1\}$ is the binary task outcome (or event indicator
-for survival).
-The revised probability is
+$y_j \in \{0,1\}$ is the binary task outcome. For survival, we used
+$p_{\text{rag}}=1-\hat S_{\mathcal N(i)}(24~\text{months})$, where
+$\hat S$ is the Kaplan--Meier estimate from the five neighbours'
+follow-up times and event indicators, weighted by cosine similarity.
+The revised score is
 \begin{equation}
 p_{\text{rev}} = \alpha\, p_0 + (1-\alpha)\, p_{\text{rag}},
 \qquad
@@ -1175,7 +1203,10 @@ p_{\text{rev}} = \alpha\, p_0 + (1-\alpha)\, p_{\text{rag}},
 \end{equation}
 where $\alpha_\text{base}=0.6$ and
 $\bar{s} = \frac{1}{K}\sum_{j \in \mathcal{N}(i)} s_j$.
-For survival, $p_0$ is the min-max normalised RSF risk score.
+For survival, $p_0$ is the rank of the RSF score scaled to $[0,1]$
+within the test set. The two external cohorts were ranked together
+and evaluated separately. We evaluated the resulting score by
+Harrell's C-index.
 
 After belief revision, a prompt was submitted to Gemini-4-Argon
 (provider default decoding settings, 6 November 2026) to generate a
@@ -1237,6 +1268,10 @@ resamples, with two-sided $p$-values given by twice the smaller tail of
 the bootstrap distribution of the difference.
 Kaplan--Meier curves were compared by the log-rank test after splitting
 patients at the median predicted risk within each cohort.
+For retrieval, we summarised the paired change in C-index across
+feature levels and cohorts with its mean and a two-sided Wilcoxon
+signed-rank test. Comparisons reuse patients across levels and temporal
+splits, so these summaries are exploratory.
 Split~3 contains only 17 test patients (8 IR/HR, and 3 positives each
 for D19 MRD, D46 MRD and relapse), so its estimates are indicative
 only.
@@ -1287,6 +1322,7 @@ The authors declare no competing interests.
 
 \section{Supplementary tables}\label{sec:supp}
 \renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theHtable}{S\arabic{table}}
 \setcounter{table}{0}
 
 \begin{sidewaystable}
@@ -1493,11 +1529,11 @@ relapse and OS the time to death after relapse.
 \quad Fudan ($n$=21, 21) & \multicolumn{4}{l}{predicted to relapse: 6/21 (29\%) vs 8/21 (38\%)} & McNemar $p$=0.73 \\
 \addlinespace[2pt]
 \multicolumn{6}{@{}l}{\textit{EFS ($\mathcal{F}_6$)}} \\
-\quad Split 1 (2017--19) ($n$=201, 43) & 0.609 [0.529, 0.694] & 0.557 [0.476, 0.641] & -- & -- & rank mean 0.608 \\
-\quad Split 2 (2018--19) ($n$=114, 25) & 0.682 [0.579, 0.782] & 0.599 [0.479, 0.720] & -- & -- & rank mean 0.673 \\
-\quad Split 3 (2019) ($n$=17, 5) & 0.728 [0.476, 0.927] & 0.676 [0.429, 0.894] & -- & -- & rank mean 0.706 \\
-\quad Lianyungang ($n$=20, 3) & 0.786 [0.500, 1.000] & 0.762 [0.494, 1.000] & -- & -- & rank mean 0.809 \\
-\quad Fudan ($n$=21, 21) & 0.665 [0.513, 0.799] & 0.404 [0.204, 0.606] & -- & -- & rank mean 0.692 \\
+\quad Split 1 (2017--19) ($n$=201, 48) & 0.597 [0.514, 0.685] & 0.559 [0.484, 0.640] & -- & -- & rank mean 0.598 \\
+\quad Split 2 (2018--19) ($n$=114, 28) & 0.679 [0.575, 0.780] & 0.615 [0.513, 0.717] & -- & -- & rank mean 0.673 \\
+\quad Split 3 (2019) ($n$=17, 6) & 0.584 [0.296, 0.861] & 0.636 [0.366, 0.875] & -- & -- & rank mean 0.591 \\
+\quad Lianyungang ($n$=20, 3) & 0.762 [0.500, 1.000] & 0.619 [0.167, 1.000] & -- & -- & rank mean 0.714 \\
+\quad Fudan ($n$=21, 21) & 0.670 [0.510, 0.809] & 0.399 [0.218, 0.588] & -- & -- & rank mean 0.655 \\
 \addlinespace[2pt]
 \multicolumn{6}{@{}l}{\textit{OS ($\mathcal{F}_6$)}} \\
 \quad Split 1 (2017--19) ($n$=201, 15) & 0.680 [0.532, 0.816] & 0.616 [0.465, 0.761] & -- & -- & rank mean 0.682 \\
@@ -1612,8 +1648,8 @@ D46 MRD & LLM & $\mathcal{F}_5$ + M2 & 90/113 & 0.599 & 0.667 & +0.069 [$-$0.025
 Relapse & LLM & $\mathcal{F}_6$ + M1 & 90/113 & 0.631 & 0.663 & +0.032 [$-$0.079, +0.138] \\
  & RF & $\mathcal{F}_6$ + M3 & 110/113 & 0.623 & 0.613 & $-$0.010 [$-$0.165, +0.159] \\
 \addlinespace[2pt]
-EFS & LLM & $\mathcal{F}_6$ + M1 & 90/114 & 0.682 & 0.705 & +0.023 [+0.001, +0.047]$^{*}$ \\
- & RSF & $\mathcal{F}_6$ + M1 & 90/114 & 0.599 & 0.575 & $-$0.025 [$-$0.152, +0.102] \\
+EFS & LLM & $\mathcal{F}_6$ + M1 & 90/114 & 0.679 & 0.711 & +0.032 [+0.004, +0.063]$^{*}$ \\
+ & RSF & $\mathcal{F}_6$ + M1 & 90/114 & 0.615 & 0.593 & $-$0.022 [$-$0.149, +0.108] \\
 \addlinespace[2pt]
 OS & LLM & $\mathcal{F}_5$ + M3 & 111/114 & 0.713 & 0.719 & +0.006 [$-$0.037, +0.050] \\
  & RSF & $\mathcal{F}_6$ + M3 & 111/114 & 0.599 & 0.607 & +0.008 [$-$0.131, +0.144] \\
@@ -1652,10 +1688,10 @@ Relapse & Lianyungang & LLM & $\mathcal{F}_3$ + M3 & 19/20 & 0.542 & 0.722 & +0.
  & Fudan & LLM & $\mathcal{F}_6$ + M3 & 21/21 & 29\% & 33\% & +0.048 [$-$0.095, +0.190] \\
  &  & RF & $\mathcal{F}_6$ + M2 & 4/21 & 38\% & 71\% & +0.333 [+0.143, +0.525]$^{*}$ \\
 \addlinespace[2pt]
-EFS & Lianyungang & LLM & $\mathcal{F}_6$ + M1 & 8/20 & 0.786 & 0.810 & +0.024 [+0.000, +0.111] \\
- &  & RSF & $\mathcal{F}_5$ + M2 & 7/20 & 0.762 & 0.738 & $-$0.024 [$-$0.164, +0.067] \\
- & Fudan & LLM & $\mathcal{F}_6$ + M1 & 5/21 & 0.665 & 0.702 & +0.037 [$-$0.015, +0.101] \\
- &  & RSF & $\mathcal{F}_4$ + M3 & 21/21 & 0.404 & 0.591 & +0.187 [+0.000, +0.414] \\
+EFS & Lianyungang & LLM & $\mathcal{F}_6$ + M1 & 8/20 & 0.762 & 0.810 & +0.048 [+0.000, +0.125] \\
+ &  & RSF & $\mathcal{F}_5$ + M2 & 7/20 & 0.619 & 0.667 & +0.048 [$-$0.056, +0.161] \\
+ & Fudan & LLM & $\mathcal{F}_6$ + M1 & 5/21 & 0.670 & 0.702 & +0.032 [$-$0.031, +0.112] \\
+ &  & RSF & $\mathcal{F}_4$ + M2 & 4/21 & 0.399 & 0.665 & +0.266 [+0.130, +0.425]$^{*}$ \\
 \addlinespace[2pt]
 OS & Fudan & LLM & $\mathcal{F}_6$ + M3 & 21/21 & 0.833 & 0.857 & +0.024 [$-$0.041, +0.114] \\
  &  & RSF & $\mathcal{F}_4$ + M3 & 21/21 & 0.571 & 0.771 & +0.200 [$-$0.059, +0.495] \\
@@ -1686,12 +1722,12 @@ $\mathcal{F}_4$ & 0.835 & 0.831 & 0.835 & 0.591 & 0.837 & $\mathcal{F}_4$ & \tex
 $\mathcal{F}_5$ & 0.888 & 0.834 & 0.854 & 0.823 & 0.845 & $\mathcal{F}_5$ & 0.526 & 0.532 & 0.558 & 0.554 & 0.504 \\
 $\mathcal{F}_6$ & \textbf{0.895} & \textbf{0.874} & \textbf{0.891} & \textbf{0.848} & \textbf{0.882} & $\mathcal{F}_6$ & 0.539 & 0.547 & 0.552 & \textbf{0.643} & 0.546 \\
 \multicolumn{6}{l}{\textit{D19 MRD (BA)}} & \multicolumn{6}{l}{\textit{EFS (C-index)}} \\
-$\mathcal{F}_1$ & 0.514 & 0.548 & 0.543 & 0.564 & 0.531 & $\mathcal{F}_1$ & 0.595 & 0.606 & 0.591 & 0.584 & 0.573 \\
-$\mathcal{F}_2$ & 0.544 & 0.536 & 0.555 & 0.479 & 0.521 & $\mathcal{F}_2$ & 0.614 & 0.605 & 0.598 & 0.522 & 0.561 \\
-$\mathcal{F}_3$ & 0.650 & 0.629 & 0.599 & 0.484 & 0.557 & $\mathcal{F}_3$ & 0.603 & 0.590 & 0.614 & 0.545 & 0.537 \\
-$\mathcal{F}_4$ & 0.647 & 0.602 & 0.597 & 0.488 & 0.520 & $\mathcal{F}_4$ & 0.605 & 0.608 & 0.614 & 0.526 & 0.561 \\
-$\mathcal{F}_5$ & \textbf{0.693} & 0.648 & 0.620 & \textbf{0.567} & \textbf{0.605} & $\mathcal{F}_5$ & 0.632 & 0.639 & 0.583 & 0.604 & 0.542 \\
-$\mathcal{F}_6$ & \textbf{0.693} & \textbf{0.661} & \textbf{0.652} & 0.548 & 0.581 & $\mathcal{F}_6$ & \textbf{0.644} & \textbf{0.647} & \textbf{0.630} & \textbf{0.621} & \textbf{0.581} \\
+$\mathcal{F}_1$ & 0.514 & 0.548 & 0.543 & 0.564 & 0.531 & $\mathcal{F}_1$ & 0.569 & 0.601 & 0.586 & 0.595 & \textbf{0.580} \\
+$\mathcal{F}_2$ & 0.544 & 0.536 & 0.555 & 0.479 & 0.521 & $\mathcal{F}_2$ & 0.583 & 0.598 & 0.597 & 0.528 & 0.555 \\
+$\mathcal{F}_3$ & 0.650 & 0.629 & 0.599 & 0.484 & 0.557 & $\mathcal{F}_3$ & 0.596 & 0.583 & 0.621 & 0.558 & 0.554 \\
+$\mathcal{F}_4$ & 0.647 & 0.602 & 0.597 & 0.488 & 0.520 & $\mathcal{F}_4$ & 0.606 & 0.604 & 0.612 & 0.552 & 0.561 \\
+$\mathcal{F}_5$ & \textbf{0.693} & 0.648 & 0.620 & \textbf{0.567} & \textbf{0.605} & $\mathcal{F}_5$ & 0.620 & 0.637 & 0.587 & 0.594 & 0.563 \\
+$\mathcal{F}_6$ & \textbf{0.693} & \textbf{0.661} & \textbf{0.652} & 0.548 & 0.581 & $\mathcal{F}_6$ & \textbf{0.637} & \textbf{0.642} & \textbf{0.633} & \textbf{0.612} & 0.564 \\
 \multicolumn{6}{l}{\textit{D46 MRD (BA)}} & \multicolumn{6}{l}{\textit{OS (C-index)}} \\
 $\mathcal{F}_1$ & 0.523 & 0.497 & 0.486 & \textbf{0.542} & 0.501 & $\mathcal{F}_1$ & 0.666 & 0.692 & 0.648 & 0.652 & 0.661 \\
 $\mathcal{F}_2$ & 0.516 & 0.514 & 0.475 & 0.501 & 0.495 & $\mathcal{F}_2$ & 0.645 & 0.686 & 0.702 & 0.550 & 0.634 \\
@@ -1740,12 +1776,12 @@ $\mathcal{F}_4$ & 0.500 & 0.389 & 0.639 & \textbf{0.583} & 0.722 & 0.000 & 0.095
 $\mathcal{F}_5$ & 0.500 & \textbf{0.694} & 0.639 & 0.389 & \textbf{0.750} & 0.000 & \textbf{0.333} & 0.381 & 0.762 & 0.143 \\
 $\mathcal{F}_6$ & \textbf{0.694} & 0.611 & 0.611 & 0.417 & 0.667 & \textbf{0.095} & 0.238 & \textbf{0.476} & 0.762 & \textbf{0.190} \\
 \multicolumn{11}{l}{\textit{EFS (C-index, Fudan: time to relapse)}} \\
-$\mathcal{F}_1$ & \textbf{0.786} & 0.559 & 0.595 & 0.488 & 0.583 & 0.685 & \textbf{0.712} & 0.704 & \textbf{0.677} & \textbf{0.653} \\
-$\mathcal{F}_2$ & 0.595 & 0.726 & 0.500 & 0.548 & 0.619 & \textbf{0.700} & 0.640 & \textbf{0.712} & 0.483 & 0.645 \\
-$\mathcal{F}_3$ & 0.583 & 0.667 & 0.559 & 0.619 & 0.655 & 0.638 & 0.685 & 0.653 & 0.539 & 0.643 \\
-$\mathcal{F}_4$ & 0.607 & \textbf{0.786} & 0.559 & 0.619 & 0.655 & 0.692 & 0.623 & 0.653 & 0.539 & 0.643 \\
-$\mathcal{F}_5$ & 0.619 & 0.774 & 0.583 & 0.571 & 0.500 & 0.640 & 0.618 & 0.643 & 0.596 & 0.539 \\
-$\mathcal{F}_6$ & 0.702 & 0.702 & \textbf{0.750} & \textbf{0.750} & \textbf{0.667} & 0.670 & 0.599 & 0.581 & 0.633 & 0.603 \\
+$\mathcal{F}_1$ & \textbf{0.798} & 0.559 & 0.583 & 0.619 & 0.583 & \textbf{0.700} & \textbf{0.712} & 0.700 & \textbf{0.650} & \textbf{0.653} \\
+$\mathcal{F}_2$ & 0.714 & 0.726 & 0.488 & 0.536 & 0.607 & 0.695 & 0.640 & \textbf{0.702} & 0.468 & 0.616 \\
+$\mathcal{F}_3$ & 0.619 & 0.667 & 0.571 & 0.595 & 0.643 & 0.655 & 0.685 & 0.700 & 0.584 & 0.628 \\
+$\mathcal{F}_4$ & 0.643 & \textbf{0.786} & 0.559 & 0.595 & 0.643 & 0.697 & 0.623 & 0.700 & 0.599 & 0.640 \\
+$\mathcal{F}_5$ & 0.607 & 0.774 & 0.583 & 0.571 & 0.500 & 0.633 & 0.618 & 0.635 & 0.574 & 0.539 \\
+$\mathcal{F}_6$ & 0.595 & 0.702 & \textbf{0.750} & \textbf{0.762} & \textbf{0.679} & 0.648 & 0.599 & 0.594 & 0.611 & 0.635 \\
 \multicolumn{11}{l}{\textit{OS (C-index, Fudan: death after relapse)}} \\
 $\mathcal{F}_1$ & n.e. & n.e. & n.e. & n.e. & n.e. & 0.743 & 0.700 & 0.757 & \textbf{0.724} & 0.662 \\
 $\mathcal{F}_2$ & n.e. & n.e. & n.e. & n.e. & n.e. & 0.719 & 0.662 & 0.733 & 0.567 & 0.671 \\
@@ -1807,12 +1843,12 @@ $\mathcal{F}_4$ & 0.540 & \textbf{0.564} & 0.411 & 0.471 & 0.286 & 0.036 \\
 $\mathcal{F}_5$ & 0.527 & 0.509 & 0.411 & 0.616 & 0.286 & 0.191 \\
 $\mathcal{F}_6$ & 0.532 & 0.542 & 0.411 & \textbf{0.624} & \textbf{0.559} & 0.417 \\
 \multicolumn{7}{l}{\textit{EFS (DT / RSF C-index)}} \\
-$\mathcal{F}_1$ & 0.468 & 0.532 & 0.443 & \textbf{0.610} & \textbf{0.691} & \textbf{0.706} \\
-$\mathcal{F}_2$ & 0.482 & 0.516 & \textbf{0.501} & 0.597 & 0.529 & 0.559 \\
-$\mathcal{F}_3$ & 0.527 & 0.542 & 0.477 & 0.552 & 0.390 & 0.500 \\
-$\mathcal{F}_4$ & \textbf{0.546} & 0.520 & 0.482 & 0.533 & 0.426 & 0.485 \\
-$\mathcal{F}_5$ & 0.514 & 0.530 & 0.490 & 0.584 & 0.390 & 0.559 \\
-$\mathcal{F}_6$ & 0.488 & \textbf{0.557} & 0.485 & 0.599 & 0.390 & 0.676 \\
+$\mathcal{F}_1$ & 0.452 & 0.527 & 0.498 & \textbf{0.648} & 0.669 & 0.740 \\
+$\mathcal{F}_2$ & 0.474 & 0.506 & 0.522 & 0.606 & \textbf{0.701} & \textbf{0.753} \\
+$\mathcal{F}_3$ & 0.518 & 0.539 & 0.431 & 0.614 & 0.695 & 0.493 \\
+$\mathcal{F}_4$ & \textbf{0.535} & 0.517 & \textbf{0.582} & 0.552 & 0.396 & 0.468 \\
+$\mathcal{F}_5$ & 0.514 & 0.527 & 0.444 & 0.627 & 0.688 & 0.506 \\
+$\mathcal{F}_6$ & 0.490 & \textbf{0.559} & 0.444 & 0.615 & 0.669 & 0.636 \\
 \multicolumn{7}{l}{\textit{OS (DT / RSF C-index)}} \\
 $\mathcal{F}_1$ & 0.541 & \textbf{0.688} & 0.531 & 0.497 & n.e. & n.e. \\
 $\mathcal{F}_2$ & 0.467 & 0.651 & \textbf{0.541} & 0.540 & n.e. & n.e. \\
@@ -1874,12 +1910,12 @@ $\mathcal{F}_4$ & 0.667 & 0.556 & n.e. & n.e. \\
 $\mathcal{F}_5$ & 0.472 & 0.708 & n.e. & n.e. \\
 $\mathcal{F}_6$ & 0.528 & 0.514 & n.e. & n.e. \\
 \multicolumn{5}{l}{\textit{EFS (survival tree / RSF C-index, Fudan: time to relapse)}} \\
-$\mathcal{F}_1$ & \textbf{0.667} & 0.762 & 0.483 & 0.562 \\
-$\mathcal{F}_2$ & \textbf{0.667} & 0.738 & 0.517 & \textbf{0.586} \\
-$\mathcal{F}_3$ & 0.512 & \textbf{0.833} & 0.475 & 0.493 \\
-$\mathcal{F}_4$ & 0.559 & 0.643 & \textbf{0.571} & 0.542 \\
-$\mathcal{F}_5$ & 0.488 & 0.667 & 0.438 & 0.497 \\
-$\mathcal{F}_6$ & 0.488 & 0.762 & 0.438 & 0.404 \\
+$\mathcal{F}_1$ & 0.619 & \textbf{0.786} & 0.397 & 0.537 \\
+$\mathcal{F}_2$ & \textbf{0.750} & 0.762 & 0.443 & \textbf{0.601} \\
+$\mathcal{F}_3$ & 0.738 & \textbf{0.786} & 0.490 & 0.502 \\
+$\mathcal{F}_4$ & 0.631 & 0.643 & \textbf{0.611} & 0.497 \\
+$\mathcal{F}_5$ & 0.667 & 0.714 & 0.493 & 0.468 \\
+$\mathcal{F}_6$ & 0.691 & 0.619 & 0.433 & 0.399 \\
 \multicolumn{5}{l}{\textit{OS (survival tree / RSF C-index, Fudan: death after relapse)}} \\
 $\mathcal{F}_1$ & n.e. & n.e. & \textbf{0.705} & \textbf{0.686} \\
 $\mathcal{F}_2$ & n.e. & n.e. & 0.676 & 0.610 \\
@@ -1914,6 +1950,7 @@ events (OS in the 2019 test split and in Lianyungang).}
 \label{tab:belief_revision}
 \centering
 \small
+\renewcommand{\arraystretch}{0.88}
 \setlength{\tabcolsep}{7pt}
 \begin{tabular}{@{}ll ccc@{}}
 \toprule
@@ -1934,9 +1971,9 @@ Relapse & Split~2 & 0.624 & 0.562 & $-0.062$ \\
 Relapse & Split~3 & 0.417 & 0.524 & $+0.107$ \\
 \addlinespace[2pt]
 \multicolumn{5}{l}{\quad\textit{Survival endpoints (C-index, RSF base vs KM revision)}} \\
-EFS & Split~1 & 0.557 & 0.566 & $+0.008$ \\
-EFS & Split~2 & 0.599 & 0.594 & $-0.005$ \\
-EFS & Split~3 & 0.676 & 0.676 & $+0.000$ \\
+EFS & Split~1 & 0.559 & 0.567 & $+0.008$ \\
+EFS & Split~2 & 0.615 & 0.619 & $+0.004$ \\
+EFS & Split~3 & 0.636 & 0.597 & $-0.039$ \\
 OS & Split~1 & 0.616 & 0.632 & $+0.017$ \\
 OS & Split~2 & 0.599 & 0.600 & $+0.001$ \\
 OS & Split~3 & \multicolumn{3}{c}{n.e.} \\
@@ -1952,8 +1989,8 @@ Relapse & Lianyungang & 0.514 & 0.528 & $+0.014$ \\
 Relapse & Fudan & \multicolumn{3}{c}{$\dagger$ (all relapsed)} \\
 \addlinespace[2pt]
 \multicolumn{5}{l}{\quad\textit{Survival endpoints (C-index, RSF base vs KM revision)}} \\
-EFS & Lianyungang & 0.762 & 0.714 & $-0.048$ \\
-EFS & Fudan & 0.404 & 0.443 & $+0.039$ \\
+EFS & Lianyungang & 0.619 & 0.595 & $-0.024$ \\
+EFS & Fudan & 0.399 & 0.404 & $+0.005$ \\
 OS & Lianyungang & \multicolumn{3}{c}{n.e.} \\
 OS & Fudan & 0.571 & 0.610 & $+0.038$ \\
 \bottomrule
