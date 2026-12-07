@@ -407,11 +407,14 @@ MRD assessment, so MRD is never an input.
 tested on later years (three temporal splits) and, without retraining,
 on two external cohorts, the Lianyungang cohort and the Fudan relapse
 cohort, in which every patient relapsed.
-\textbf{c,}~At each level, predictions come either from five LLMs
-combined with equal weights or from decision trees, random forests and
-random survival forests trained on the accumulating case database.
-Retrieval of similar past cases revises the trained models'
-probabilities and grounds a clinical narrative written by an LLM.}
+\textbf{c,}~Five LLMs provide an equal-weight ensemble prediction at
+each level. Decision trees (DT), random forests (RF) and random
+survival forests (RSF) learn from the accumulating case database.
+In this branch, outcomes of the five most similar training cases
+inform revision of RF classification probabilities and RSF survival
+risk scores. For the four classification targets at $\mathcal{F}_6$
+in the 2019 test set, an LLM uses the RF prediction, DT path and
+retrieved cases to write a clinical narrative.}
 \label{fig:overview}
 \end{figure}
 
