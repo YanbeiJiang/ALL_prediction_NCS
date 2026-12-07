@@ -322,19 +322,25 @@ admission to fusion genes, karyotype and FISH at Day~7--10
 (Supplementary Table~\ref{tab:featurelist}).
 All six targets are predicted at the pre-specified decision level
 $\mathcal{F}_6$.
-At each level we compare an equal-weight ensemble of five LLMs
-(GPT-6.1-Sol, Gemini-4-Argon, Gemma-4-31B-it, InternVL3.5-30B-A3B and
-Qwen3.6-35B-A3B) with random forests (RF) and random survival forests
-(RSF) trained on patients from earlier enrolment years.
-The main internal test set is the 2018--19 enrolment cohort (Split~2,
-with 186 training and 114 test patients, including 51 and 28 EFS
-events, respectively).
-The other two temporal splits are reported in Supplementary
-Table~\ref{tab:supp_decision}.
-Discrimination is measured by AUROC for classification and by
-Harrell's C-index for survival.
-For classification, the LLM ensemble's score is the fraction of the
-five models that predict the positive class.
+
+At each feature level, five LLMs used their pretrained weights to
+predict each patient's outcomes directly (Fig.~\ref{fig:overview}a).
+The models were GPT-6.1-Sol, Gemini-4-Argon, Gemma-4-31B-it,
+InternVL3.5-30B-A3B and Qwen3.6-35B-A3B.
+We gave each valid response equal weight. For the four classification
+targets, the ensemble score was the fraction of votes for the positive
+class. For EFS and OS, we averaged the predicted event probabilities
+for each endpoint.
+
+For the same feature levels, we trained random forests (RF) for the
+four classification targets and random survival forests (RSF) for EFS
+and OS (Fig.~\ref{fig:overview}b). In the main temporal split
+(Split~2), we used the 2015--17 cohort for forest training (186
+patients, 51 EFS events). We evaluated both the forests and the LLM
+ensemble on the 2018--19 cohort (114 patients, 28 EFS events), using
+AUROC for classification and Harrell's C-index for survival.
+Supplementary Table~\ref{tab:supp_decision} gives the results for the
+other two temporal splits.
 
 From $\mathcal{F}_3$ onward, each level can be combined with the
 morphology of the Day-1 marrow smear ($+$M, Methods).
@@ -392,25 +398,24 @@ OS events & 24 (8.0\%) & 1 (5.0\%) & 6 (28.6\%) \\
 \centering
 \includegraphics[width=\textwidth]{fig1_design}
 \caption{\textbf{Study design along three timelines.}
-\textbf{a,}~Six feature levels follow the clinical order of data
-acquisition from admission (Day~0) to the end of diagnostic work-up
-(Day~7--10).
-Five are strictly nested and $\mathcal{F}_4$ is a Day-1 branch of
-$\mathcal{F}_3$.
-All six targets are predicted from $\mathcal{F}_6$, before the first
-MRD assessment, so MRD is never an input.
-\textbf{b,}~Trained models learn from earlier enrolment years and are
-tested on later years (three temporal splits) and, without retraining,
-on two external cohorts, the Lianyungang cohort and the Fudan relapse
-cohort, in which every patient relapsed.
-\textbf{c,}~Five LLMs provide an equal-weight ensemble prediction at
-each level. Decision trees (DT), random forests (RF) and random
-survival forests (RSF) learn from the accumulating case database.
-In this branch, outcomes of the five most similar training cases
-inform revision of RF classification probabilities and RSF survival
-risk scores. For the four classification targets at $\mathcal{F}_6$
-in the 2019 test set, an LLM uses the RF prediction, DT path and
-retrieved cases to write a clinical narrative.}
+Both approaches use the same six feature levels from admission to
+Day~7--10. Five levels are nested, and $\mathcal{F}_4$ is a Day-1
+branch of $\mathcal{F}_3$. The decision level for all six targets is
+$\mathcal{F}_6$, before the first MRD assessment.
+\textbf{a,}~Five pretrained LLMs score each patient directly.
+Their equally weighted responses yield a positive-vote fraction for
+classification and a mean event probability for each survival endpoint.
+\textbf{b,}~Random forests (RF) predict the four classification targets,
+and random survival forests (RSF) estimate EFS and OS risk.
+The three temporal splits use earlier years for forest training and
+later years for testing. Both approaches use the same test patients.
+For external testing, we fitted the forests to the full internal
+cohort and evaluated performance separately in Lianyungang and Fudan.
+\textbf{c,}~In the forest branch, outcomes of the five most similar
+training cases inform revision of RF probabilities or RSF risk scores.
+For the four classification targets at $\mathcal{F}_6$ in the 2019
+test set, an LLM draws on the RF prediction, a decision tree (DT)
+path and the retrieved cases to write a clinical narrative.}
 \label{fig:overview}
 \end{figure}
 
