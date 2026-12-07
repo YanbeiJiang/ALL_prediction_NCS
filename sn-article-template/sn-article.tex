@@ -247,8 +247,8 @@ Retrieval-augmented clinical prediction~\cite{[CITE:ChenPSB2026],[CITE:Datta2026
 \section{Results}\label{sec:results}
 %%==============================================================%%
 
-\subsection{Cohorts and timeline-aligned design}
-\label{sec:cohort}
+\subsection{Cohorts and prediction across the diagnostic timeline}
+\label{sec:cohort}\label{sec:when}
 
 The internal cohort comprised 301 children with ALL treated at
 [HOSPITAL NAME] between 2015 and 2019 (Table~\ref{tab:cohort}).
@@ -271,8 +271,8 @@ Six feature levels $\mathcal{F}_1$--$\mathcal{F}_6$ follow the order
 in which data become available, from white blood cell count and age at
 admission to fusion genes, karyotype and FISH at Day~7--10
 (Supplementary Table~\ref{tab:featurelist}).
-All six targets are predicted at the pre-specified decision level
-$\mathcal{F}_6$.
+We evaluated all six targets at each clinical feature level, with
+$\mathcal{F}_6$ as the prespecified decision level.
 
 We compared five individual LLMs at the decision level using the 2015--17 cohort. GPT-6.1-Sol had the highest overall development score across the six targets (Methods, Supplementary Table~\ref{tab:llm_selection}).
 For each patient it returned one label for each classification target and one event probability for each survival endpoint. The four classification scores are balanced accuracies, equivalent to AUROC when applied to a binary prediction.
@@ -282,17 +282,6 @@ The training and test years were 2015--16 and 2017--19 (Split~1), 2015--17 and 2
 At each feature level, random forests (RF) predicted the four classification targets and random survival forests (RSF) predicted EFS and OS.
 Split~2 provided 186 training patients (51 EFS events) and held out both years following the LLM selection cohort (114 children, 28 EFS events). For this primary comparison, GPT-6.1-Sol and the forests used the same eligible patients for each target.
 We report RF continuous-score AUROC and balanced accuracy at the training-prevalence threshold, and Harrell's C-index for survival. Supplementary Table~\ref{tab:supp_decision} gives results for Splits~1 and~3.
-
-From $\mathcal{F}_3$ onward, each level can be combined with the
-morphology of the Day-1 marrow smear ($+$M, Methods).
-An automated pipeline segmented the nucleated cells on the smear
-images, measured their size, cytoplasm, chromatin, nucleoli and
-vacuoles, and summarised them as a morphology profile for each patient.
-The M3 profile was available for 293 of the 300 internal patients in the temporal splits and for 40 of the 41 external patients. Coverage depended on the morphology version (Methods).
-The LLMs received a short text report alongside the clinical features. The forests received the numerical descriptors for that morphology version.
-Predictions with morphology also use only data available by
-Day~7--10.
-The same pipeline was applied to the external smears (Methods).
 
 \begin{table}[ht]
 \caption{Cohort characteristics and prediction target distributions.
@@ -355,14 +344,7 @@ path and the retrieved cases to write a clinical narrative.}
 \label{fig:overview}
 \end{figure}
 
-%%--------------------------------------------------------------%%
-\subsection{What becomes predictable, and when}
-\label{sec:when}
-%%--------------------------------------------------------------%%
-
-Figure~\ref{fig:when} shows how discrimination changed as clinical information accumulated. Supplementary Tables~\ref{tab:llm_holdout_levels}, \ref{tab:phase1_full} and~\ref{tab:phase1_ext} give the six-level results for all five LLMs.
-
-Final Risk was closely related to Initial Risk. With age and white blood cell count alone, GPT-6.1-Sol had a balanced accuracy of 0.802 and the RF an AUROC of 0.872. These rose to 0.891 and 0.950 at $\mathcal{F}_5$, when Initial Risk became available.
+In the 2018--19 test cohort, GPT-6.1-Sol predicted Final Risk with a balanced accuracy of 0.802 using only age and white blood cell count at admission. The RF had an AUROC of 0.872 with the same inputs (Fig.~\ref{fig:when}a,d). When Initial Risk became available at $\mathcal{F}_5$, balanced accuracy for GPT rose to 0.891 and AUROC for the RF to 0.950.
 At $\mathcal{F}_6$, on the same classification scale, balanced accuracy was 0.909 for GPT, 0.899 for the RF and 0.906 for Initial Risk alone. Across the internal cohort, Initial Risk reproduced Final Risk in 90.7\% of children. Adding the two protocol MRD thresholds reproduced Final Risk in 299 of 301. Of the 28 initially low-risk patients who were upgraded, 26 were MRD-positive.
 
 For day-19 MRD, the RF AUROC rose from 0.505 at $\mathcal{F}_2$ to 0.791 at $\mathcal{F}_3$ when flow cytometry entered. GPT improved more gradually, from 0.604 to 0.642 and then to 0.768 at $\mathcal{F}_5$. At $\mathcal{F}_6$ the values were 0.763 for GPT and 0.834 for the RF. External evaluation was limited to four positive patients at Fudan, where both values were below 0.50 at $\mathcal{F}_6$.
@@ -371,6 +353,7 @@ For survival, the clearest separation was at $\mathcal{F}_6$. The EFS C-index wa
 The ordering also varied with the available inputs. At $\mathcal{F}_1$, for example, the RSF's EFS C-index was 0.648 and GPT's was 0.579.
 
 Day-46 MRD and relapse remained difficult. At $\mathcal{F}_6$ GPT's balanced accuracies were 0.628 and 0.562, and the RF AUROCs were 0.697 and 0.623. Neither method exceeded 0.70 at any clinical feature level for either target in the internal test cohort.
+Supplementary Tables~\ref{tab:llm_holdout_levels}, \ref{tab:phase1_full} and~\ref{tab:phase1_ext} give the six-level results for all five LLMs.
 
 \begin{figure}[t]
 \centering
@@ -387,6 +370,17 @@ In Fudan, italic percentages give the proportion of relapsed children flagged at
 \subsection{Incremental value of automated marrow morphology}
 \label{sec:morph_results}
 %%--------------------------------------------------------------%%
+
+From $\mathcal{F}_3$ onward, each level can be combined with the
+morphology of the Day-1 marrow smear ($+$M, Methods).
+An automated pipeline segmented the nucleated cells on the smear
+images, measured their size, cytoplasm, chromatin, nucleoli and
+vacuoles, and summarised them as a morphology profile for each patient.
+The M3 profile was available for 293 of the 300 internal patients in the temporal splits and for 40 of the 41 external patients. Coverage depended on the morphology version (Methods).
+The LLMs received a short text report alongside the clinical features. The forests received the numerical descriptors for that morphology version.
+Predictions with morphology also use only data available by
+Day~7--10.
+The same pipeline was applied to the external smears (Methods).
 
 In the internal test cohort, the best observed morphology configuration gave GPT the same Final Risk score as clinical data alone (0.909). At the same clinical level, day-19 MRD changed from 0.763 to 0.758, and day-46 MRD from 0.628 to 0.633 (Supplementary Table~\ref{tab:morph_config}).
 For relapse the selected $\mathcal{F}_4$+M2 configuration scored 0.578, compared with 0.562 for clinical $\mathcal{F}_6$. Clinical $\mathcal{F}_4$ alone also scored 0.578. The difference from $\mathcal{F}_6$ therefore did not represent an incremental morphology gain.
