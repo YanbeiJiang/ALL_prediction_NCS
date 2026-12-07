@@ -275,7 +275,6 @@ All six targets are predicted at the pre-specified decision level
 $\mathcal{F}_6$.
 
 We compared five individual LLMs at the decision level using the 2015--17 cohort. GPT-6.1-Sol had the highest overall development score across the six targets (Methods, Supplementary Table~\ref{tab:llm_selection}).
-We used this model across all six endpoints, at every feature level and in every test cohort (Fig.~\ref{fig:overview}a).
 For each patient it returned one label for each classification target and one event probability for each survival endpoint. The four classification scores are balanced accuracies, equivalent to AUROC when applied to a binary prediction.
 
 For the same feature levels, we trained random forests (RF) for the four classification targets and random survival forests (RSF) for EFS and OS (Fig.~\ref{fig:overview}b).
