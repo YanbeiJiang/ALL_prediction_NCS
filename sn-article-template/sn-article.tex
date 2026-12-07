@@ -46,41 +46,16 @@
 %% Abstract
 %%==============================================================%%
 \abstract{%
-Prediction models for paediatric acute lymphoblastic leukaemia (ALL)
-are usually trained on a hospital's own historical cases.
-A hospital that adopts a new protocol has none, and the diagnostic
-marrow smear, examined in every patient, rarely enters such models.
-We asked how much local data a large language model (LLM) is worth
-along the clinical timeline, and what automatically measured marrow
-morphology adds.
-We studied 301 internal patients (300 with dated smears for temporal
-validation), 20 patients in a routine external cohort and 21 in an
-external relapse cohort. We predicted Final Risk, day-19 and day-46 minimal residual disease (MRD),
-relapse, event-free survival (EFS) and overall survival (OS) from six
-timeline-ordered feature sets available before any MRD assessment.
-Cell size, cytoplasm, chromatin, nucleoli and vacuoles were measured
-automatically on the Day-1 smear.
-The LLMs received these measures as a short text report, without
-images, and random forests and random survival forests received them
-as variables.
-An equal-weight ensemble of five LLMs matched random forests trained on
-about 50 local patients for Final Risk and 100 for day-19 MRD.
-The selected morphology configurations increased the ensemble's point
-estimates for all six targets in the main internal test set.
-With morphology, the ensemble reached an AUROC of 0.95 for Final Risk and 0.81
-for day-19 MRD, close to fully trained forests (0.95 and 0.84), and
-C-indices of 0.71 for EFS and 0.72 for OS, compared with 0.59 and 0.61
-for survival forests with morphology. For EFS, adding morphology to
-the same clinical inputs increased the ensemble's C-index by 0.032
-(95\% CI 0.004 to 0.063).
-In the relapse cohort, both approaches flagged only a minority of the
-children at diagnosis (29\% and 38\%).
-With clinical inputs alone, the ensemble ranked time to relapse and
-death more accurately than the survival forest (C-indices 0.67 versus
-0.40 and 0.83 versus 0.57, respectively).
-LLMs given routine data and an automated morphology report can
-therefore be used before local data accrue, and they remain
-complementary to trained models afterwards.
+Paediatric acute lymphoblastic leukaemia (ALL) risk models usually learn from local historical cases.
+We asked how five pretrained large language models (LLMs) perform individually, how much local data a forest needs to match the selected LLM, and what an automated marrow morphology report adds.
+We studied 301 internal patients and two external cohorts of 20 and 21 children. Six levels of clinical data available before the first minimal residual disease (MRD) assessment were used to predict Final Risk, day-19 and day-46 MRD, relapse, event-free survival (EFS) and overall survival (OS).
+GPT-6.1-Sol ranked first across the six outcomes on the 2015--17 development cohort and was used for all primary comparisons.
+On the 2018--19 test cohort (114 children), the clinical-only forest learning curves first reached GPT's performance at approximately 29 training patients for Final Risk and 78 for day-19 MRD.
+GPT and survival forest C-indices were 0.672 and 0.615 for EFS and 0.731 and 0.599 for OS.
+Adding marrow morphology to the same clinical inputs changed GPT's EFS C-index by $+0.005$ (95\% CI $-0.016$ to $+0.028$).
+In the external referral cohort, GPT flagged two of 21 children who subsequently relapsed and the random forest flagged eight.
+The selected LLM ranked survival outcomes competitively, while both approaches had limited sensitivity for relapse. Morphology showed little consistent incremental value for this LLM.
+
 }
 
 \keywords{paediatric acute lymphoblastic leukaemia, large language
@@ -214,38 +189,15 @@ target timeline, and enrolment year defines the data-accumulation
 timeline.
 Every target is predicted before the first MRD assessment, so MRD is
 always an outcome and never an input.
-We compare an ensemble of five LLMs (Phase~1) with decision trees,
-random forests and random survival forests trained on the growing case
-database under temporal splits (Phase~2).
-We add an automated morphology profile of the Day-1 marrow smear to
-both, and test both without retraining on two external cohorts, a
-routine series and a series in which every patient relapsed.
-Finally, a retrieval step uses the accumulated cases to revise model
-probabilities and to ground clinical narratives written by an LLM.
+We evaluated five pretrained LLMs separately (Phase~1). We selected one LLM on the 2015--17 patients. In Phase~2, we compared it with locally trained random forests for classification and random survival forests for survival. We fitted decision trees as secondary baselines.
+We assessed the additional information in an automated morphology profile of the Day-1 marrow smear and tested both approaches in two external cohorts, a routine series and a series in which every patient relapsed.
+The trained-model branch also retrieved similar past cases to revise predictions and ground clinical narratives for physician review.
 
 We make four contributions.
-(\textit{i})~A timeline-aligned evaluation of six clinical decisions in
-paediatric ALL that shows when each becomes predictable before
-treatment response is known.
-Final Risk is largely fixed by Initial Risk at Day~5, day-19 MRD
-becomes predictable once immunophenotype is available, and relapse and
-day-46 MRD remain the hardest targets.
-(\textit{ii})~An automated, image-free route from the diagnostic marrow
-smear to prediction.
-Measures of cell size, cytoplasm, chromatin, nucleoli and vacuoles,
-passed to the LLMs as a short text report, improved the LLM ensemble
-for all six targets.
-(\textit{iii})~An estimate of what LLMs are worth relative to
-accumulating local data.
-The LLM ensemble matched random forests trained on about 50 and 100
-local patients for Final Risk and day-19 MRD.
-For EFS and OS, the clinical-only survival forest had a lower mean
-C-index than the ensemble at every training size on Split~2. In an
-external cohort in which every patient relapsed, the ensemble also
-ranked time to relapse and death more accurately from clinical inputs alone.
-(\textit{iv})~A retrieval-based belief revision extended to censored
-survival outcomes, with narratives written by an LLM for physician
-review.
+(\textit{i})~We evaluate six clinical outcomes along the diagnostic timeline and report the results for each LLM individually. Initial Risk accounts for much of Final Risk, whereas predicting relapse at diagnosis remains difficult.
+(\textit{ii})~We quantify how much an automated marrow report contributes beyond the clinical variables available on the same day. At matched clinical levels, the changes for the selected LLM, GPT-6.1-Sol, were small and varied by endpoint in the primary test cohort.
+(\textit{iii})~We relate its performance to the number of local patients available for forest training. For Final Risk and day-19 MRD, the forest learning curves first reached the selected LLM at about 29 and 78 patients, respectively.
+(\textit{iv})~We extend retrieval-based revision to censored survival outcomes and use the retrieved cases to generate clinical explanations of forest predictions.
 
 \begin{table}[t]
 \caption{\textbf{How this study differs from prior outcome-prediction
@@ -312,8 +264,7 @@ The Fudan relapse cohort (Children's Hospital of Fudan University,
 Shanghai, 21 patients, 2017--2021) is a referral series in which every
 patient relapsed.
 We use it to ask whether relapse can be anticipated at diagnosis and
-whether the predicted risk orders the time to relapse and to death
-after relapse.
+whether predicted risk orders the times from diagnosis to relapse and to death.
 
 Figure~\ref{fig:overview} summarises the design.
 Six feature levels $\mathcal{F}_1$--$\mathcal{F}_6$ follow the order
@@ -323,35 +274,22 @@ admission to fusion genes, karyotype and FISH at Day~7--10
 All six targets are predicted at the pre-specified decision level
 $\mathcal{F}_6$.
 
-At each feature level, five LLMs used their pretrained weights to
-predict each patient's outcomes directly (Fig.~\ref{fig:overview}a).
-The models were GPT-6.1-Sol, Gemini-4-Argon, Gemma-4-31B-it,
-InternVL3.5-30B-A3B and Qwen3.6-35B-A3B.
-We gave each valid response equal weight. For the four classification
-targets, the ensemble score was the fraction of votes for the positive
-class. For EFS and OS, we averaged the predicted event probabilities
-for each endpoint.
+We compared five individual LLMs at the decision level using the 2015--17 cohort. GPT-6.1-Sol had the highest overall development score across the six targets (Methods, Supplementary Table~\ref{tab:llm_selection}).
+We used this model across all six endpoints, at every feature level and in every test cohort (Fig.~\ref{fig:overview}a).
+For each patient it returned one label for each classification target and one event probability for each survival endpoint. The four classification scores are balanced accuracies, equivalent to AUROC when applied to a binary prediction.
 
-For the same feature levels, we trained random forests (RF) for the
-four classification targets and random survival forests (RSF) for EFS
-and OS (Fig.~\ref{fig:overview}b). In the main temporal split
-(Split~2), we used the 2015--17 cohort for forest training (186
-patients, 51 EFS events). We evaluated both the forests and the LLM
-ensemble on the 2018--19 cohort (114 patients, 28 EFS events), using
-AUROC for classification and Harrell's C-index for survival.
-Supplementary Table~\ref{tab:supp_decision} gives the results for the
-other two temporal splits.
+For the same feature levels, we trained random forests (RF) for the four classification targets and random survival forests (RSF) for EFS and OS (Fig.~\ref{fig:overview}b).
+In Split~2 the 2015--17 forest training cohort comprised 186 children with 51 EFS events. GPT-6.1-Sol and the forests were evaluated on the same eligible patients from 2018--19 (114 children, 28 EFS events).
+For RF we report the AUROC of its continuous score and also balanced accuracy at the training-prevalence threshold. For both survival predictors we use Harrell's C-index.
+Supplementary Table~\ref{tab:supp_decision} gives the other two temporal splits.
 
 From $\mathcal{F}_3$ onward, each level can be combined with the
 morphology of the Day-1 marrow smear ($+$M, Methods).
 An automated pipeline segmented the nucleated cells on the smear
 images, measured their size, cytoplasm, chromatin, nucleoli and
 vacuoles, and summarised them as a morphology profile for each patient.
-Profiles were available for 293 of the 300 internal patients in the
-temporal splits and for 40 of the 41 external patients.
-The LLMs received morphology as a short text report added to the
-clinical features, never as images, and the trained models received
-the same measures as extra variables.
+The M3 profile was available for 293 of the 300 internal patients in the temporal splits and for 40 of the 41 external patients. Coverage depended on the morphology version (Methods).
+The LLMs received a short text report alongside the clinical features. The forests received the numerical descriptors for that morphology version.
 Predictions with morphology also use only data available by
 Day~7--10.
 The same pipeline was applied to the external smears (Methods).
@@ -402,9 +340,7 @@ Both approaches use the same six feature levels from admission to
 Day~7--10. Five levels are nested, and $\mathcal{F}_4$ is a Day-1
 branch of $\mathcal{F}_3$. The decision level for all six targets is
 $\mathcal{F}_6$, before the first MRD assessment.
-\textbf{a,}~Five pretrained LLMs score each patient directly.
-Their equally weighted responses yield a positive-vote fraction for
-classification and a mean event probability for each survival endpoint.
+\textbf{a,}~Five LLMs were scored individually on earlier patients at $\mathcal{F}_6$. The selected model, GPT-6.1-Sol, gives a single classification label or survival event probability per patient and target.
 \textbf{b,}~Random forests (RF) predict the four classification targets,
 and random survival forests (RSF) estimate EFS and OS risk.
 The three temporal splits use earlier years for forest training and
@@ -424,223 +360,101 @@ path and the retrieved cases to write a clinical narrative.}
 \label{sec:when}
 %%--------------------------------------------------------------%%
 
-Figure~\ref{fig:when} shows discrimination for every target at every
-feature level, in the internal test set and in the two external
-cohorts.
-We describe four findings from the internal test set and note where
-the external cohorts agree.
+Figure~\ref{fig:when} shows how discrimination changed as clinical information accumulated. Supplementary Tables~\ref{tab:llm_holdout_levels}, \ref{tab:phase1_full} and~\ref{tab:phase1_ext} give the six-level results for all five LLMs.
 
-Final Risk is largely fixed by Initial Risk.
-The RF reached an AUROC of 0.87 from white blood cell count and age
-alone and 0.95 once Initial Risk entered at $\mathcal{F}_5$, and the
-LLM ensemble rose from 0.79 to 0.93 over the same levels.
-The RF reached similar values in both external cohorts, and the LLM
-ensemble somewhat lower ones.
-This follows from how Final Risk is defined.
-Initial Risk alone reproduced Final Risk in 90.7\% of internal
-patients, and adding the two MRD thresholds of the protocol reproduced
-it in 299 of 301.
-At $\mathcal{F}_6$ neither approach did better than Initial Risk alone,
-with balanced accuracies of about 0.90 for both.
-What remains to be predicted is which initially low-risk patients will
-be upgraded, and 26 of the 28 upgraded patients were MRD-positive.
-Predicting Final Risk is therefore mostly a matter of predicting MRD.
+Final Risk was closely related to Initial Risk. With age and white blood cell count alone, GPT-6.1-Sol had a balanced accuracy of 0.802 and the RF an AUROC of 0.872. These rose to 0.891 and 0.950 at $\mathcal{F}_5$, when Initial Risk became available.
+At $\mathcal{F}_6$, on the same classification scale, balanced accuracy was 0.909 for GPT, 0.899 for the RF and 0.906 for Initial Risk alone. Across the internal cohort, Initial Risk reproduced Final Risk in 90.7\% of children. Adding the two protocol MRD thresholds reproduced Final Risk in 299 of 301. Of the 28 initially low-risk patients who were upgraded, 26 were MRD-positive.
 
-D19 MRD becomes predictable with immunophenotype.
-For the RF, the AUROC was at or below chance at $\mathcal{F}_1$ and
-$\mathcal{F}_2$ and about 0.8 from $\mathcal{F}_3$, when
-immunophenotype and flow cytometry markers entered.
-The LLM ensemble improved at the same level and reached about 0.8 from
-$\mathcal{F}_5$.
-This could not be confirmed externally.
-Lianyungang had no D19 MRD-positive patient, and in the Fudan cohort,
-with four positive patients, both approaches stayed below 0.5 from
-$\mathcal{F}_3$ onward.
+For day-19 MRD, the RF AUROC rose from 0.505 at $\mathcal{F}_2$ to 0.791 at $\mathcal{F}_3$ when flow cytometry entered. GPT improved more gradually, from 0.604 to 0.642 and then to 0.768 at $\mathcal{F}_5$. At $\mathcal{F}_6$ the values were 0.763 for GPT and 0.834 for the RF. External evaluation was limited to four positive patients at Fudan, where both values were below 0.50 at $\mathcal{F}_6$.
 
-Before MRD, survival discrimination comes mainly from the LLMs.
-The RSF C-index stayed at or below 0.65 at every level.
-The LLM ensemble reached 0.71 for OS once Initial Risk became
-available at Day~5, and 0.68 for EFS when cytogenetics entered at
-$\mathcal{F}_6$.
-Without MRD, which dominates prognosis in current
-protocols~\cite{[CITE:Borowitz2008],[CITE:Conter2010]}, the trained
-models had few local events to learn from.
-The Fudan relapse cohort showed the same pattern
-(Section~\ref{sec:external}).
-In Lianyungang, which had three EFS events, the RSF had a higher EFS
-C-index than the ensemble at four of the six clinical feature levels.
+For survival, the clearest separation was at $\mathcal{F}_6$. The EFS C-index was 0.672 for GPT and 0.615 for the RSF, and the OS C-index was 0.731 and 0.599, respectively. The paired differences were $+0.057$ (95\% CI $-0.051$ to $+0.152$) and $+0.132$ ($-0.029$ to $+0.292$).
+The ordering also varied with the available inputs. At $\mathcal{F}_1$, for example, the RSF's EFS C-index was 0.648 and GPT's was 0.579.
 
-Relapse and D46 MRD stay close to chance.
-Neither approach exceeded an AUROC of 0.70 for either target at any
-level.
-The external cohorts could not test D46 MRD, and the Lianyungang
-relapse estimates rest on two relapses.
-Results for each LLM and each level are given in Supplementary
-Tables~\ref{tab:phase1_full}--\ref{tab:phase2_ext}.
+Day-46 MRD and relapse remained difficult. At $\mathcal{F}_6$ GPT's balanced accuracies were 0.628 and 0.562, and the RF AUROCs were 0.697 and 0.623. Neither method exceeded 0.70 at any clinical feature level for either target in the internal test cohort.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig2_when_predictable}
 \caption{\textbf{What becomes predictable, and when.}
-Discrimination of each target at each feature level
-($\mathcal{F}_1$--$\mathcal{F}_6$, with the day on which the level
-becomes available) for the LLM ensemble (\textbf{a}--\textbf{c}) and
-for trained random forests (classification) or random survival forests
-(survival) (\textbf{d}--\textbf{f}).
-Panels \textbf{a} and \textbf{d} show the internal 2018--19 test set
-(trained on 2015--17), \textbf{b} and \textbf{e} the Lianyungang cohort
-and \textbf{c} and \textbf{f} the Fudan relapse cohort (both trained on
-all internal patients).
-Values are AUROC for Final Risk, D19 MRD, D46 MRD and relapse, and
-Harrell's C-index for EFS and OS.
-In the Fudan relapse cohort, where every patient relapsed, relapse is
-shown as the share of patients predicted to relapse (italic), EFS
-measures the ordering of the time to relapse, and OS that of death
-after relapse.
-A dash marks targets that are not evaluable because they have fewer
-than two positive patients or events (Lianyungang D19 MRD, D46 MRD and
-OS, and Fudan D46 MRD).}
+Discrimination across the six clinical feature levels for GPT-6.1-Sol (\textbf{a}--\textbf{c}) and locally trained forests (\textbf{d}--\textbf{f}).
+For classification, the GPT score is the AUROC of the predicted label (balanced accuracy) and the RF score is its continuous-score AUROC. For survival both are C-indices.
+The columns show the 2018--19 internal test set, Lianyungang and Fudan. For the internal test, forests were trained on 2015--17 patients. Forests for external testing used the full internal cohort.
+In Fudan, italic percentages give the proportion of relapsed children flagged at diagnosis, EFS and OS order the times from diagnosis to relapse and to death, respectively. Dashes indicate insufficient positive or negative outcomes, or fewer than two events.}
 \label{fig:when}
 \end{figure}
 
 %%--------------------------------------------------------------%%
-\subsection{Automated marrow morphology improves the LLM ensemble}
+\subsection{Incremental value of automated marrow morphology}
 \label{sec:morph_results}
 %%--------------------------------------------------------------%%
 
-The selected morphology configurations gave higher point estimates
-for the LLM ensemble on all six targets in the 2018--19 test set
-(Table~\ref{tab:main}).
-The largest gain was for D46 MRD (AUROC 0.60 to 0.67), the target that
-clinical features alone left closest to chance.
-Only the EFS gain had a 95\% confidence interval above zero. Adding
-M1 to the same $\mathcal{F}_6$ clinical inputs increased the ensemble's
-C-index from 0.679 to 0.711 (paired difference $+0.032$, 95\% CI
-$+0.004$ to $+0.063$, $p=0.028$).
-The trained models gained little.
-With morphology they stayed within 0.01 of their clinical-only values
-for Final Risk, D19 MRD and OS and fell for the other three targets.
-A forest has to learn the role of 16 added variables from 186 training
-patients, whereas the LLMs read the same information as a short
-report.
+In the internal test cohort, the best observed morphology configuration gave GPT the same Final Risk score as clinical data alone (0.909). At the same clinical level, day-19 MRD changed from 0.763 to 0.758, and day-46 MRD from 0.628 to 0.633 (Supplementary Table~\ref{tab:morph_config}).
+For relapse the selected $\mathcal{F}_4$+M2 configuration scored 0.578, compared with 0.562 for clinical $\mathcal{F}_6$. Clinical $\mathcal{F}_4$ alone also scored 0.578. The difference from $\mathcal{F}_6$ therefore did not represent an incremental morphology gain.
+
+For EFS and OS, GPT's selected configuration was $\mathcal{F}_6$+M2. The EFS C-index changed from 0.672 to 0.677 (paired difference $+0.005$, 95\% CI $-0.016$ to $+0.028$). The OS C-index fell from 0.731 to 0.710 ($-0.022$, 95\% CI $-0.050$ to $-0.001$). The intervals condition on choosing the best of twelve configurations in this test cohort. None of the six matched-level comparisons showed a positive gain whose interval excluded zero.
+
+Forest point estimates changed by less than 0.01 for Final Risk, day-19 MRD and OS. The larger decrease for day-46 MRD (0.697 to 0.635) also involved a switch from clinical $\mathcal{F}_6$ to $\mathcal{F}_3$+M1. Table~\ref{tab:main} gives absolute scores for both methods, and Supplementary Table~\ref{tab:morph_config} separates the change of clinical level from the contribution of morphology.
 
 %%--------------------------------------------------------------%%
 \subsection{How many local patients is an LLM worth?}
 \label{sec:worth}
 %%--------------------------------------------------------------%%
 
-To measure the value of the LLMs in local patients, we retrained RF and
-RSF on random subsets of patients from the 2015--17 training years and
-tested them on the same 2018--19 patients as the LLM ensemble
-(Fig.~\ref{fig:worth}).
-The LLM ensemble matched trained models built from about 50 patients
-for Final Risk and about 100 for D19 MRD.
-For EFS and OS the mean C-index of the clinical-only RSF remained below
-that of the LLM ensemble at every training size, including all 186
-training patients.
+We compared GPT's clinical-only $\mathcal{F}_6$ score with forests trained on increasing numbers of 2015--17 patients and evaluated on the same 2018--19 cases (Fig.~\ref{fig:worth}).
+The mean RF learning curve first reached GPT's score at approximately 29 training patients for Final Risk and 78 for day-19 MRD. The corresponding crossings were 166 for day-46 MRD and 106 for relapse. For these last two outcomes both methods had modest discrimination, so the crossings describe a lower performance target.
+The RSF curve remained below GPT for EFS and OS at every evaluable training size, including the full 186 patients. These are point-estimate crossings on one temporal split.
 
-With all training data and with morphology added to both approaches
-(Table~\ref{tab:main}), the LLM ensemble was level with the RF for
-Final Risk and somewhat behind it for D19 MRD.
-For EFS, both methods used $\mathcal{F}_6$ and M1. The ensemble's
-C-index was 0.711 and the RSF's was 0.593 (paired difference $+0.118$,
-95\% CI $-0.011$ to $+0.239$, $p=0.069$). For OS, their C-indices
-were 0.72 and 0.61, respectively.
-With clinical inputs alone, EFS point estimates favoured the ensemble
-in Splits~1 and~2 and the RSF in Split~3 (0.584 versus 0.636, six
-events among 17 patients). All three paired confidence intervals
-included zero (Supplementary Table~\ref{tab:supp_decision}).
-The OS training sets contained only 8 and 13 deaths, which leaves a
-trained model little to learn from.
+With morphology, Final Risk balanced accuracy was 0.909 for GPT and the RF's continuous-score AUROC was 0.953. For EFS, GPT's selected configuration scored 0.677 and the RSF's scored 0.593 (paired difference $+0.084$, 95\% CI $-0.043$ to $+0.214$). For OS, the corresponding values were 0.710 and 0.607 (Table~\ref{tab:main}).
+Across the three internal temporal splits, all paired confidence intervals for the clinical-only EFS difference included zero. In the small 2019 test cohort the C-indices were 0.643 and 0.636, based on six events among 17 children (Supplementary Table~\ref{tab:supp_decision}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig3_learning_curves}
-\caption{\textbf{How many local patients an LLM ensemble is
-worth.}
-Random forests (AUROC) and random survival forests (C-index) were
-trained on $m$ patients drawn at random from the 2015--17 enrolment
-years and evaluated on the 2018--19 test patients using clinical
-features alone at $\mathcal{F}_6$.
-Each training size was repeated 20 times.
-Lines show the mean and bands the 10th to 90th percentile.
-The blue line and band show the LLM ensemble on the same patients with
-its 95\% bootstrap CI.
-Dashed lines mark the training size at which the trained model's mean
-reaches the LLM ensemble.
-For D46 MRD and relapse both approaches are close to chance, and for
-EFS and OS the trained model stays below the LLM ensemble at every
-size.}
+\caption{\textbf{Forest performance as local training data accumulate.}
+For each target at clinical $\mathcal{F}_6$, forests were fitted on subsets of 2015--17 patients and tested on the same 2018--19 patients as GPT-6.1-Sol. Orange lines show the mean over up to 20 fits per subset size, with 10th--90th percentiles. The full training set contributes one fit.
+The horizontal blue line and band show GPT's score and its 95\% patient-bootstrap CI. For classification, the curves compare GPT's binary-label AUROC (balanced accuracy) with the RF's continuous-score AUROC.
+Vertical lines mark the first interpolated training size at which the mean forest curve reached GPT. The EFS and OS curves did not reach it at any evaluable size.}
 \label{fig:worth}
 \end{figure}
 
 \begin{table}[t]
-\caption{\textbf{LLM ensemble versus locally trained models,
-with and without marrow morphology.}
-All predictions use data available by Day~7--10, before any MRD
-assessment.
-LLM and Trained use clinical features at $\mathcal{F}_6$.
-LLM$+$M and Trained$+$M add the Day-1 marrow-morphology features to
-clinical features up to $\mathcal{F}_6$.
-The configuration used for each $+$M value is given in Supplementary
-Tables~\ref{tab:morph_config} and~\ref{tab:morph_config_ext}.
-Internal is the 2018--19 enrolment test set (Split~2, models trained on
-2015--17).
-Lianyungang (routine series, $n=20$) and Fudan (relapse cohort, $n=21$)
-are external cohorts, with models trained on all 301 internal patients.
-LLM, equal-weight ensemble of five LLMs.
-Trained, random forest (classification) or random survival forest
-(survival).
-Values are AUROC for Final Risk, D19 MRD, D46 MRD and relapse and
-Harrell's C-index for EFS and OS (in the Fudan cohort, time to relapse
-and to death after relapse).
-$\Delta$, LLM$+$M minus Trained$+$M, with 95\% bootstrap CI (2,000
-resamples). $^{*}p<0.05$.
-Equiv.\ $n$, number of local training patients at which the trained
-model's mean learning curve reaches the LLM ensemble (clinical
-features, Fig.~\ref{fig:worth}).
-$>$186, not reached with all 186 training patients.
-n.a., both approaches near chance.
-$^{\S}$Every Fudan patient relapsed, so the value is the share of
-patients predicted to relapse (detection rate) and $\Delta$ is in
-percentage points.
-The detection rate has no specificity counterpart in this cohort
-(Supplementary Table~\ref{tab:relapse_detection}).
-Initial Risk alone reproduces Final Risk in 90.7\% of patients
-(Section~\ref{sec:when}).
-All test sets, balanced accuracies and sensitivity analyses for the
-clinical features are in Supplementary Table~\ref{tab:supp_decision}.}
+\caption{\textbf{GPT-6.1-Sol and locally trained forests with and without marrow morphology.}
+Clinical-only predictions use $\mathcal{F}_6$. For the exploratory $+$M columns, each method uses its best observed combination of clinical level and morphology version in that cohort (Supplementary Tables~\ref{tab:morph_config} and~\ref{tab:morph_config_ext}).
+Classification uses AUROC of the single GPT label or the continuous RF score. Survival uses Harrell's C-index.
+$\Delta$, GPT$+$M minus Forest$+$M with paired 95\% bootstrap CI. $^{*}p<0.05$ (unadjusted).
+Equiv.\ $n$ is the estimated forest training size at the first crossing of the clinical-only GPT score. NR indicates that the curve did not reach the score at any tested size (Fig.~\ref{fig:worth}).
+$^{\S}$All Fudan patients relapsed. The four values in this row are detection percentages and $\Delta$ is in percentage points.}
 \label{tab:main}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2.9pt}
+\setlength{\tabcolsep}{2.3pt}
 \begin{tabular}{@{}llcccccc@{}}
 \toprule
-\textbf{Target} & \textbf{Test set} & \textbf{LLM} & \textbf{LLM$+$M} & \textbf{Trained} & \textbf{Trained$+$M} & \textbf{$\Delta$ [95\% CI]} & \textbf{Equiv.\ $n$} \\
+\textbf{Target} & \textbf{Cohort} & \textbf{GPT} & \textbf{GPT$+$M} & \textbf{Forest} & \textbf{Forest$+$M} & \textbf{$\Delta$ [95\% CI]} & \textbf{Equiv.\ $n$} \\
 \midrule
-Final Risk & Internal & 0.932 & 0.952 & 0.951 & 0.953 & $-$0.001 [$-$0.030, +0.024] & $\approx$49 \\
- & Lianyungang & 0.859 & 0.934 & 0.939 & 0.889 & +0.045 [+0.000, +0.147] & \\
- & Fudan & 0.850 & 0.900 & 0.944 & 0.978 & $-$0.078 [$-$0.194, +0.000] & \\
+Final Risk & Internal & 0.909 & 0.909 & 0.951 & 0.953 & $-$0.044 [$-$0.084, $-$0.009]$^{*}$ & $\approx$29 \\
+ & Lianyungang & 0.843 & 0.889 & 0.939 & 0.889 & 0.000 [$-$0.156, +0.148] &  \\
+ & Fudan & 0.883 & 0.883 & 0.944 & 0.978 & $-$0.094 [$-$0.250, 0.000] &  \\
 \addlinespace[2pt]
-D19 MRD & Internal & 0.784 & 0.812 & 0.834 & 0.842 & $-$0.030 [$-$0.133, +0.057] & $\approx$103 \\
- & Lianyungang & \multicolumn{5}{l}{not evaluable (no positive patient)} & \\
- & Fudan & 0.419 & 0.404 & 0.478 & 0.551 & $-$0.147 [$-$0.509, +0.300] & \\
+D19 MRD & Internal & 0.763 & 0.758 & 0.834 & 0.842 & $-$0.084 [$-$0.200, +0.028] & $\approx$78 \\
+ & Lianyungang & \multicolumn{5}{l}{Not evaluable (no positive patient)} &  \\
+ & Fudan & 0.449 & 0.537 & 0.478 & 0.551 & $-$0.015 [$-$0.324, +0.325] &  \\
 \addlinespace[2pt]
-D46 MRD & Internal & 0.599 & 0.667 & 0.697 & 0.635 & +0.032 [$-$0.185, +0.242] & n.a. \\
- & Lianyungang & \multicolumn{5}{l}{not evaluable (1 positive patient)} & \\
- & Fudan & \multicolumn{5}{l}{not evaluable (no positive patient)} & \\
+D46 MRD & Internal & 0.628 & 0.633 & 0.697 & 0.635 & $-$0.003 [$-$0.227, +0.212] & $\approx$166 \\
+ & Lianyungang & \multicolumn{5}{l}{Not evaluable (one positive patient)} &  \\
+ & Fudan & \multicolumn{5}{l}{Not evaluable (no positive patient)} &  \\
 \addlinespace[2pt]
-Relapse & Internal & 0.631 & 0.663 & 0.623 & 0.613 & +0.051 [$-$0.164, +0.268] & n.a. \\
- & Lianyungang & 0.542 & 0.722 & 0.514 & 0.875 & $-$0.153 [$-$0.611, +0.316] & \\
- & Fudan$^{\S}$ & 29\% & 33\% & 38\% & 71\% & $-$38 [$-$57, $-$19]$^{*}$ & \\
+Relapse & Internal & 0.562 & 0.578 & 0.623 & 0.613 & $-$0.035 [$-$0.221, +0.165] & $\approx$106 \\
+ & Lianyungang & 0.694 & 0.722 & 0.514 & 0.875 & $-$0.153 [$-$0.553, +0.278] &  \\
+ & Fudan$^{\S}$ & 10\% & 10\% & 38\% & 71\% & $-$62 [$-$81, $-$43]$^{*}$ &  \\
 \addlinespace[2pt]
-EFS & Internal & 0.679 & 0.711 & 0.615 & 0.593 & +0.118 [$-$0.011, +0.239] & $>$186 \\
- & Lianyungang & 0.762 & 0.810 & 0.619 & 0.667 & +0.143 [+0.000, +0.474] &  \\
- & Fudan & 0.670 & 0.702 & 0.399 & 0.665 & +0.037 [$-$0.112, +0.197] &  \\
+EFS & Internal & 0.672 & 0.677 & 0.615 & 0.593 & +0.084 [$-$0.043, +0.214] & NR \\
+ & Lianyungang & 0.595 & 0.714 & 0.619 & 0.667 & +0.048 [$-$0.045, +0.213] &  \\
+ & Fudan & 0.648 & 0.704 & 0.399 & 0.665 & +0.039 [$-$0.084, +0.185] &  \\
 \addlinespace[2pt]
-OS & Internal & 0.713 & 0.719 & 0.599 & 0.607 & +0.112 [$-$0.027, +0.264] & $>$186 \\
- & Lianyungang & \multicolumn{5}{l}{not evaluable (1 death)} & \\
- & Fudan & 0.833 & 0.857 & 0.571 & 0.771 & +0.086 [$-$0.149, +0.299] & \\
+OS & Internal & 0.731 & 0.710 & 0.599 & 0.607 & +0.103 [$-$0.039, +0.230] & NR \\
+ & Lianyungang & \multicolumn{5}{l}{Not evaluable (one death)} &  \\
+ & Fudan & 0.829 & 0.819 & 0.571 & 0.771 & +0.048 [$-$0.244, +0.281] &  \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -650,52 +464,24 @@ OS & Internal & 0.713 & 0.719 & 0.599 & 0.607 & +0.112 [$-$0.027, +0.264] & $>$1
 \label{sec:external}
 %%--------------------------------------------------------------%%
 
-In the 20 Lianyungang patients, both approaches retained discrimination
-for Final Risk (Table~\ref{tab:main}, Fig.~\ref{fig:external}a).
-For EFS, the clinical-only C-indices were 0.762 for the ensemble and
-0.619 for the RSF, based on three events. This routine series had
-only two relapses and one death, limiting assessment of those outcomes.
-It does show how the relapse predictions behave at another hospital.
-The RF predicted relapse for 16 of the 18 patients who did not
-relapse, and the LLM ensemble for 4.
+In the routine Lianyungang cohort ($n=20$), clinical-only Final Risk discrimination was 0.843 for GPT and 0.939 for the RF (Table~\ref{tab:main}, Fig.~\ref{fig:external}a). GPT's EFS C-index was 0.595 and the RSF's 0.619, with only three events. GPT flagged one of the two relapses and two of the 18 children who did not relapse. The RF flagged both relapses and 16 of the other 18 children.
 
-All 21 Fudan patients relapsed, so this cohort asks whether a high
-predicted risk at diagnosis identifies the children who will relapse
-and whether it orders when they relapse and die.
-The LLM ensemble flagged 6 of the 21 children (29\%) and the RF 8
-(38\%), similar to their sensitivities in the internal test set
-(Supplementary Table~\ref{tab:relapse_detection}).
-Neither approach therefore identified most of these children at
-diagnosis.
-Using clinical features alone, the ensemble ranked time to relapse
-(C-index 0.670 versus 0.399 for the RSF, $p=0.004$) and death after
-relapse (0.83 versus 0.57, $p=0.028$).
-Children placed above the median risk by the LLM ensemble relapsed
-earlier (log-rank $p=0.037$, Fig.~\ref{fig:external}c), whereas the
-RSF's higher-risk group tended to relapse later ($p=0.078$,
-Fig.~\ref{fig:external}e).
+All 21 children in the Fudan referral cohort relapsed. With $\mathcal{F}_6$ clinical data, GPT flagged 2/21 (10\%) and the RF 8/21 (38\%). The methods disagreed in eight children (exact paired McNemar $p=0.070$).
+In the internal test cohort, the corresponding relapse sensitivities were 3/17 (18\%) and 7/17 (41\%), with specificities of 91/96 (95\%) and 63/96 (66\%) (Supplementary Table~\ref{tab:relapse_detection}).
+Fudan does not provide a specificity estimate because every child relapsed.
 
-Morphology profiles were obtained for 40 of the 41 external patients.
-With morphology the LLM ensemble improved in seven of the eight
-evaluable external comparisons (Supplementary
-Table~\ref{tab:morph_config_ext}).
-In Fudan, the best EFS configurations yielded C-indices of 0.702 for
-the ensemble and 0.665 for the RSF (paired difference $+0.037$, 95\%
-CI $-0.112$ to $+0.197$). The RSF comparison with its clinical-only
-value of 0.399 changed both the clinical level ($\mathcal{F}_6$ to
-$\mathcal{F}_4$) and the morphology input (M2 available for 4 of 21
-children).
-With morphology the RF flagged 15 of the 21 Fudan children and the LLM
-ensemble 7.
-Because no Fudan patient was free of relapse, a higher detection rate
-here cannot be told apart from flagging more patients in general.
+In Fudan, GPT's clinical-only C-index for time to relapse was 0.648 and the RSF's was 0.399 (paired difference $+0.249$, 95\% CI $+0.085$ to $+0.414$). For overall survival from diagnosis the C-indices were 0.829 and 0.571 ($+0.257$, 95\% CI $+0.048$ to $+0.505$), based on six deaths.
+When patients were divided at the median risk, the log-rank $p$-values for time to relapse were 0.128 for GPT and 0.078 for the RSF (Fig.~\ref{fig:external}c,e).
+
+M3 morphology profiles were available for 40 of the 41 external patients. In Fudan, the exploratory EFS configurations scored 0.704 for GPT ($\mathcal{F}_4$+M3) and 0.665 for the RSF ($\mathcal{F}_4$+M2). GPT's clinical-only $\mathcal{F}_4$ score was already 0.697, giving a matched-level difference of $+0.007$ (95\% CI $-0.049$ to $+0.070$). Only four Fudan patients had M2.
+With morphology the RF flagged 15 of the 21 relapses and GPT flagged two. Supplementary Table~\ref{tab:morph_config_ext} gives the clinical levels, profile coverage and paired differences for both hospitals.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig4_external_km}
 \caption{\textbf{Internal versus external performance.}
 \textbf{a,}~Discrimination at the decision level (clinical features,
-95\% bootstrap CI) for the LLM ensemble and trained random forests or
+95\% bootstrap CI) for GPT-6.1-Sol and trained random forests or
 random survival forests in the internal 2018--19 test set (filled
 circles), the Lianyungang cohort (open squares) and the Fudan relapse
 cohort (open diamonds).
@@ -703,10 +489,9 @@ Targets that are not evaluable (Lianyungang D19 MRD, D46 MRD and OS,
 and Fudan D46 MRD) are not shown, and neither is relapse in the Fudan
 cohort, where every patient relapsed (detection rates in
 Table~\ref{tab:main}).
-In the Fudan cohort, EFS is the time to relapse and OS the time to
-death after relapse, and D19 MRD rests on four positive patients.
+In Fudan, EFS and OS use diagnosis as the time origin and D19 MRD rests on four positive patients.
 \textbf{b--e,}~Kaplan--Meier curves by predicted risk (above versus
-below the median within each cohort) for the LLM ensemble
+at or below the median within each cohort) for GPT-6.1-Sol
 (\textbf{b}, \textbf{c}) and the random survival forest
 (\textbf{d}, \textbf{e}).
 Panels \textbf{b} and \textbf{d} show event-free survival in the
@@ -742,90 +527,16 @@ A structured physician evaluation of these narratives is under way
 \section{Discussion}\label{sec:discussion}
 %%==============================================================%%
 
-Most prediction models in paediatric ALL assume that a hospital's own
-historical cases are available for training.
-When we aligned six clinical decisions with the timelines along which
-data are acquired and accumulate, this assumption mattered less than
-expected for several of them.
-With every decision made at the end of diagnostic work-up, before any
-MRD result, an ensemble of five LLMs matched random forests trained on
-about 50 and 100 local patients for Final Risk and D19 MRD.
-For EFS and OS, the ensemble's clinical-only C-index exceeded the
-mean of the survival forest learning curve throughout Split~2.
-In the external relapse cohort, the ensemble also ranked time to
-relapse and death more accurately than the clinical-only forest.
-A short automated report of the Day-1 marrow smear, given to the LLMs
-as text, improved the ensemble for every target and brought it level
-with fully trained random forests for Final Risk.
-The same measures added little to the trained models on the main
-internal test set.
+The amount of local data needed to reach a pretrained LLM's performance depended on the endpoint. GPT-6.1-Sol was selected from five individual models on earlier cases and then evaluated without task-specific fitting. In the primary temporal test, forests reached its clinical-only performance with approximately 29 local training patients for Final Risk and 78 for day-19 MRD. For EFS and OS the full-data RSF still had lower point estimates, although the paired confidence intervals in the primary test included zero. In the Fudan relapse cohort GPT ranked event times more accurately than the RSF. As a categorical predictor of future relapse, however, it identified only two of the 21 relapses.
 
-Prompted LLMs have outperformed conventional models trained on ten
-examples~\cite{[CITE:Zhu2026ClinicRealm]} but fallen well short of
-models trained on full
-datasets~\cite{[CITE:ClinicalBench2026],[CITE:Brown2025JAMIA]}.
-Our learning curves place the crossover within a single disease, at
-about 50 patients for Final Risk and about 100 for D19 MRD, and beyond
-the available data for EFS and OS. The EFS learning curve in Split~2
-was based on 51 training events.
-The LLMs helped most where local events were scarce and where the case
-mix shifted, as in a referral series of relapsed patients.
-In both situations a locally trained model has little to learn from or
-has learned from a different case mix.
-A centre starting a new protocol could therefore use an LLM ensemble
-with the automated morphology report for survival risk from the first
-patient, and switch to or combine it with locally trained models for
-the classification targets once 50 to 100 cases have accrued.
+Prompted LLMs have performed well against conventional models trained on ten examples~\cite{[CITE:Zhu2026ClinicRealm]} and less well against models trained on full datasets~\cite{[CITE:ClinicalBench2026],[CITE:Brown2025JAMIA]}.
+Here the apparent training-data equivalent depended on what each model returned. For Final Risk, the fully trained RF could rank patients by a continuous score, with an AUROC of 0.951. At the training-prevalence threshold, its balanced accuracy (0.899) was close to GPT's (0.909) and to Initial Risk alone (0.906).
+Our crossing estimates describe the observed score of this particular LLM on one test cohort. The local outcomes used to choose it are part of the evidence needed to reproduce these comparisons.
 
-For the classification targets, the LLM ensemble had no advantage over
-trained models once a modest case database existed, and for Final Risk
-neither approach did better than Initial Risk alone.
-Decisions that a stratification protocol defines are better
-implemented as explicit rules than predicted by a language model.
-The LLMs were useful instead for outcomes that no rule defines, mainly
-survival and, to a lesser extent, early treatment response.
+Automated analysis made the diagnostic smear accessible to a text-only model. A report can be checked against the image, and within-batch percentiles and red-cell scaling supported its use across hospitals. For GPT this did not translate into a consistent performance gain.
+When the clinical level was held fixed, the internal EFS change was small, and the OS estimate decreased. For relapse, changing the clinical feature level accounted for the entire apparent gain over $\mathcal{F}_6$. In the Fudan EFS comparison, changing from clinical $\mathcal{F}_6$ to $\mathcal{F}_4$ likewise accounted for most of GPT's observed difference. These distinctions matter when attributing prediction changes to the smear.
 
-The marrow smear is examined in every patient, yet its content rarely
-reaches a prediction model.
-Giving it to the LLMs as a few measured statements rather than as
-images has practical advantages.
-Each statement can be checked against the smear.
-Expressing each measure as a percentile within its imaging batch put
-batches with different staining and image acquisition on a common
-scale without retraining, and after rescaling to a common red-cell
-diameter the pipeline also worked on smears from two other hospitals.
-A text-only model can use the report for a few hundred tokens per
-patient.
-A forest, by contrast, has to learn the role of each added variable
-from 186 training patients, which may explain why the same measures
-helped the trained models little in the internal test set.
-In Fudan, the difference between the forest's clinical-only and best
-morphology configurations for EFS also reflected a change in clinical
-feature level. Only four children had the selected M2 profile, limiting
-what this comparison can establish about the contribution of morphology.
-
-Because all predictions were made before treatment response was
-measured, they show what can be anticipated from diagnostic data
-alone.
-In this setting the trained survival forests stayed at C-indices of
-0.65 or below in the internal test set, in line with the established
-role of MRD, which our design withholds, as the dominant prognostic
-factor~\cite{[CITE:Borowitz2008],[CITE:Conter2010]}.
-The LLM ensemble reached about 0.7.
-Relapse and D46 MRD remained the hardest targets.
-Internally they were near chance with clinical features at every level
-and reached AUROCs of about 0.67 with morphology, in line with the
-failure of computational flow cytometry at
-diagnosis~\cite{[CITE:Martinez2025]} and the modest discrimination of a
-large clinical relapse model~\cite{[CITE:Saravanan2026]}.
-The Fudan relapse cohort points the same way.
-Of 21 children who went on to relapse, the LLM ensemble flagged 6 and
-the random forest 8 at diagnosis, although the LLM ensemble's predicted
-risk did order when they relapsed.
-Stronger relapse signal has so far come mainly from single-cell and
-molecular profiles~\cite{[CITE:Good2018],[CITE:Mosquera2024]}, which our
-routine feature set does not include.
-Adding such data at the right point of the timeline is the next step.
+All six outcomes were predicted before MRD measurement. The internal RSF C-indices stayed below 0.65 across clinical levels, consistent with the prognostic role of post-treatment MRD~\cite{[CITE:Borowitz2008],[CITE:Conter2010]}. Capturing early relapse risk remained difficult. The small number of positive relapse predictions by GPT in the internal test set came with high specificity and low sensitivity. The Fudan series provided a second estimate of sensitivity, but its case mix precludes estimation of specificity. Other work has reported limited relapse discrimination from diagnostic flow cytometry~\cite{[CITE:Martinez2025]} and clinical variables~\cite{[CITE:Saravanan2026]}. Single-cell and molecular profiles provide a distinct source of prognostic information~\cite{[CITE:Good2018],[CITE:Mosquera2024]}.
 
 Using five similar historical cases changed both classification and
 survival performance in either direction. For EFS, small gains in the
@@ -843,18 +554,16 @@ Prospective deployment, as reported for a clinical language model in
 adult care~\cite{[CITE:Jiang2023NYUTron]}, is a stronger test than our
 temporal and external evaluation.
 The external cohorts are small (20 and 21 patients).
-The Lianyungang cohort has too few events to test relapse, OS or MRD
-prediction.
+Lianyungang had only two relapses, three EFS events, one death and few positive MRD measurements, limiting precision and leaving several targets unevaluable.
 The Fudan cohort, in which every patient relapsed, tests whether
 relapse is flagged and whether event times are ordered, but not
 whether patients who do not relapse are spared a false alarm.
 The confidence intervals of the external differences are wide, and
 larger, prospectively collected external cohorts are needed.
-In all three internal test sets, the confidence interval for the
-clinical-only EFS difference between the ensemble and the RSF included
-zero. Morphology configurations were selected from twelve combinations
-within each test cohort. The reported intervals condition on that
-selection, and independent evaluation is needed to confirm the gains.
+In all three temporal splits the clinical-only EFS difference between GPT and the RSF had a confidence interval spanning zero.
+Choice of the primary LLM was retrospective and used local outcome labels from 2015--17. Model rankings may change with the task mix or at another centre. Split~1 includes 2017 patients from model selection, and Split~3 is a subset of Split~2. These overlapping comparisons provide sensitivity analyses.
+Morphology configurations were chosen separately from twelve candidates in each test cohort. The reported intervals condition on that choice and are exploratory. A fixed configuration requires validation in a new cohort.
+
 The morphology measures are approximate.
 Cell types were not separated, so all nucleated cells on the
 diagnostic smear were treated as the leukaemic population, and batch
@@ -875,9 +584,7 @@ The two proprietary models were queried with their providers' default
 decoding settings and are therefore not strictly deterministic, and
 fine-tuning or few-shot prompting might improve the classification
 targets.
-Because each LLM returns a hard label for classification, the
-ensemble's classification score has only six levels, which limits its
-AUROC.
+Each LLM supplies a binary classification label. Its AUROC therefore evaluates a single operating point and equals balanced accuracy. A calibrated classification probability would require a different output and a separate evaluation.
 Finally, physician evaluation of the LLM narratives is in progress and
 will show whether they are useful beyond illustrative case studies.
 
@@ -992,7 +699,7 @@ aspect ratio and cytoplasm blueness.
 \textbf{Patient-level profile.}
 Cell-level measures were summarised per patient as medians, spreads
 and proportions.
-The morphology profile comprises 16 descriptors, namely median cell
+The M3 morphology profile comprises 16 descriptors, namely median cell
 size and its coefficient of variation, the fractions of large ($>2$
 red-cell diameters) and small cells, the cytoplasm fraction and the
 fraction of cells with visible cytoplasm, cytoplasm blueness, chromatin
@@ -1014,7 +721,7 @@ The external smears were processed in the same way
 \textbf{Morphology as model input.}
 For the LLMs, morphology was appended to the serialised clinical
 features as a short text block, never as an image.
-The report states the number of cells and the resulting reliability,
+The M3 report states the number of cells and the resulting reliability,
 the typical cell diameter in red-cell units and micrometres, the share
 of large cells, the share of cells with a visible cytoplasm rim and
 the share of vacuolated cells, each with its within-batch percentile
@@ -1022,9 +729,7 @@ and the batch's typical value, and notes that the measurements are
 automated and supportive only.
 Patients without a profile were scored with the prompt of the same
 level without morphology.
-For RF and RSF, the 16 percentile descriptors and a missing-profile
-indicator were appended to the level's variables and preprocessed as
-above.
+For RF and RSF with M3, the 16 percentile descriptors and a missing-profile indicator were appended to the clinical variables. The alternative M1 and M2 inputs and their coverage are described with Supplementary Tables~\ref{tab:morph_config} and~\ref{tab:morph_config_ext}.
 
 \subsection{Phase~1: LLM inference}\label{sec:llm_inference}
 
@@ -1033,39 +738,13 @@ a key--value list and presented with a task-specific system prompt
 requesting a bracketed label (e.g., \texttt{[[IR]]}/\texttt{[[LR]]}).
 For survival risk scoring, the same serialised features were presented
 with a prompt requesting a continuous event probability (0.0 to 1.0).
-Five LLMs were used.
-Two are proprietary models accessed through their providers' APIs,
-GPT-6.1-Sol (OpenAI) and Gemini-4-Argon (Google), and three are
-open-weight models, Gemma-4-31B-it, InternVL3.5-30B-A3B and
-Qwen3.6-35B-A3B.
-The open-weight models were served with vLLM~\cite{[CITE:vLLM]} at
-temperature~$0$ (greedy decoding, with the thinking mode of Qwen3.6
-disabled).
-The proprietary models were queried with the providers' default
-decoding settings (Gemini-4-Argon on 30 and 31 October 2026 and
-GPT-6.1-Sol on 31 October 2026). For the EFS reanalysis on 5 December
-2026, we regenerated the scores from GPT-6.1-Sol and the three
-open-weight models and used the previously recorded Gemini-4-Argon
-scores in the five-model ensemble.
-Because each classification output is a single hard label,
-classification performance of a single LLM is summarised by balanced
-accuracy, $\mathrm{BA}=\tfrac{1}{2}(\mathrm{TPR}+\mathrm{TNR})$, which
-equals the AUROC of the binary prediction.
-The five LLMs were combined into an ensemble with equal weights and no
-tuning.
-For classification, the ensemble score is the fraction of models
-predicting the positive class (patients without a valid answer from any
-model were excluded), and the ensemble label is positive when at least
-three of the five models agree.
-For survival, the ensemble score is the mean of the five predicted
-event probabilities.
-The mean within-cohort rank of the five scores was used as a
-sensitivity analysis (Supplementary Table~\ref{tab:supp_decision}).
-Per-patient outputs were cached.
-The cohort was scored for every combination of feature level
-($\times 6$), task ($\times 6$) and model ($\times 5$), and at
-$\mathcal{F}_3$--$\mathcal{F}_6$ also with the morphology report
-(Section~\ref{sec:morph}).
+We evaluated five pretrained LLMs independently with fixed prompts. The complete candidate list and endpoint-specific results are given in Supplementary Tables~\ref{tab:llm_selection}, \ref{tab:llm_holdout_levels}, \ref{tab:phase1_full} and~\ref{tab:phase1_ext}.
+The two secondary temporal splits and external comparisons with morphology are reported by model in Supplementary Table~\ref{tab:llm_secondary}.
+The three open-weight models were served with vLLM~\cite{[CITE:vLLM]} at temperature~0, with Qwen's thinking mode disabled. The two proprietary models used provider-default decoding (Gemini-4-Argon on 30 and 31 October 2026 and GPT-6.1-Sol on 31 October 2026). For the EFS update on 5 December 2026, GPT and the three open-weight models were rescored, and the archived Gemini outputs were evaluated against the updated EFS outcomes.
+
+We designated one model for the primary comparisons in this retrospective reanalysis. At clinical $\mathcal{F}_6$, we compared each candidate on the 2015--17 development patients using the same eligible cases with valid answers from all five for each endpoint. For each candidate, we averaged its four classification balanced accuracies and its two survival C-indices. Each endpoint contributed one sixth. The highest-scoring model was fixed across all levels, targets, morphology profiles and subsequent cohorts. Selection used neither morphology nor 2018--19 or external outcomes.
+Patient-level classification used that model's own parsed label. Its binary-label AUROC equals $(\mathrm{sensitivity}+\mathrm{specificity})/2$. Survival discrimination used its own predicted event probability as a risk score.
+Individual outputs were cached for six clinical levels and six targets, and at $\mathcal{F}_3$--$\mathcal{F}_6$ for the morphology versions. Each comparison used cases with the required outcome and valid model output.
 
 \subsection{Phase~2: Decision tree and random forest}\label{sec:dt}
 
@@ -1075,8 +754,7 @@ and a random forest (RF, $n_\text{estimators}=100$,
 \texttt{class\_weight}=`balanced') were trained for each feature level
 and temporal split, with and without the morphology descriptors
 (Section~\ref{sec:morph}).
-Three temporal splits defined by an enrolment-year threshold
-$\mathcal{T}_s$ (Eq.~\ref{eq:splits}) prevent any temporal leakage.
+In each forest split, training preceded testing according to an enrolment-year threshold $\mathcal{T}_s$ (Eq.~\ref{eq:splits}).
 \begin{equation}
 \mathcal{D}_s^{\text{train}} = \{i : \tau_i \leq \mathcal{T}_s\},
 \quad
@@ -1098,7 +776,7 @@ splits as the classification models.
 A single survival tree, the survival counterpart of the classification
 DT, was trained under the same protocol.
 EFS was the time from diagnosis to the first of relapse, induction
-failure or death, and OS was the time to death.
+failure or death, and OS was the time from diagnosis to death.
 Patients without an event were censored at last follow-up. The
 30 November 2026 follow-up extract identified induction failure at one
 month in six internal patients. Five had previously been recorded as
@@ -1111,14 +789,12 @@ median risk score.
 
 \subsection{External evaluation}\label{sec:ood}
 
-For both external cohorts, all $n=301$ internal patients served as the
-training set.
+For external testing, the locally trained models used the full internal cohort ($n=301$). The primary LLM remained the model chosen on 2015--17 patients.
 No site-specific fine-tuning or recalibration was performed.
 DT, RF and RSF were trained on the full internal set with the same
 preprocessing (Eq.~\ref{eq:zscore}), and the same prompts were applied
 to the external patients.
-Each cohort was evaluated on all of its patients with a label for the
-target.
+Within each cohort, comparisons used patients with the corresponding outcome and a valid score from the selected model.
 A target was evaluated by AUROC only when the cohort contained at least
 two positive and two negative patients, and by C-index only with at
 least two events.
@@ -1128,15 +804,10 @@ relapse cohort.
 Because every Fudan patient relapsed, relapse was evaluated there as a
 detection rate, the share of patients predicted to relapse at the
 decision level.
-The thresholds were those of the balanced accuracy (at least three of
-the five LLMs, or an RF probability at or above the training
-prevalence), with Wilson 95\% intervals and an exact McNemar test for
-the paired comparison.
+The LLM flagged relapse when its own response was positive. The RF threshold was the training-set prevalence. We computed Wilson 95\% intervals for detection rates and used an exact McNemar test on discordant predictions among the relapsed patients.
 The same rules applied to the internal 2018--19 test set give the
 reference sensitivity and specificity.
-In this cohort the EFS C-index measures how well the predicted risk
-orders the time to relapse, and the OS C-index how well it orders death
-after relapse.
+In Fudan the C-indices evaluate ordering of diagnosis-to-relapse time (EFS) and diagnosis-to-death time (OS) among children who all relapsed.
 For morphology, the pipeline of Section~\ref{sec:morph} was applied to
 the external smears after the images of each hospital had been rescaled
 so that their median red-cell diameter matched the internal median
@@ -1155,19 +826,16 @@ known, when the intensity of subsequent therapy could still be adapted.
 Comparisons on clinical features use this level.
 With morphology, the clinical features come from a level up to
 $\mathcal{F}_6$, so these predictions also precede any MRD assessment.
-All comparisons between the LLM ensemble and trained models use the
-same test patients.
+Head-to-head comparisons use the same eligible test patients for GPT and the forest at each level and target.
 For balanced accuracy, RF probabilities were thresholded at the
 training-set prevalence.
 Learning curves were computed on Split~2.
 For $m \in \{10, 20, 40, 60, 80, 120, 160\}$ and for the full training
 set, RF or RSF models with the settings above were trained on $m$
 patients drawn without replacement from the 2015--17 enrolment years
-(20 repeats per $m$) and evaluated on the 2018--19 test patients with a
-valid LLM prediction.
+(20 draws per subset size and one fit for the full cohort) and evaluated on the 2018--19 patients with a valid GPT prediction. A draw required both classes for RF and at least three training events for RSF.
 The LLM-equivalent training size is the value of $m$ at which the mean
-learning curve first reaches the LLM ensemble, obtained by linear
-interpolation between adjacent sizes.
+forest learning curve first reaches the selected LLM's score. We interpolated between adjacent evaluable sizes and reported an unreached score when none crossed.
 As references for Final Risk we used Initial Risk alone (LR versus
 IR/HR), which is available at $\mathcal{F}_5$, and a protocol rule that
 assigned IR/HR when Initial Risk was IR or HR, D19 MRD was
@@ -1227,28 +895,20 @@ Patient identifiers were not sent to the model.
 
 \subsection{Survival metrics}\label{sec:surv_methods}
 
-Harrell's concordance index:
+For Harrell's C-index let $\mathcal P$ contain ordered pairs $(i,j)$ in which patient $i$ had an observed event before the end of follow-up for $j$, or at the same recorded time as a censored observation for $j$.
+Let $h(a,b)$ be one for a higher risk score, one half for tied risk scores and zero for a lower risk score. We used
 \begin{equation}
-\hat{C} =
-\frac{
-  \sum_{i \neq j}
-  \mathbf{1}[T_i < T_j]\,
-  \mathbf{1}[\delta_i = 1]\,
-  \mathbf{1}[\hat{r}_i > \hat{r}_j]
-}{
-  \sum_{i \neq j}
-  \mathbf{1}[T_i < T_j]\,
-  \mathbf{1}[\delta_i = 1]
-}.
+\hat{C} = \frac{1}{|\mathcal P|}\sum_{(i,j)\in\mathcal P} h(\hat r_i,\hat r_j).
 \label{eq:cindex}
 \end{equation}
-IPCW time-dependent AUC:
+
+For IPCW time-dependent AUC at time $t^*$ we used
 \begin{equation}
 \widehat{\text{AUC}}(t^*) =
 \frac{
   \sum_{i:\,T_i \leq t^*,\,\delta_i=1}
   \sum_{j:\,T_j > t^*}
-  \mathbf{1}[\hat{r}_i > \hat{r}_j]\,\hat{w}_i
+  h(\hat r_i,\hat r_j)\,\hat{w}_i
 }{
   \sum_{i:\,T_i \leq t^*,\,\delta_i=1}
   \sum_{j:\,T_j > t^*}
@@ -1256,7 +916,7 @@ IPCW time-dependent AUC:
 },
 \label{eq:itauc}
 \end{equation}
-where $\hat{w}_i = 1/\hat{G}(T_i)^2$ and $\hat{G}(\cdot)$ is the
+where $\hat{w}_i = 1/\hat{G}(T_i)$ and $\hat{G}(\cdot)$ is the training-set
 Kaplan--Meier censoring estimator~\cite{[CITE:Uno2011]}.
 
 \subsection{Statistical analysis}
@@ -1266,10 +926,7 @@ AUROC and balanced accuracy were computed with
 with \texttt{scikit-survival}~\cite{[CITE:sksurv]}.
 Confidence intervals are percentile intervals from 2,000 patient-level
 bootstrap resamples.
-Differences between the LLM ensemble and trained models, and between
-each model with and without morphology, were computed on the same
-resamples, with two-sided $p$-values given by twice the smaller tail of
-the bootstrap distribution of the difference.
+We resampled patients jointly for GPT and the forest and for each model with and without morphology. Each two-sided $p$-value was twice the smaller tail probability of the paired bootstrap difference, capped at one. Replicates without an evaluable pair or both classes were omitted from the corresponding interval. Morphology intervals condition on the selected configuration.
 Kaplan--Meier curves were compared by the log-rank test after splitting
 patients at the median predicted risk within each cohort.
 For retrieval, we summarised the paired change in C-index across
@@ -1480,90 +1137,69 @@ LLMs (text report) & Number of cells and reliability, typical diameter (red-cell
 \clearpage
 
 \begin{sidewaystable}
-\caption{\textbf{LLM ensemble versus trained models at the
-decision level $\mathcal{F}_6$ in every test set.}
-AUROC (classification) or Harrell's C-index (survival) with 95\%
-bootstrap CI (2,000 resamples), followed by balanced accuracy (BA).
-For BA the LLM ensemble label is the majority of the five models (at
-least three), and the trained models are thresholded at the
-training-set prevalence. Trained, random forest (classification) or
-random survival forest (survival). Notes give the BA of Initial Risk
-alone for Final Risk and, for survival, the C-index of the rank-mean
-ensemble (sensitivity analysis).
-Lianyungang and Fudan: external cohorts, models trained on all 301
-internal patients. In the Fudan cohort every patient relapsed, so
-relapse is reported as the number of patients predicted to relapse
-(LLM ensemble vs RF, exact McNemar test), EFS orders the time to
-relapse and OS the time to death after relapse.
-($n$, patients and positives or events.)}
+\caption{\textbf{Clinical-only performance of GPT-6.1-Sol and forests at $\mathcal{F}_6$.}
+Each row uses the same eligible patients for both methods. Counts give patients and positive outcomes or events.
+GPT classification AUROC is its balanced accuracy (BA). RF AUROC uses its continuous score and RF BA uses the training-prevalence threshold.
+Survival values are Harrell's C-index. $\Delta$ is GPT minus forest with a paired 95\% bootstrap CI.
+The Fudan relapse row gives detections, the difference in percentage points and the exact paired McNemar test.
+Split~1 includes 2017 patients from model selection, and Split~3 is a subset of the primary Split~2 test cohort.}
 \label{tab:supp_decision}
 \centering
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lllll>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
-\textbf{Test set} & \textbf{LLM ensemble} & \textbf{Trained} & \textbf{BA LLM} & \textbf{BA trained} & \textbf{Notes} \\
+\textbf{Test set ($n$, events)} & \textbf{GPT [95\% CI]} & \textbf{Forest [95\% CI]} & \textbf{$\Delta$ [95\% CI]} & \textbf{RF BA} & \textbf{Reference} \\
 \midrule
-\multicolumn{6}{@{}l}{\textit{Final Risk ($\mathcal{F}_6$)}} \\
-\quad Split 1 (2017--19) ($n$=200, 100) & 0.910 [0.865, 0.951] & 0.918 [0.872, 0.957] & 0.890 & 0.895 & Initial Risk 0.895 \\
-\quad Split 2 (2018--19) ($n$=113, 48) & 0.932 [0.876, 0.981] & 0.951 [0.904, 0.986] & 0.901 & 0.899 & Initial Risk 0.906 \\
-\quad Split 3 (2019) ($n$=17, 8) & 0.896 [0.727, 1.000] & 0.854 [0.639, 1.000] & 0.819 & 0.757 & Initial Risk 0.812 \\
-\quad Lianyungang ($n$=20, 9) & 0.859 [0.635, 1.000] & 0.939 [0.792, 1.000] & 0.843 & 0.818 & Initial Risk 0.889 \\
-\quad Fudan ($n$=21, 15) & 0.850 [0.618, 1.000] & 0.944 [0.812, 1.000] & 0.850 & 0.967 & Initial Risk 0.933 \\
+\multicolumn{6}{@{}l}{\textit{Final Risk}} \\
+\quad Split 1 (2017--19) (200, 100) & 0.900 [0.859, 0.938] & 0.918 [0.876, 0.956] & $-$0.018 [$-$0.048, +0.011] & 0.895 & Initial Risk BA 0.895 \\
+\quad Split 2 (2018--19) (113, 48) & 0.909 [0.852, 0.958] & 0.951 [0.901, 0.986] & $-$0.042 [$-$0.086, $-$0.004] & 0.899 & Initial Risk BA 0.906 \\
+\quad Split 3 (2019) (17, 8) & 0.819 [0.625, 1.000] & 0.854 [0.639, 1.000] & $-$0.035 [$-$0.182, +0.129] & 0.757 & Initial Risk BA 0.812 \\
+\quad Lianyungang (20, 9) & 0.843 [0.667, 1.000] & 0.939 [0.798, 1.000] & $-$0.096 [$-$0.213, 0.000] & 0.818 & Initial Risk BA 0.889 \\
+\quad Fudan (21, 15) & 0.883 [0.691, 1.000] & 0.944 [0.812, 1.000] & $-$0.061 [$-$0.250, +0.067] & 0.967 & Initial Risk BA 0.933 \\
 \addlinespace[2pt]
-\multicolumn{6}{@{}l}{\textit{D19 MRD ($\mathcal{F}_6$)}} \\
-\quad Split 1 (2017--19) ($n$=200, 31) & 0.710 [0.607, 0.810] & 0.687 [0.566, 0.802] & 0.639 & 0.636 & \\
-\quad Split 2 (2018--19) ($n$=113, 13) & 0.784 [0.622, 0.915] & 0.834 [0.726, 0.924] & 0.733 & 0.758 & \\
-\quad Split 3 (2019) ($n$=17, 3) & 0.548 [0.183, 0.906] & 0.679 [0.375, 0.933] & 0.524 & 0.583 & \\
-\quad Lianyungang ($n$=8, 0) & \multicolumn{5}{l}{not evaluable} \\
-\quad Fudan ($n$=21, 4) & 0.419 [0.083, 1.000] & 0.478 [0.207, 0.763] & 0.419 & 0.478 & \\
+\multicolumn{6}{@{}l}{\textit{D19 MRD}} \\
+\quad Split 1 (2017--19) (200, 31) & 0.701 [0.616, 0.793] & 0.687 [0.570, 0.798] & +0.013 [$-$0.087, +0.106] & 0.636 &  \\
+\quad Split 2 (2018--19) (113, 13) & 0.763 [0.628, 0.904] & 0.834 [0.723, 0.931] & $-$0.072 [$-$0.211, +0.064] & 0.758 &  \\
+\quad Split 3 (2019) (17, 3) & 0.560 [0.312, 0.929] & 0.679 [0.383, 0.933] & $-$0.119 [$-$0.375, +0.131] & 0.583 &  \\
+\quad Lianyungang (8, 0) & \multicolumn{5}{l}{Not evaluable} \\
+\quad Fudan (21, 4) & 0.449 [0.232, 0.789] & 0.478 [0.200, 0.759] & $-$0.029 [$-$0.325, +0.245] & 0.478 &  \\
 \addlinespace[2pt]
-\multicolumn{6}{@{}l}{\textit{D46 MRD ($\mathcal{F}_6$)}} \\
-\quad Split 1 (2017--19) ($n$=200, 21) & 0.504 [0.380, 0.629] & 0.584 [0.462, 0.707] & 0.517 & 0.556 & \\
-\quad Split 2 (2018--19) ($n$=113, 11) & 0.599 [0.400, 0.792] & 0.697 [0.518, 0.847] & 0.618 & 0.643 & \\
-\quad Split 3 (2019) ($n$=17, 3) & 0.607 [0.375, 0.821] & 0.393 [0.000, 0.867] & 0.357 & 0.488 & \\
-\quad Lianyungang ($n$=10, 1) & \multicolumn{5}{l}{not evaluable} \\
-\quad Fudan ($n$=21, 0) & \multicolumn{5}{l}{not evaluable} \\
+\multicolumn{6}{@{}l}{\textit{D46 MRD}} \\
+\quad Split 1 (2017--19) (200, 21) & 0.560 [0.468, 0.659] & 0.584 [0.462, 0.702] & $-$0.023 [$-$0.142, +0.089] & 0.557 &  \\
+\quad Split 2 (2018--19) (113, 11) & 0.628 [0.473, 0.789] & 0.697 [0.524, 0.860] & $-$0.069 [$-$0.230, +0.088] & 0.643 &  \\
+\quad Split 3 (2019) (17, 3) & 0.393 [0.281, 0.500] & 0.393 [0.000, 0.867] & 0.000 [$-$0.469, +0.400] & 0.488 &  \\
+\quad Lianyungang (10, 1) & \multicolumn{5}{l}{Not evaluable} \\
+\quad Fudan (21, 0) & \multicolumn{5}{l}{Not evaluable} \\
 \addlinespace[2pt]
-\multicolumn{6}{@{}l}{\textit{Relapse ($\mathcal{F}_6$)}} \\
-\quad Split 1 (2017--19) ($n$=200, 28) & 0.652 [0.552, 0.749] & 0.542 [0.422, 0.661] & 0.516 & 0.536 & \\
-\quad Split 2 (2018--19) ($n$=113, 17) & 0.631 [0.495, 0.759] & 0.623 [0.455, 0.768] & 0.560 & 0.534 & \\
-\quad Split 3 (2019) ($n$=17, 3) & 0.798 [0.575, 1.000] & 0.417 [0.078, 0.750] & 0.631 & 0.512 & \\
-\quad Lianyungang ($n$=20, 2) & 0.542 [0.079, 1.000] & 0.514 [0.111, 0.921] & 0.639 & 0.556 & \\
-\quad Fudan ($n$=21, 21) & \multicolumn{4}{l}{predicted to relapse: 6/21 (29\%) vs 8/21 (38\%)} & McNemar $p$=0.73 \\
+\multicolumn{6}{@{}l}{\textit{Relapse}} \\
+\quad Split 1 (2017--19) (200, 28) & 0.536 [0.482, 0.599] & 0.542 [0.424, 0.667] & $-$0.006 [$-$0.124, +0.106] & 0.537 &  \\
+\quad Split 2 (2018--19) (113, 17) & 0.562 [0.475, 0.667] & 0.623 [0.462, 0.779] & $-$0.061 [$-$0.244, +0.127] & 0.534 &  \\
+\quad Split 3 (2019) (17, 3) & 0.500 [0.500, 0.500] & 0.417 [0.067, 0.733] & +0.083 [$-$0.233, +0.433] & 0.512 &  \\
+\quad Lianyungang (20, 2) & 0.694 [0.395, 1.000] & 0.514 [0.105, 0.921] & +0.181 [$-$0.474, +0.842] & 0.556 &  \\
+\quad Fudan (21, 21) & 2/21 (10\%) & 8/21 (38\%) & $-$29 [$-$52, $-$5] & -- & McNemar $p=0.070$ \\
 \addlinespace[2pt]
-\multicolumn{6}{@{}l}{\textit{EFS ($\mathcal{F}_6$)}} \\
-\quad Split 1 (2017--19) ($n$=201, 48) & 0.597 [0.514, 0.685] & 0.559 [0.484, 0.640] & -- & -- & rank mean 0.598 \\
-\quad Split 2 (2018--19) ($n$=114, 28) & 0.679 [0.575, 0.780] & 0.615 [0.513, 0.717] & -- & -- & rank mean 0.673 \\
-\quad Split 3 (2019) ($n$=17, 6) & 0.584 [0.296, 0.861] & 0.636 [0.366, 0.875] & -- & -- & rank mean 0.591 \\
-\quad Lianyungang ($n$=20, 3) & 0.762 [0.500, 1.000] & 0.619 [0.167, 1.000] & -- & -- & rank mean 0.714 \\
-\quad Fudan ($n$=21, 21) & 0.670 [0.510, 0.809] & 0.399 [0.218, 0.588] & -- & -- & rank mean 0.655 \\
+\multicolumn{6}{@{}l}{\textit{EFS}} \\
+\quad Split 1 (2017--19) (201, 48) & 0.605 [0.519, 0.689] & 0.559 [0.478, 0.640] & +0.046 [$-$0.022, +0.114] & -- &  \\
+\quad Split 2 (2018--19) (114, 28) & 0.672 [0.566, 0.766] & 0.615 [0.507, 0.715] & +0.057 [$-$0.051, +0.152] & -- &  \\
+\quad Split 3 (2019) (17, 6) & 0.643 [0.382, 0.875] & 0.636 [0.356, 0.878] & +0.006 [$-$0.290, +0.306] & -- &  \\
+\quad Lianyungang (20, 3) & 0.595 [0.132, 1.000] & 0.619 [0.176, 1.000] & $-$0.024 [$-$0.159, +0.073] & -- &  \\
+\quad Fudan (21, 21) & 0.648 [0.489, 0.792] & 0.399 [0.213, 0.581] & +0.249 [+0.085, +0.414] & -- &  \\
 \addlinespace[2pt]
-\multicolumn{6}{@{}l}{\textit{OS ($\mathcal{F}_6$)}} \\
-\quad Split 1 (2017--19) ($n$=201, 15) & 0.680 [0.532, 0.816] & 0.616 [0.465, 0.761] & -- & -- & rank mean 0.682 \\
-\quad Split 2 (2018--19) ($n$=114, 10) & 0.713 [0.555, 0.858] & 0.599 [0.403, 0.782] & -- & -- & rank mean 0.713 \\
-\quad Split 3 (2019) & \multicolumn{5}{l}{not evaluable} \\
-\quad Lianyungang ($n$=20, 1) & \multicolumn{5}{l}{not evaluable} \\
-\quad Fudan ($n$=21, 6) & 0.833 [0.641, 0.980] & 0.571 [0.288, 0.842] & -- & -- & rank mean 0.838 \\
+\multicolumn{6}{@{}l}{\textit{OS}} \\
+\quad Split 1 (2017--19) (201, 15) & 0.680 [0.541, 0.808] & 0.615 [0.472, 0.760] & +0.064 [$-$0.027, +0.148] & -- &  \\
+\quad Split 2 (2018--19) (114, 10) & 0.731 [0.597, 0.865] & 0.599 [0.407, 0.776] & +0.132 [$-$0.029, +0.292] & -- &  \\
+\quad Split 3 (2019) (17, 0) & \multicolumn{5}{l}{Not evaluable} \\
+\quad Lianyungang (20, 1) & \multicolumn{5}{l}{Not evaluable} \\
+\quad Fudan (21, 6) & 0.829 [0.625, 0.985] & 0.571 [0.281, 0.838] & +0.257 [+0.048, +0.505] & -- &  \\
 \bottomrule
 \end{tabular}
 \end{sidewaystable}
 
 \begin{table}[ht]
-\caption{\textbf{Relapse predicted at the decision level
-$\mathcal{F}_6$ (clinical features).} A patient counts as predicted
-to relapse when at least three of the five LLMs answer yes (LLM
-ensemble), when the LLM answers yes (single LLMs), or when the RF
-probability is at or above the training-set prevalence (the thresholds
-of the balanced accuracy). Relapsed, patients who relapsed and were
-predicted to relapse (sensitivity, which in the Fudan cohort, where
-every patient relapsed, is the detection rate). Not relapsed, patients
-who did not relapse and were not predicted to (specificity). Internal,
-2018--19 test set (Split~2). In the Fudan cohort the LLM ensemble and
-the RF disagreed on 8 patients (exact McNemar $p=0.73$). Detection
-rate in the Fudan cohort at $\mathcal{F}_1$--$\mathcal{F}_6$: LLM
-ensemble 19\%, 19\%, 10\%, 14\%, 29\% and 29\%, and RF 43\%, 38\%,
-33\%, 29\%, 43\% and 38\%.}
+\caption{\textbf{Individual-model relapse detection at clinical $\mathcal{F}_6$.}
+An LLM flags relapse when its categorical response is positive. The RF threshold is the training-set prevalence. Counts are sensitivity in relapsed children and specificity in children without relapse. The internal column is the 2018--19 test cohort. Fudan includes only children who relapsed.
+At $\mathcal{F}_6$ GPT-6.1-Sol and the RF disagreed in eight Fudan patients (exact McNemar $p=0.070$).}
 \label{tab:relapse_detection}
 \centering
 \footnotesize
@@ -1574,7 +1210,6 @@ ensemble 19\%, 19\%, 10\%, 14\%, 29\% and 29\%, and RF 43\%, 38\%,
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}
 \textbf{Method} & Relapsed & Not relapsed & Relapsed & Not relapsed & Relapsed \\
 \midrule
-LLM ensemble & 4/17 (24\%) & 85/96 (89\%) & 1/2 & 14/18 (78\%) & 6/21 (29\%) \\
 RF & 7/17 (41\%) & 63/96 (66\%) & 2/2 & 2/18 (11\%) & 8/21 (38\%) \\
 \addlinespace[2pt]
 GPT-6.1-Sol & 3/17 (18\%) & 91/96 (95\%) & 1/2 & 16/18 (89\%) & 2/21 (10\%) \\
@@ -1602,107 +1237,223 @@ M2 consists of 10 within-batch percentiles of cell size and shape,
 nucleus-to-cytoplasm ratio, nuclear and cytoplasm colour and size
 heterogeneity (19,108 cells, 221 patients), and its report adds an
 automated FAB-style impression.
-For each target and method, the twelve combinations of clinical
-feature level ($\mathcal{F}_3$--$\mathcal{F}_6$) and profile version
-were evaluated on the 2018--19 test patients, and the combination with
-the highest AUROC or C-index is reported (ties resolved in favour of
-the later version and then the earlier level). The LLM ensemble uses
-the same combination for all five models.
-Supplementary Table~\ref{tab:morph_config} gives the chosen
-configuration, the number of test patients with a profile of that
-version, the same method's value with clinical features at
-$\mathcal{F}_6$, and the difference between the two with its 95\%
-bootstrap CI.
-The same procedure was applied separately in each external cohort, on
-all of its patients, with the detection rate as the criterion for
-relapse in the Fudan cohort (Supplementary
-Table~\ref{tab:morph_config_ext}).
-On the external smears the M3 profile was available for 40 of the 41
-patients, M1 for 13 and M2 for 11. Patients without a profile of the
-chosen version were scored without morphology.
+For each endpoint, GPT and its forest comparator were each evaluated at the twelve combinations of four clinical levels ($\mathcal{F}_3$--$\mathcal{F}_6$) and three profile versions. The combination giving the highest observed AUROC, C-index or Fudan relapse detection rate was chosen separately for each method within each test cohort. Ties favoured the later profile version, then the earlier clinical level. These are exploratory selections using test outcomes.
+A missing morphology prediction was filled by the same model's clinical-only response at the same feature level when available. The candidate comparison used common eligible patients with valid scores.
+Supplementary Tables~\ref{tab:morph_config} and~\ref{tab:morph_config_ext} show differences both from clinical $\mathcal{F}_6$ and from clinical data at the selected level. The latter holds the clinical input fixed when assessing morphology. On the external smears, M1, M2 and M3 profiles were available for 13, 11 and 40 of 41 children, respectively.
 
-\begin{table}[ht]
-\caption{\textbf{Configuration behind each morphology-augmented
-($+$M) result in Table~\ref{tab:main}} (2018--19 test set, Split~2).
-Configuration, clinical feature level and profile version (M1--M3,
-described above). With M, test patients with a profile of that
-version. The others were scored without
-morphology. Clinical, the same method with clinical features at
-$\mathcal{F}_6$. $\Delta$, $+$M minus clinical, with 95\% bootstrap CI
-(2,000 resamples). $^{*}p<0.05$. LLM, five-model ensemble. RF, random
-forest. RSF, random survival forest. Values are AUROC for Final Risk,
-D19 MRD, D46 MRD and relapse and Harrell's C-index for EFS and OS.}
+\begin{sidewaystable}
+\caption{\textbf{Exploratory morphology configurations for the 2018--19 internal test cohort.}
+The reported profile and clinical level maximise the observed score within the cohort for that method. With M is the number with a profile of that version over the number evaluated. F6 and Level only are clinical-only scores at F6 and at the selected clinical level. The final two columns compare the augmented prediction with clinical-only input at $\mathcal{F}_6$ and at the selected level, respectively.
+Intervals are paired 95\% bootstrap CIs conditional on the configuration. $^{*}p<0.05$ (unadjusted). GPT, GPT-6.1-Sol.}
 \label{tab:morph_config}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llccccc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccccccc@{}}
 \toprule
-\textbf{Target} & \textbf{Method} & \textbf{Configuration} & \textbf{With M} & \textbf{Clinical} & \textbf{$+$M} & \textbf{$\Delta$ [95\% CI]} \\
+\textbf{Target} & \textbf{Method} & \textbf{Config.} & \textbf{With M} & \textbf{F6} & \textbf{Level only} & \textbf{$+$M} & \textbf{$\Delta$ vs F6 [95\% CI]} & \textbf{$\Delta$ at same level [95\% CI]} \\
 \midrule
-Final Risk & LLM & $\mathcal{F}_6$ + M3 & 110/113 & 0.932 & 0.952 & +0.019 [$-$0.008, +0.054] \\
- & RF & $\mathcal{F}_6$ + M2 & 90/113 & 0.951 & 0.953 & +0.003 [$-$0.018, +0.026] \\
-\addlinespace[2pt]
-D19 MRD & LLM & $\mathcal{F}_6$ + M3 & 110/113 & 0.784 & 0.812 & +0.028 [$-$0.018, +0.095] \\
- & RF & $\mathcal{F}_6$ + M3 & 110/113 & 0.834 & 0.842 & +0.007 [$-$0.087, +0.112] \\
-\addlinespace[2pt]
-D46 MRD & LLM & $\mathcal{F}_5$ + M2 & 90/113 & 0.599 & 0.667 & +0.069 [$-$0.025, +0.176] \\
- & RF & $\mathcal{F}_3$ + M1 & 90/113 & 0.697 & 0.635 & $-$0.061 [$-$0.215, +0.108] \\
-\addlinespace[2pt]
-Relapse & LLM & $\mathcal{F}_6$ + M1 & 90/113 & 0.631 & 0.663 & +0.032 [$-$0.079, +0.138] \\
- & RF & $\mathcal{F}_6$ + M3 & 110/113 & 0.623 & 0.613 & $-$0.010 [$-$0.165, +0.159] \\
-\addlinespace[2pt]
-EFS & LLM & $\mathcal{F}_6$ + M1 & 90/114 & 0.679 & 0.711 & +0.032 [+0.004, +0.063]$^{*}$ \\
- & RSF & $\mathcal{F}_6$ + M1 & 90/114 & 0.615 & 0.593 & $-$0.022 [$-$0.149, +0.108] \\
-\addlinespace[2pt]
-OS & LLM & $\mathcal{F}_5$ + M3 & 111/114 & 0.713 & 0.719 & +0.006 [$-$0.037, +0.050] \\
- & RSF & $\mathcal{F}_6$ + M3 & 111/114 & 0.599 & 0.607 & +0.008 [$-$0.131, +0.144] \\
+Final Risk & GPT & F6+M2 & 90/113 & 0.909 & 0.909 & 0.909 & 0.000 [0.000, 0.000] & 0.000 [0.000, 0.000] \\
+ & RF & F6+M2 & 90/113 & 0.951 & 0.951 & 0.953 & +0.003 [$-$0.019, +0.024] & +0.003 [$-$0.019, +0.024] \\
+\addlinespace[1pt]
+D19 MRD & GPT & F6+M3 & 110/113 & 0.763 & 0.763 & 0.758 & $-$0.005 [$-$0.015, 0.000] & $-$0.005 [$-$0.015, 0.000] \\
+ & RF & F6+M3 & 110/113 & 0.834 & 0.834 & 0.842 & +0.007 [$-$0.090, +0.112] & +0.007 [$-$0.090, +0.112] \\
+\addlinespace[1pt]
+D46 MRD & GPT & F6+M3 & 110/113 & 0.628 & 0.628 & 0.633 & +0.005 [0.000, +0.015] & +0.005 [0.000, +0.015] \\
+ & RF & F3+M1 & 90/113 & 0.697 & 0.570 & 0.635 & $-$0.061 [$-$0.222, +0.111] & +0.065 [$-$0.119, +0.271] \\
+\addlinespace[1pt]
+Relapse & GPT & F4+M2 & 90/113 & 0.562 & 0.578 & 0.578 & +0.016 [0.000, +0.035] & 0.000 [0.000, 0.000] \\
+ & RF & F6+M3 & 110/113 & 0.623 & 0.623 & 0.613 & $-$0.010 [$-$0.168, +0.152] & $-$0.010 [$-$0.168, +0.152] \\
+\addlinespace[1pt]
+EFS & GPT & F6+M2 & 90/114 & 0.672 & 0.672 & 0.677 & +0.005 [$-$0.016, +0.028] & +0.005 [$-$0.016, +0.028] \\
+ & RSF & F6+M1 & 90/114 & 0.615 & 0.615 & 0.593 & $-$0.022 [$-$0.140, +0.097] & $-$0.022 [$-$0.140, +0.097] \\
+\addlinespace[1pt]
+OS & GPT & F6+M2 & 90/114 & 0.731 & 0.731 & 0.710 & $-$0.022 [$-$0.050, $-$0.001]$^{*}$ & $-$0.022 [$-$0.050, $-$0.001]$^{*}$ \\
+ & RSF & F6+M3 & 111/114 & 0.599 & 0.599 & 0.607 & +0.008 [$-$0.132, +0.145] & +0.008 [$-$0.132, +0.145] \\
+\addlinespace[1pt]
 \bottomrule
 \end{tabular}
-\end{table}
+\end{sidewaystable}
 
-\begin{table}[ht]
-\caption{\textbf{Configuration behind each morphology-augmented
-($+$M) external result in Table~\ref{tab:main}} (Lianyungang, $n=20$, and
-Fudan relapse cohort, $n=21$, with models trained on all 301 internal
-patients). Columns as in Supplementary Table~\ref{tab:morph_config}.
-Targets that are not evaluable are omitted (Lianyungang D19 MRD, D46
-MRD and OS, and Fudan D46 MRD). Fudan relapse: share of patients predicted
-to relapse (every patient relapsed), $\Delta$ in proportion. In the
-Fudan cohort, EFS orders the time to relapse and OS the time to death
-after relapse.}
+\begin{sidewaystable}
+\caption{\textbf{Exploratory morphology configurations for the external cohorts.}
+The reported profile and clinical level maximise the observed score within the cohort for that method. With M is the number with a profile of that version over the number evaluated. F6 and Level only are clinical-only scores at F6 and at the selected clinical level. The final two columns compare the augmented prediction with clinical-only input at $\mathcal{F}_6$ and at the selected level, respectively.
+Intervals are paired 95\% bootstrap CIs conditional on the configuration. $^{*}p<0.05$ (unadjusted). GPT, GPT-6.1-Sol. Fudan relapse is shown as detection percentages with differences in percentage points.}
 \label{tab:morph_config_ext}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{@{}lllccccc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccccccc@{}}
 \toprule
-\textbf{Target} & \textbf{Cohort} & \textbf{Method} & \textbf{Configuration} & \textbf{With M} & \textbf{Clinical} & \textbf{$+$M} & \textbf{$\Delta$ [95\% CI]} \\
+\textbf{Target} & \textbf{Method} & \textbf{Config.} & \textbf{With M} & \textbf{F6} & \textbf{Level only} & \textbf{$+$M} & \textbf{$\Delta$ vs F6 [95\% CI]} & \textbf{$\Delta$ at same level [95\% CI]} \\
 \midrule
-Final Risk & Lianyungang & LLM & $\mathcal{F}_5$ + M1 & 8/20 & 0.859 & 0.934 & +0.076 [+0.000, +0.214] \\
- &  & RF & $\mathcal{F}_5$ + M3 & 19/20 & 0.939 & 0.889 & $-$0.051 [$-$0.198, +0.030] \\
- & Fudan & LLM & $\mathcal{F}_5$ + M3 & 21/21 & 0.850 & 0.900 & +0.050 [$-$0.037, +0.199] \\
- &  & RF & $\mathcal{F}_6$ + M1 & 5/21 & 0.944 & 0.978 & +0.033 [+0.000, +0.132] \\
-\addlinespace[2pt]
-D19 MRD & Fudan & LLM & $\mathcal{F}_6$ + M2 & 4/21 & 0.419 & 0.404 & $-$0.015 [$-$0.059, +0.000] \\
- &  & RF & $\mathcal{F}_3$ + M3 & 21/21 & 0.478 & 0.551 & +0.074 [$-$0.200, +0.378] \\
-\addlinespace[2pt]
-Relapse & Lianyungang & LLM & $\mathcal{F}_3$ + M3 & 19/20 & 0.542 & 0.722 & +0.181 [+0.000, +0.395] \\
- &  & RF & $\mathcal{F}_6$ + M3 & 19/20 & 0.514 & 0.875 & +0.361 [+0.000, +0.737] \\
- & Fudan & LLM & $\mathcal{F}_6$ + M3 & 21/21 & 29\% & 33\% & +0.048 [$-$0.095, +0.190] \\
- &  & RF & $\mathcal{F}_6$ + M2 & 4/21 & 38\% & 71\% & +0.333 [+0.143, +0.525]$^{*}$ \\
-\addlinespace[2pt]
-EFS & Lianyungang & LLM & $\mathcal{F}_6$ + M1 & 8/20 & 0.762 & 0.810 & +0.048 [+0.000, +0.125] \\
- &  & RSF & $\mathcal{F}_5$ + M2 & 7/20 & 0.619 & 0.667 & +0.048 [$-$0.056, +0.161] \\
- & Fudan & LLM & $\mathcal{F}_6$ + M1 & 5/21 & 0.670 & 0.702 & +0.032 [$-$0.031, +0.112] \\
- &  & RSF & $\mathcal{F}_4$ + M2 & 4/21 & 0.399 & 0.665 & +0.266 [+0.130, +0.425]$^{*}$ \\
-\addlinespace[2pt]
-OS & Fudan & LLM & $\mathcal{F}_6$ + M3 & 21/21 & 0.833 & 0.857 & +0.024 [$-$0.041, +0.114] \\
- &  & RSF & $\mathcal{F}_4$ + M3 & 21/21 & 0.571 & 0.771 & +0.200 [$-$0.059, +0.495] \\
+\multicolumn{9}{@{}l}{\textit{Lianyungang}} \\
+Final Risk & GPT & F4+M3 & 19/20 & 0.843 & 0.833 & 0.889 & +0.045 [$-$0.131, +0.229] & +0.056 [0.000, +0.188] \\
+ & RF & F5+M3 & 19/20 & 0.939 & 0.919 & 0.889 & $-$0.051 [$-$0.198, +0.030] & $-$0.030 [$-$0.120, 0.000] \\
+\addlinespace[1pt]
+Relapse & GPT & F6+M3 & 19/20 & 0.694 & 0.694 & 0.722 & +0.028 [0.000, +0.088] & +0.028 [0.000, +0.088] \\
+ & RF & F6+M3 & 19/20 & 0.514 & 0.514 & 0.875 & +0.361 [0.000, +0.737] & +0.361 [0.000, +0.737] \\
+\addlinespace[1pt]
+EFS & GPT & F4+M1 & 8/20 & 0.595 & 0.643 & 0.714 & +0.119 [0.000, +0.323] & +0.071 [0.000, +0.237] \\
+ & RSF & F5+M2 & 7/20 & 0.619 & 0.714 & 0.667 & +0.048 [$-$0.059, +0.171] & $-$0.048 [$-$0.263, +0.087] \\
+\addlinespace[1pt]
+\multicolumn{9}{@{}l}{\textit{Fudan}} \\
+Final Risk & GPT & F5+M3 & 21/21 & 0.883 & 0.800 & 0.883 & 0.000 [0.000, 0.000] & +0.083 [0.000, +0.250] \\
+ & RF & F6+M1 & 5/21 & 0.944 & 0.944 & 0.978 & +0.033 [0.000, +0.132] & +0.033 [0.000, +0.132] \\
+\addlinespace[1pt]
+D19 MRD & GPT & F5+M3 & 21/21 & 0.449 & 0.478 & 0.537 & +0.088 [$-$0.031, +0.219] & +0.059 [0.000, +0.147] \\
+ & RF & F3+M3 & 21/21 & 0.478 & 0.316 & 0.551 & +0.074 [$-$0.200, +0.373] & +0.235 [$-$0.250, +0.625] \\
+\addlinespace[1pt]
+Relapse & GPT & F6+M2 & 4/21 & 10\% & 10\% & 10\% & 0 [0, 0] & 0 [0, 0] \\
+ & RF & F6+M2 & 4/21 & 38\% & 38\% & 71\% & +33 [+14, +52]$^{*}$ & +33 [+14, +52]$^{*}$ \\
+\addlinespace[1pt]
+EFS & GPT & F4+M3 & 21/21 & 0.648 & 0.697 & 0.704 & +0.057 [$-$0.099, +0.213] & +0.007 [$-$0.049, +0.070] \\
+ & RSF & F4+M2 & 4/21 & 0.399 & 0.498 & 0.665 & +0.266 [+0.132, +0.421]$^{*}$ & +0.167 [+0.005, +0.352]$^{*}$ \\
+\addlinespace[1pt]
+OS & GPT & F6+M2 & 4/21 & 0.829 & 0.829 & 0.819 & $-$0.010 [$-$0.043, 0.000] & $-$0.010 [$-$0.043, 0.000] \\
+ & RSF & F4+M3 & 21/21 & 0.571 & 0.619 & 0.771 & +0.200 [$-$0.057, +0.513] & +0.152 [$-$0.077, +0.421] \\
+\addlinespace[1pt]
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+
+
+\clearpage
+
+\begin{table}[p]
+\caption{\textbf{Model selection and held-out comparison of five individual LLMs.}
+Each cell gives one model's balanced accuracy for a classification target or C-index for survival.
+\textbf{Bold} marks the highest displayed score in each block and column. The mean of the six development scores selected the primary model. Only these 2015--17 scores were used for selection.
+Within each block and endpoint all five models are evaluated on the same patients with valid responses from all five. Primary GPT--forest comparisons use all valid GPT responses.
+The third block applies the same GPT-selected level and morphology version to every LLM for that endpoint (Table~\ref{tab:morph_config}) and is exploratory.
+GPT, GPT-6.1-Sol. Argon, Gemini-4-Argon. Gemma, Gemma-4-31B-it. InternVL, InternVL3.5-30B-A3B. Qwen, Qwen3.6-35B-A3B.}
+\label{tab:llm_selection}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{LLM} & \textbf{Final Risk} & \textbf{D19 MRD} & \textbf{D46 MRD} & \textbf{Relapse} & \textbf{EFS} & \textbf{OS} & \textbf{Mean} \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Development, 2015--17, clinical F6}} \\
+GPT & \textbf{0.885} & \textbf{0.665} & 0.532 & 0.526 & \textbf{0.609} & 0.718 & \textbf{0.656} \\
+Argon & 0.863 & 0.630 & 0.522 & 0.523 & 0.607 & \textbf{0.758} & 0.651 \\
+Gemma & 0.879 & 0.617 & 0.503 & 0.559 & 0.583 & 0.721 & 0.643 \\
+InternVL & 0.847 & 0.503 & \textbf{0.538} & \textbf{0.641} & 0.578 & 0.757 & 0.644 \\
+Qwen & 0.884 & 0.567 & 0.480 & 0.513 & 0.538 & 0.687 & 0.612 \\
+Patients & 184 & 184 & 184 & 184 & 186 & 186 &  \\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\textit{Held-out comparison, 2018--19, clinical F6}} \\
+GPT & \textbf{0.907} & \textbf{0.763} & \textbf{0.628} & 0.562 & 0.672 & 0.731 & -- \\
+Argon & 0.890 & 0.734 & 0.592 & 0.560 & 0.684 & 0.706 & -- \\
+Gemma & 0.904 & 0.733 & 0.603 & 0.519 & \textbf{0.703} & 0.638 & -- \\
+InternVL & 0.849 & 0.657 & 0.500 & \textbf{0.639} & 0.657 & \textbf{0.742} & -- \\
+Qwen & 0.875 & 0.626 & 0.563 & 0.571 & 0.591 & 0.662 & -- \\
+Patients & 112 & 113 & 113 & 113 & 114 & 114 &  \\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\textit{Held-out cohort with exploratory morphology configurations}} \\
+GPT & \textbf{0.909} & 0.758 & 0.633 & \textbf{0.578} & \textbf{0.677} & \textbf{0.710} & -- \\
+Argon & 0.876 & \textbf{0.768} & \textbf{0.638} & 0.502 & 0.675 & 0.697 & -- \\
+Gemma & \textbf{0.909} & 0.766 & 0.603 & 0.529 & 0.669 & 0.650 & -- \\
+InternVL & 0.840 & 0.632 & 0.555 & 0.507 & 0.646 & 0.690 & -- \\
+Qwen & 0.880 & 0.651 & 0.608 & 0.573 & 0.616 & 0.652 & -- \\
+Patients & 113 & 113 & 113 & 113 & 114 & 114 &  \\
+\addlinespace[3pt]
 \bottomrule
 \end{tabular}
 \end{table}
 
+\clearpage
+
+\begin{table}[p]
+\caption{\textbf{Individual LLMs across clinical feature levels in the primary 2018--19 test cohort.}
+Each model contributes its own valid predictions at that level. Values are balanced accuracy (classification) or C-index (EFS and OS). Table~\ref{tab:llm_selection} gives the common-patient comparison at $\mathcal{F}_6$ and the model abbreviations.}
+\label{tab:llm_holdout_levels}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lccccclccccc@{}}
+\toprule
+\textbf{Level} & GPT & Argon & Gemma & InternVL & Qwen & \textbf{Level} & GPT & Argon & Gemma & InternVL & Qwen \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Final Risk}} & \multicolumn{6}{l}{\textit{Relapse}} \\
+F1 & 0.802 & 0.802 & 0.794 & 0.694 & 0.802 & F1 & 0.495 & 0.522 & 0.548 & 0.595 & 0.573 \\
+F2 & 0.802 & 0.802 & 0.794 & 0.514 & 0.802 & F2 & 0.514 & 0.512 & 0.538 & 0.536 & 0.573 \\
+F3 & 0.833 & 0.847 & 0.833 & 0.542 & 0.823 & F3 & 0.519 & 0.547 & 0.553 & 0.531 & 0.526 \\
+F4 & 0.823 & 0.800 & 0.815 & 0.586 & 0.823 & F4 & 0.578 & 0.517 & 0.524 & 0.538 & 0.573 \\
+F5 & 0.891 & 0.863 & 0.842 & 0.827 & 0.852 & F5 & 0.519 & 0.560 & 0.510 & 0.539 & 0.500 \\
+F6 & 0.909 & 0.891 & 0.906 & 0.850 & 0.875 & F6 & 0.562 & 0.560 & 0.519 & 0.639 & 0.571 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{D19 MRD}} & \multicolumn{6}{l}{\textit{EFS}} \\
+F1 & 0.493 & 0.498 & 0.602 & 0.544 & 0.555 & F1 & 0.579 & 0.586 & 0.590 & 0.614 & 0.590 \\
+F2 & 0.604 & 0.493 & 0.602 & 0.483 & 0.584 & F2 & 0.577 & 0.578 & 0.602 & 0.511 & 0.574 \\
+F3 & 0.642 & 0.667 & 0.656 & 0.472 & 0.617 & F3 & 0.614 & 0.589 & 0.654 & 0.540 & 0.550 \\
+F4 & 0.647 & 0.667 & 0.646 & 0.505 & 0.540 & F4 & 0.593 & 0.624 & 0.625 & 0.524 & 0.573 \\
+F5 & 0.768 & 0.714 & 0.709 & 0.640 & 0.669 & F5 & 0.634 & 0.663 & 0.584 & 0.630 & 0.545 \\
+F6 & 0.763 & 0.734 & 0.733 & 0.657 & 0.626 & F6 & 0.672 & 0.684 & 0.703 & 0.657 & 0.591 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{D46 MRD}} & \multicolumn{6}{l}{\textit{OS}} \\
+F1 & 0.531 & 0.501 & 0.533 & 0.653 & 0.553 & F1 & 0.572 & 0.607 & 0.566 & 0.668 & 0.570 \\
+F2 & 0.521 & 0.506 & 0.529 & 0.484 & 0.529 & F2 & 0.581 & 0.615 & 0.671 & 0.613 & 0.531 \\
+F3 & 0.542 & 0.648 & 0.538 & 0.529 & 0.618 & F3 & 0.622 & 0.610 & 0.629 & 0.563 & 0.561 \\
+F4 & 0.542 & 0.612 & 0.589 & 0.474 & 0.618 & F4 & 0.619 & 0.590 & 0.602 & 0.510 & 0.573 \\
+F5 & 0.602 & 0.597 & 0.654 & 0.541 & 0.573 & F5 & 0.685 & 0.605 & 0.659 & 0.721 & 0.624 \\
+F6 & 0.628 & 0.592 & 0.603 & 0.500 & 0.563 & F6 & 0.731 & 0.706 & 0.638 & 0.742 & 0.662 \\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+
+\begin{table}[p]
+\caption{\textbf{Individual LLM results in the secondary temporal splits and external morphology comparisons.}
+The internal rows use clinical $\mathcal F_6$. For each external cohort and endpoint, all five models use the same clinical level and morphology report selected for GPT in that cohort (Table~\ref{tab:morph_config_ext}).
+Each endpoint uses children with valid predictions from all five. Values are balanced accuracy or C-index, except for Fudan relapse, which gives the percentage flagged.
+Bold marks the highest displayed score within each block and endpoint. A dash indicates insufficient outcomes. Split~1 overlaps model selection and Split~3 is a subset of the primary test cohort.}
+\label{tab:llm_secondary}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Final Risk} & \textbf{D19 MRD} & \textbf{D46 MRD} & \textbf{Relapse} & \textbf{EFS} & \textbf{OS} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Split 1, 2017--19, clinical F6}} \\
+GPT & \textbf{0.899} & \textbf{0.701} & \textbf{0.560} & 0.536 & 0.605 & 0.680 \\
+Argon & 0.869 & 0.677 & 0.532 & 0.534 & \textbf{0.622} & \textbf{0.706} \\
+Gemma & 0.894 & 0.659 & 0.492 & 0.544 & \textbf{0.622} & 0.634 \\
+InternVL & 0.844 & 0.569 & 0.483 & \textbf{0.663} & 0.575 & 0.689 \\
+Qwen & 0.864 & 0.567 & 0.488 & 0.522 & 0.527 & 0.644 \\
+Patients & 199 & 200 & 200 & 200 & 201 & 201 \\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\textit{Split 3, 2019, clinical F6}} \\
+GPT & 0.819 & \textbf{0.560} & 0.393 & 0.500 & 0.643 & -- \\
+Argon & 0.819 & \textbf{0.560} & 0.393 & 0.631 & \textbf{0.669} & -- \\
+Gemma & \textbf{0.875} & \textbf{0.560} & 0.560 & 0.560 & 0.662 & -- \\
+InternVL & 0.764 & 0.548 & \textbf{0.583} & \textbf{0.821} & 0.468 & -- \\
+Qwen & 0.812 & 0.393 & 0.429 & 0.631 & 0.487 & -- \\
+Patients & 17 & 17 & 17 & 17 & 17 & -- \\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\textit{Lianyungang, exploratory morphology}} \\
+GPT & \textbf{0.889} & -- & -- & \textbf{0.722} & 0.714 & -- \\
+Argon & 0.854 & -- & -- & 0.583 & \textbf{0.762} & -- \\
+Gemma & 0.788 & -- & -- & 0.583 & 0.536 & -- \\
+InternVL & 0.444 & -- & -- & 0.417 & 0.595 & -- \\
+Qwen & 0.833 & -- & -- & 0.694 & 0.643 & -- \\
+Patients & 20 & -- & -- & 20 & 20 & -- \\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\textit{Fudan, exploratory morphology}} \\
+GPT & \textbf{0.883} & \textbf{0.537} & -- & 10\% & \textbf{0.704} & \textbf{0.819} \\
+Argon & 0.633 & 0.478 & -- & 24\% & 0.670 & 0.748 \\
+Gemma & 0.817 & 0.419 & -- & 48\% & 0.685 & 0.581 \\
+InternVL & 0.600 & 0.309 & -- & \textbf{76\%} & 0.510 & 0.733 \\
+Qwen & 0.783 & 0.507 & -- & 19\% & 0.638 & 0.752 \\
+Patients & 21 & 21 & -- & 21 & 21 & 21 \\
+\addlinespace[3pt]
+\bottomrule
+\end{tabular}
+\end{table}
 
 \clearpage
 
@@ -1719,7 +1470,7 @@ OS & Fudan & LLM & $\mathcal{F}_6$ + M3 & 21/21 & 0.833 & 0.857 & +0.024 [$-$0.0
 \textbf{Lv.} & GPT & Arg. & Gma. & Int. & Qw. & \textbf{Lv.} & GPT & Arg. & Gma. & Int. & Qw. \\
 \midrule
 \multicolumn{6}{l}{\textit{Final Risk (BA)}} & \multicolumn{6}{l}{\textit{Relapse (BA)}} \\
-$\mathcal{F}_1$ & 0.799 & 0.792 & 0.785 & 0.729 & 0.792 & $\mathcal{F}_1$ & 0.509 & 0.555 & \textbf{0.572} & 0.566 & 0.530 \\
+$\mathcal{F}_1$ & 0.799 & 0.792 & 0.786 & 0.729 & 0.792 & $\mathcal{F}_1$ & 0.509 & 0.555 & \textbf{0.572} & 0.566 & 0.530 \\
 $\mathcal{F}_2$ & 0.795 & 0.785 & 0.796 & 0.539 & 0.789 & $\mathcal{F}_2$ & 0.515 & \textbf{0.566} & 0.564 & 0.519 & 0.526 \\
 $\mathcal{F}_3$ & 0.842 & 0.839 & 0.842 & 0.583 & 0.831 & $\mathcal{F}_3$ & 0.515 & 0.546 & \textbf{0.572} & 0.503 & 0.503 \\
 $\mathcal{F}_4$ & 0.835 & 0.831 & 0.835 & 0.591 & 0.837 & $\mathcal{F}_4$ & \textbf{0.549} & 0.548 & 0.555 & 0.500 & \textbf{0.552} \\
@@ -1727,14 +1478,14 @@ $\mathcal{F}_5$ & 0.888 & 0.834 & 0.854 & 0.823 & 0.845 & $\mathcal{F}_5$ & 0.52
 $\mathcal{F}_6$ & \textbf{0.895} & \textbf{0.874} & \textbf{0.891} & \textbf{0.848} & \textbf{0.882} & $\mathcal{F}_6$ & 0.539 & 0.547 & 0.552 & \textbf{0.643} & 0.546 \\
 \multicolumn{6}{l}{\textit{D19 MRD (BA)}} & \multicolumn{6}{l}{\textit{EFS (C-index)}} \\
 $\mathcal{F}_1$ & 0.514 & 0.548 & 0.543 & 0.564 & 0.531 & $\mathcal{F}_1$ & 0.569 & 0.601 & 0.586 & 0.595 & \textbf{0.580} \\
-$\mathcal{F}_2$ & 0.544 & 0.536 & 0.555 & 0.479 & 0.521 & $\mathcal{F}_2$ & 0.583 & 0.598 & 0.597 & 0.528 & 0.555 \\
-$\mathcal{F}_3$ & 0.650 & 0.629 & 0.599 & 0.484 & 0.557 & $\mathcal{F}_3$ & 0.596 & 0.583 & 0.621 & 0.558 & 0.554 \\
-$\mathcal{F}_4$ & 0.647 & 0.602 & 0.597 & 0.488 & 0.520 & $\mathcal{F}_4$ & 0.606 & 0.604 & 0.612 & 0.552 & 0.561 \\
+$\mathcal{F}_2$ & 0.544 & 0.536 & 0.555 & 0.479 & 0.521 & $\mathcal{F}_2$ & 0.582 & 0.598 & 0.597 & 0.528 & 0.555 \\
+$\mathcal{F}_3$ & 0.650 & 0.629 & 0.599 & 0.484 & 0.557 & $\mathcal{F}_3$ & 0.595 & 0.583 & 0.621 & 0.558 & 0.554 \\
+$\mathcal{F}_4$ & 0.648 & 0.602 & 0.597 & 0.488 & 0.520 & $\mathcal{F}_4$ & 0.606 & 0.604 & 0.612 & 0.553 & 0.561 \\
 $\mathcal{F}_5$ & \textbf{0.693} & 0.648 & 0.620 & \textbf{0.567} & \textbf{0.605} & $\mathcal{F}_5$ & 0.620 & 0.637 & 0.587 & 0.594 & 0.563 \\
 $\mathcal{F}_6$ & \textbf{0.693} & \textbf{0.661} & \textbf{0.652} & 0.548 & 0.581 & $\mathcal{F}_6$ & \textbf{0.637} & \textbf{0.642} & \textbf{0.633} & \textbf{0.612} & 0.564 \\
 \multicolumn{6}{l}{\textit{D46 MRD (BA)}} & \multicolumn{6}{l}{\textit{OS (C-index)}} \\
 $\mathcal{F}_1$ & 0.523 & 0.497 & 0.486 & \textbf{0.542} & 0.501 & $\mathcal{F}_1$ & 0.666 & 0.692 & 0.648 & 0.652 & 0.661 \\
-$\mathcal{F}_2$ & 0.516 & 0.514 & 0.475 & 0.501 & 0.495 & $\mathcal{F}_2$ & 0.645 & 0.686 & 0.702 & 0.550 & 0.634 \\
+$\mathcal{F}_2$ & 0.516 & 0.515 & 0.475 & 0.501 & 0.495 & $\mathcal{F}_2$ & 0.645 & 0.686 & 0.702 & 0.550 & 0.634 \\
 $\mathcal{F}_3$ & 0.511 & 0.539 & 0.509 & 0.503 & 0.500 & $\mathcal{F}_3$ & 0.686 & 0.686 & 0.678 & 0.537 & 0.634 \\
 $\mathcal{F}_4$ & 0.513 & 0.545 & 0.539 & 0.505 & 0.533 & $\mathcal{F}_4$ & 0.680 & 0.688 & 0.691 & 0.497 & 0.660 \\
 $\mathcal{F}_5$ & 0.561 & \textbf{0.564} & \textbf{0.577} & 0.518 & \textbf{0.552} & $\mathcal{F}_5$ & 0.709 & 0.683 & \textbf{0.704} & 0.734 & 0.619 \\
@@ -1746,7 +1497,7 @@ $\mathcal{F}_6$ & \textbf{0.567} & 0.547 & 0.539 & 0.523 & 0.510 & $\mathcal{F}_
 \clearpage
 
 \begin{table}[p]
-\caption{\textbf{Phase~1 LLMs in the two external cohorts, all feature levels.} GPT, GPT-6.1-Sol. Arg., Gemini-4-Argon. Gma., Gemma-4-31B-it. Int., InternVL3.5-30B-A3B. Qw., Qwen3.6-35B-A3B. Lianyungang is the routine series ($n$=20) and Fudan the relapse cohort in which every patient relapsed ($n$=21). Classification values are BA, and for relapse in the Fudan cohort the share of patients predicted to relapse. Survival values are C-indices (in the Fudan cohort, EFS orders the time to relapse and OS the time to death after relapse). n.e., not evaluable (Lianyungang has no D19 MRD-positive patient and one death). D46 MRD is omitted (one positive patient in Lianyungang, none in Fudan). \textbf{Bold}, best feature level per column within each task block (ties all bolded). Small cohorts, indicative only.}
+\caption{\textbf{Phase~1 LLMs in the two external cohorts, all feature levels.} GPT, GPT-6.1-Sol. Arg., Gemini-4-Argon. Gma., Gemma-4-31B-it. Int., InternVL3.5-30B-A3B. Qw., Qwen3.6-35B-A3B. Lianyungang is the routine series ($n$=20) and Fudan the relapse cohort in which every patient relapsed ($n$=21). Classification values are BA, and for relapse in the Fudan cohort the share of patients predicted to relapse. Survival values are C-indices (in the Fudan cohort, EFS orders the time to relapse and OS the time from diagnosis to death). n.e., not evaluable (Lianyungang has no D19 MRD-positive patient and one death). D46 MRD is omitted (one positive patient in Lianyungang, none in Fudan). \textbf{Bold}, best feature level per column within each task block (ties all bolded). Small cohorts, indicative only.}
 \label{tab:phase1_ext}
 \centering
 \footnotesize
@@ -1780,13 +1531,13 @@ $\mathcal{F}_4$ & 0.500 & 0.389 & 0.639 & \textbf{0.583} & 0.722 & 0.000 & 0.095
 $\mathcal{F}_5$ & 0.500 & \textbf{0.694} & 0.639 & 0.389 & \textbf{0.750} & 0.000 & \textbf{0.333} & 0.381 & 0.762 & 0.143 \\
 $\mathcal{F}_6$ & \textbf{0.694} & 0.611 & 0.611 & 0.417 & 0.667 & \textbf{0.095} & 0.238 & \textbf{0.476} & 0.762 & \textbf{0.190} \\
 \multicolumn{11}{l}{\textit{EFS (C-index, Fudan: time to relapse)}} \\
-$\mathcal{F}_1$ & \textbf{0.798} & 0.559 & 0.583 & 0.619 & 0.583 & \textbf{0.700} & \textbf{0.712} & 0.700 & \textbf{0.650} & \textbf{0.653} \\
+$\mathcal{F}_1$ & \textbf{0.798} & 0.560 & 0.583 & 0.619 & 0.583 & \textbf{0.700} & \textbf{0.712} & 0.700 & \textbf{0.650} & \textbf{0.653} \\
 $\mathcal{F}_2$ & 0.714 & 0.726 & 0.488 & 0.536 & 0.607 & 0.695 & 0.640 & \textbf{0.702} & 0.468 & 0.616 \\
 $\mathcal{F}_3$ & 0.619 & 0.667 & 0.571 & 0.595 & 0.643 & 0.655 & 0.685 & 0.700 & 0.584 & 0.628 \\
-$\mathcal{F}_4$ & 0.643 & \textbf{0.786} & 0.559 & 0.595 & 0.643 & 0.697 & 0.623 & 0.700 & 0.599 & 0.640 \\
+$\mathcal{F}_4$ & 0.643 & \textbf{0.786} & 0.560 & 0.595 & 0.643 & 0.697 & 0.623 & 0.700 & 0.599 & 0.640 \\
 $\mathcal{F}_5$ & 0.607 & 0.774 & 0.583 & 0.571 & 0.500 & 0.633 & 0.618 & 0.635 & 0.574 & 0.539 \\
 $\mathcal{F}_6$ & 0.595 & 0.702 & \textbf{0.750} & \textbf{0.762} & \textbf{0.679} & 0.648 & 0.599 & 0.594 & 0.611 & 0.635 \\
-\multicolumn{11}{l}{\textit{OS (C-index, Fudan: death after relapse)}} \\
+\multicolumn{11}{l}{\textit{OS (C-index, Fudan: overall survival)}} \\
 $\mathcal{F}_1$ & n.e. & n.e. & n.e. & n.e. & n.e. & 0.743 & 0.700 & 0.757 & \textbf{0.724} & 0.662 \\
 $\mathcal{F}_2$ & n.e. & n.e. & n.e. & n.e. & n.e. & 0.719 & 0.662 & 0.733 & 0.567 & 0.671 \\
 $\mathcal{F}_3$ & n.e. & n.e. & n.e. & n.e. & n.e. & 0.719 & 0.686 & \textbf{0.776} & 0.605 & 0.538 \\
@@ -1801,7 +1552,7 @@ $\mathcal{F}_6$ & n.e. & n.e. & n.e. & n.e. & n.e. & \textbf{0.829} & \textbf{0.
 
 \begin{table}[p]
 \caption{\textbf{Phase~2 internal results across all feature levels and
-the three temporal splits} (Split-2 values at the decision level $\mathcal{F}_6$ are compared with the LLM ensemble in Table~\ref{tab:main}). Classification values are DT / RF AUROC and survival
+the three temporal splits} (Split-2 values at the decision level $\mathcal{F}_6$ are compared with GPT-6.1-Sol in Table~\ref{tab:main}). Classification values are DT / RF AUROC and survival
 values (EFS, OS) survival-tree (DT) / RSF C-index. \textbf{Bold} marks
 the best feature level in each column (ties all bolded). Splits by enrolment year are S1
 (train~$\leq$16, test~17--19), S2 ($\leq$17, 18--19) and S3 ($\leq$18, 19).
@@ -1874,7 +1625,7 @@ cohort ($n$=21). D19 MRD in Lianyungang uses the 8 patients with a
 recorded value.
 Classification: DT / RF AUROC. Survival: survival-tree (DT) / RSF
 C-index (in the Fudan cohort, EFS orders the time to relapse and OS the
-time to death after relapse). \textbf{Bold} marks the best feature
+time from diagnosis to death). \textbf{Bold} marks the best feature
 level in each column (ties all bolded). n.e., not evaluable
 (Lianyungang has no D19 MRD-positive patient and one death, and every
 Fudan patient relapsed, see Supplementary
@@ -1920,7 +1671,7 @@ $\mathcal{F}_3$ & 0.738 & \textbf{0.786} & 0.490 & 0.502 \\
 $\mathcal{F}_4$ & 0.631 & 0.643 & \textbf{0.611} & 0.497 \\
 $\mathcal{F}_5$ & 0.667 & 0.714 & 0.493 & 0.468 \\
 $\mathcal{F}_6$ & 0.691 & 0.619 & 0.433 & 0.399 \\
-\multicolumn{5}{l}{\textit{OS (survival tree / RSF C-index, Fudan: death after relapse)}} \\
+\multicolumn{5}{l}{\textit{OS (survival tree / RSF C-index, Fudan: overall survival)}} \\
 $\mathcal{F}_1$ & n.e. & n.e. & \textbf{0.705} & \textbf{0.686} \\
 $\mathcal{F}_2$ & n.e. & n.e. & 0.676 & 0.610 \\
 $\mathcal{F}_3$ & n.e. & n.e. & 0.681 & 0.562 \\
@@ -1941,7 +1692,7 @@ relapse, EFS and OS, $\mathcal{F}_3$ for D19 MRD and $\mathcal{F}_2$ for
 D46 MRD). Internal results are reported per temporal split and
 external results per cohort (models trained on all 301 internal
 patients). In the Fudan relapse cohort EFS orders the time to relapse
-and OS the time to death after relapse.
+and OS the time from diagnosis to death.
 For the survival endpoints (EFS, OS) the values are Harrell's C-index:
 base is the RSF risk score and the revision replaces the
 similarity-weighted binary-outcome mean by a similarity-weighted
