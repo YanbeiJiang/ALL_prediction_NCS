@@ -48,10 +48,9 @@
 \abstract{%
 We examined whether paediatric acute lymphoblastic leukaemia outcomes could be predicted before the first minimal residual disease (MRD) assessment using clinical data and marrow morphology.
 We evaluated five pretrained large language models (LLMs) individually and five locally trained model families using six levels of clinical information. The internal cohort comprised 301 children and the two external cohorts included 20 and 21 children.
-GPT-6.1-Sol ranked first among the LLMs on the 2015--17 development cohort.
 In the 2018--19 test cohort (114 children), random forests had the highest mean discrimination among local methods at the clinical decision level, averaging 0.720 across four classification AUROCs and two survival C-indices, versus 0.646 for XGBoost, 0.640 for L2 regression, 0.597 for support vector machines and 0.584 for single trees.
 Forests led on four outcomes. XGBoost led for day-19 MRD and the survival support vector machine for overall survival.
-Forest learning curves first reached GPT's performance at approximately 29 training patients for Final Risk and 78 for day-19 MRD.
+Forest learning curves first reached the performance of GPT-6.1-Sol at approximately 29 training patients for Final Risk and 78 for day-19 MRD.
 GPT and survival forest C-indices were 0.672 and 0.615 for event-free survival (EFS), and 0.731 and 0.599 for overall survival. Adding marrow morphology to the same clinical inputs changed GPT's EFS C-index by $+0.005$ (95\% CI $-0.016$ to $+0.028$).
 In the external referral cohort GPT flagged two of 21 subsequent relapses and the random forest flagged eight.
 L2 regression led in the earlier temporal split, and the ranking also varied with the morphology profile.
@@ -188,14 +187,14 @@ target timeline, and enrolment year defines the data-accumulation
 timeline.
 Every target is predicted before the first MRD assessment, so MRD is
 always an outcome and never an input.
-In Phase~1, we evaluated five pretrained LLMs individually and selected one using the 2015--17 patients. In Phase~2, we compared five locally trained model families comprising single decision trees, random forests, L2-regularised regression, radial-basis support vector machines (RBF-SVM) and gradient-boosted trees (XGBoost). Each family had a classification model and a survival counterpart that accounted for censoring.
+In Phase~1, we evaluated five pretrained LLMs independently. In Phase~2, we compared five locally trained model families comprising single decision trees, random forests, L2-regularised regression, radial-basis support vector machines (RBF-SVM) and gradient-boosted trees (XGBoost). Each family had a classification model and a survival counterpart that accounted for censoring.
 We compared the five families at the same clinical decision level, examined what an automated Day-1 marrow profile added, and evaluated clinical predictions at two further hospitals, one a routine series and the other a series in which every patient relapsed.
 For the learning curves and case retrieval, we used the random forest (RF) for classification and the random survival forest (RSF) for survival. Retrieved cases informed revisions of forest predictions and supplied evidence for narratives for physician review.
 
 We make four contributions.
-(\textit{i})~We evaluate six outcomes along the diagnostic timeline and report each LLM and each locally trained family separately. At the clinical decision level, the forest family ranked first on average in the primary temporal test and led on four outcomes. Initial Risk accounted for much of Final Risk, while relapse remained difficult to predict at diagnosis.
-(\textit{ii})~We quantify what an automated marrow report adds to the clinical variables available on the same day and compare the three numerical morphology profiles across the five local methods. At matched clinical levels, the changes for the selected LLM, GPT-6.1-Sol, were small and varied by endpoint in the primary test cohort.
-(\textit{iii})~We relate its performance to the number of local patients available for forest training. For Final Risk and day-19 MRD, the forest learning curves first reached the selected LLM at about 29 and 78 patients, respectively.
+(\textit{i})~We evaluate six outcomes along the diagnostic timeline. At the clinical decision level, the forest family ranked first on average in the primary temporal test and led on four outcomes. Initial Risk accounted for much of Final Risk, while relapse remained difficult to predict at diagnosis.
+(\textit{ii})~We quantify what an automated marrow report adds to the clinical variables available on the same day and compare the three numerical morphology profiles across the five local methods.
+(\textit{iii})~We use learning curves to quantify how forest performance changes with the number of local training patients for each outcome.
 (\textit{iv})~We extend retrieval-based revision to censored survival outcomes and use the retrieved cases to generate clinical explanations of forest predictions.
 
 \begin{table}[t]
@@ -273,13 +272,13 @@ admission to fusion genes, karyotype and FISH at Day~7--10
 We evaluated all six targets at each clinical feature level, with
 $\mathcal{F}_6$ as the prespecified decision level.
 
-We compared five individual LLMs at the decision level using the 2015--17 cohort. GPT-6.1-Sol had the highest overall development score across the six targets (Methods, Supplementary Table~\ref{tab:llm_selection}).
-For each patient it returned one label for each classification target and one event probability for each survival endpoint. The four classification scores are balanced accuracies, equivalent to AUROC when applied to a binary prediction.
+The five LLMs assessed each child independently (Fig.~\ref{fig:overview}a).
+Each model returned one label per classification target and one event probability per survival endpoint. We scored the classification labels by balanced accuracy, which equals AUROC for a binary prediction.
 
 To assess prediction as local cases accumulated, we trained each of the five local model families on earlier enrolments and tested it on later ones (Fig.~\ref{fig:overview}b).
 The training and test years were 2015--16 and 2017--19 (Split~1), 2015--17 and 2018--19 (Split~2), and 2015--18 and 2019 (Split~3).
 At each clinical feature level we fitted single trees, random forests, L2 regression, RBF-SVM and XGBoost. For classification we evaluated the continuous model scores by AUROC. For EFS and OS we evaluated their survival counterparts by Harrell's C-index.
-Split~2 provided 186 training patients (51 EFS events) and held out both years following LLM selection (114 children, 28 EFS events). Within each endpoint and feature level, all six predictors (GPT-6.1-Sol and the five local families) were scored on the same eligible children. For the RF we also report balanced accuracy at the training-prevalence threshold so its binary decisions can be compared directly with GPT's.
+Split~2 comprised 186 training patients from 2015--17 (51 EFS events) and 114 test patients from 2018--19 (28 EFS events). For each endpoint and feature level, we compared GPT-6.1-Sol and the five local families on the same eligible children. For the RF we also report balanced accuracy at the training-prevalence threshold so its binary decisions can be compared directly with GPT's.
 We summarised each local family's clinical $\mathcal{F}_6$ performance by giving the four AUROCs and two C-indices equal weight. We report the individual endpoints alongside this mean.
 
 \begin{table}[ht]
@@ -328,7 +327,7 @@ The LLMs and locally trained models use the same six clinical feature levels fro
 Day~7--10. Five levels are nested, and $\mathcal{F}_4$ is a Day-1
 branch of $\mathcal{F}_3$. The decision level for all six targets is
 $\mathcal{F}_6$, before the first MRD assessment.
-\textbf{a,}~Five LLMs were scored individually on earlier patients at $\mathcal{F}_6$. The selected model, GPT-6.1-Sol, gives a single classification label or survival event probability per patient and target.
+\textbf{a,}~At each clinical feature level, five LLMs received the same patient information and task-specific prompt. Each model gave its own classification label or survival event probability for each child and target.
 \textbf{b,}~Five local families (single tree, random forest, L2 regression, RBF-SVM and XGBoost) were trained on earlier enrolment years and tested on later years. Each has a classification and a survival implementation. All five were evaluated at $\mathcal{F}_6$ in Lianyungang and Fudan after training on the internal cohort.
 \textbf{c,}~In the forest branch, outcomes of the five most similar
 training cases inform revision of RF probabilities or RSF risk scores.
@@ -525,11 +524,11 @@ A structured physician evaluation of these narratives is under way
 
 The random forest family had the strongest overall discrimination among the five local methods at the primary clinical decision level in the 2018--19 test cohort. Its advantage was concentrated in Final Risk, day-46 MRD, relapse and EFS. XGBoost ranked day-19 MRD more accurately and the survival SVM ranked OS more accurately. L2 regression led in the earlier temporal split, and the external estimates varied with the outcome and hospital. These results support using the forest as the reference for the primary comparison while retaining endpoint-specific results for the other families.
 
-The amount of local data a forest needed to reach a pretrained LLM's performance also depended on the endpoint. GPT-6.1-Sol was selected from five individual models on earlier cases and then evaluated without task-specific fitting. In the primary temporal test, forests reached its clinical-only performance with approximately 29 local training patients for Final Risk and 78 for day-19 MRD. For EFS and OS the full-data RSF still had lower point estimates, although the paired confidence intervals in the primary test included zero. In the Fudan relapse cohort GPT ranked event times more accurately than the RSF. As a categorical predictor of future relapse, however, it identified only two of the 21 relapses.
+The amount of local data a forest needed to reach a pretrained LLM's performance also depended on the endpoint. In the primary temporal test, forests reached the clinical-only performance of GPT-6.1-Sol with approximately 29 local training patients for Final Risk and 78 for day-19 MRD. For EFS and OS the full-data RSF still had lower point estimates, although the paired confidence intervals in the primary test included zero. In the Fudan relapse cohort GPT ranked event times more accurately than the RSF. As a categorical predictor of future relapse, however, it identified only two of the 21 relapses.
 
 Prompted LLMs have performed well against conventional models trained on ten examples~\cite{[CITE:Zhu2026ClinicRealm]} and less well against models trained on full datasets~\cite{[CITE:ClinicalBench2026],[CITE:Brown2025JAMIA]}.
 Here the apparent training-data equivalent depended on what each model returned. For Final Risk, the fully trained RF could rank patients by a continuous score, with an AUROC of 0.951. At the training-prevalence threshold, its balanced accuracy (0.899) was close to GPT's (0.909) and to Initial Risk alone (0.906).
-Our crossing estimates describe the observed score of this particular LLM on one test cohort. The local outcomes used to choose it are part of the evidence needed to reproduce these comparisons.
+These training-size estimates are specific to GPT-6.1-Sol and the 2018--19 test cohort.
 
 Automated analysis made the diagnostic smear accessible to a text-only model. A report can be checked against the image, and within-batch percentiles and red-cell scaling supported its use across hospitals. For GPT this did not translate into a consistent performance gain.
 When the clinical level was held fixed, the internal EFS change was small, and the OS estimate decreased. For relapse, changing the clinical feature level accounted for the entire apparent gain over $\mathcal{F}_6$. In the Fudan EFS comparison, changing from clinical $\mathcal{F}_6$ to $\mathcal{F}_4$ likewise accounted for most of GPT's observed difference. At fixed clinical inputs the ranking of the five local models also changed with the morphology profile. In the 86-child subset with all three profiles, L2 regression had the highest mean score with M1, and the single tree had the highest means with M2 and M3. These results depend on which children had analysable smears and which descriptors the model received.
@@ -559,7 +558,7 @@ whether patients who do not relapse are spared a false alarm.
 The confidence intervals of the external differences are wide, and
 larger, prospectively collected external cohorts are needed.
 In all three temporal splits the clinical-only EFS difference between GPT and the RSF had a confidence interval spanning zero.
-Giving each endpoint equal weight makes the six-outcome mean sensitive to the mix of classification and survival targets. The ranking of the local methods was assessed retrospectively, and the smaller splits and external hospitals provide limited evidence on its transportability. The learning curves and retrieval results apply specifically to the forest family. Choice of the primary LLM was retrospective and used local outcome labels from 2015--17. Model rankings may change with the task mix or at another centre. Split~1 includes 2017 patients from model selection, and Split~3 is a subset of Split~2. These overlapping comparisons provide sensitivity analyses.
+Giving each endpoint equal weight makes the six-outcome mean sensitive to the mix of classification and survival targets. The ranking of the local methods was assessed retrospectively, and the smaller splits and external hospitals provide limited evidence on its transportability. The learning curves and retrieval results apply specifically to the forest family. Model rankings may change with the task mix or at another centre. The three temporal splits have overlapping test years and provide sensitivity analyses.
 Morphology configurations were chosen separately from twelve candidates in each test cohort. The reported intervals condition on that choice and are exploratory. A fixed configuration requires validation in a new cohort.
 
 The morphology measures are approximate.
@@ -736,12 +735,12 @@ a key--value list and presented with a task-specific system prompt
 requesting a bracketed label (e.g., \texttt{[[IR]]}/\texttt{[[LR]]}).
 For survival risk scoring, the same serialised features were presented
 with a prompt requesting a continuous event probability (0.0 to 1.0).
-We evaluated five pretrained LLMs independently with fixed prompts. The complete candidate list and endpoint-specific results are given in Supplementary Tables~\ref{tab:llm_selection}, \ref{tab:llm_holdout_levels}, \ref{tab:phase1_full} and~\ref{tab:phase1_ext}.
-The two secondary temporal splits and external comparisons with morphology are reported by model in Supplementary Table~\ref{tab:llm_secondary}.
+We evaluated GPT-6.1-Sol, Gemini-4-Argon, Gemma-4-31B-it, InternVL3.5-30B-A3B and Qwen3.6-35B-A3B independently with the same fixed prompts.
+For each LLM, classification scores used its own parsed labels. Binary-label AUROC equals balanced accuracy, $(\mathrm{sensitivity}+\mathrm{specificity})/2$. For survival, each model's event probability served as its risk score.
 The three open-weight models were served with vLLM~\cite{[CITE:vLLM]} at temperature~0, with Qwen's thinking mode disabled. The two proprietary models used provider-default decoding (Gemini-4-Argon on 30 and 31 October 2026 and GPT-6.1-Sol on 31 October 2026). For the EFS update on 5 December 2026, GPT and the three open-weight models were rescored, and the archived Gemini outputs were evaluated against the updated EFS outcomes.
 
-We designated one model for the primary comparisons in this retrospective reanalysis. At clinical $\mathcal{F}_6$, we compared each candidate on the 2015--17 development patients using the same eligible cases with valid answers from all five for each endpoint. For each candidate, we averaged its four classification balanced accuracies and its two survival C-indices. Each endpoint contributed one sixth. The highest-scoring model was fixed across all levels, targets, morphology profiles and subsequent cohorts. Selection used neither morphology nor 2018--19 or external outcomes.
-Patient-level classification used that model's own parsed label. Its binary-label AUROC equals $(\mathrm{sensitivity}+\mathrm{specificity})/2$. Survival discrimination used its own predicted event probability as a risk score.
+To make comparisons with the locally trained models easy to follow across outcomes and cohorts, the main text and figures show GPT-6.1-Sol throughout. The appendix reports results for all five LLMs individually (Supplementary Tables~\ref{tab:llm_selection}--\ref{tab:phase1_ext}).
+We based this retrospective reporting choice solely on the clinical $\mathcal{F}_6$ results from 2015--17. For each endpoint, we scored all five models on the same patients with valid responses from all five. GPT-6.1-Sol had the highest mean (0.656) when the four classification balanced accuracies and two survival C-indices were weighted equally. The primary test cohort comprised later enrolments (2018--19). The secondary Split~1 test set included 2017 patients from the earlier cohort.
 Individual outputs were cached for six clinical levels and six targets, and at $\mathcal{F}_3$--$\mathcal{F}_6$ for the morphology versions. Each comparison used cases with the required outcome and valid model output.
 
 \subsection{Phase~2 local model families and temporal validation}\label{sec:dt}
@@ -781,10 +780,10 @@ median risk score.
 
 \subsection{External evaluation}\label{sec:ood}
 
-For external testing, the locally trained models used the full internal cohort ($n=301$). The primary LLM remained the model chosen on 2015--17 patients.
+For external testing, the locally trained models used the full internal cohort ($n=301$).
 No site-specific fine-tuning or recalibration was performed.
 The five local families were fitted at clinical $\mathcal{F}_6$ with the same preprocessing (Eq.~\ref{eq:zscore}) and tuning confined to dated internal cases. The final fits included all internal patients eligible for the endpoint. The single tree and forest were also evaluated across the external clinical feature levels. The same LLM prompts were used for external patients.
-Within each cohort, comparisons used patients with the corresponding outcome and a valid score from the selected model.
+Within each external cohort, comparisons with GPT-6.1-Sol used patients with the corresponding outcome and a valid GPT prediction.
 A target was evaluated by AUROC only when the cohort contained at least
 two positive and two negative patients, and by C-index only with at
 least two events.
@@ -825,7 +824,7 @@ set, RF or RSF models with the settings above were trained on $m$
 patients drawn without replacement from the 2015--17 enrolment years
 (20 draws per subset size and one fit for the full cohort) and evaluated on the 2018--19 patients with a valid GPT prediction. A draw required both classes for RF and at least three training events for RSF.
 The LLM-equivalent training size is the value of $m$ at which the mean
-forest learning curve first reaches the selected LLM's score. We interpolated between adjacent evaluable sizes and reported an unreached score when none crossed.
+forest learning curve first reaches the score of GPT-6.1-Sol. We interpolated between adjacent evaluable sizes and reported an unreached score when none crossed.
 As references for Final Risk we used Initial Risk alone (LR versus
 IR/HR), which is available at $\mathcal{F}_5$, and a protocol rule that
 assigned IR/HR when Initial Risk was IR or HR, D19 MRD was
@@ -1139,7 +1138,7 @@ Each row uses the same eligible patients for both methods. Counts give patients 
 GPT classification AUROC is its balanced accuracy (BA). RF AUROC uses its continuous score and RF BA uses the training-prevalence threshold.
 Survival values are Harrell's C-index. $\Delta$ is GPT minus forest with a paired 95\% bootstrap CI.
 The Fudan relapse row gives detections, the difference in percentage points and the exact paired McNemar test.
-Split~1 includes 2017 patients from model selection, and Split~3 is a subset of the primary Split~2 test cohort.}
+The Split~1 test cohort spans 2017--19 and the Split~3 test cohort comprises the 2019 subset of Split~2.}
 \label{tab:supp_decision}
 \centering
 \footnotesize
@@ -1318,9 +1317,9 @@ OS & GPT & F6+M2 & 4/21 & 0.829 & 0.829 & 0.819 & $-$0.010 [$-$0.043, 0.000] & $
 \clearpage
 
 \begin{table}[p]
-\caption{\textbf{Model selection and held-out comparison of five individual LLMs.}
+\caption{\textbf{Performance of five individual LLMs in the 2015--17 and 2018--19 cohorts.}
 Each cell gives one model's balanced accuracy for a classification target or C-index for survival.
-\textbf{Bold} marks the highest displayed score in each block and column. The mean of the six development scores selected the primary model. Only these 2015--17 scores were used for selection.
+\textbf{Bold} marks the highest displayed score in each block and column. The mean in the first block weights the four classification and two survival endpoints equally.
 Within each block and endpoint all five models are evaluated on the same patients with valid responses from all five. Primary GPT--forest comparisons use all valid GPT responses.
 The third block applies the same GPT-selected level and morphology version to every LLM for that endpoint (Table~\ref{tab:morph_config}) and is exploratory.
 GPT, GPT-6.1-Sol. Argon, Gemini-4-Argon. Gemma, Gemma-4-31B-it. InternVL, InternVL3.5-30B-A3B. Qwen, Qwen3.6-35B-A3B.}
@@ -1332,7 +1331,7 @@ GPT, GPT-6.1-Sol. Argon, Gemini-4-Argon. Gemma, Gemma-4-31B-it. InternVL, Intern
 \toprule
 \textbf{LLM} & \textbf{Final Risk} & \textbf{D19 MRD} & \textbf{D46 MRD} & \textbf{Relapse} & \textbf{EFS} & \textbf{OS} & \textbf{Mean} \\
 \midrule
-\multicolumn{8}{@{}l}{\textit{Development, 2015--17, clinical F6}} \\
+\multicolumn{8}{@{}l}{\textit{2015--17 cohort, clinical F6}} \\
 GPT & \textbf{0.885} & \textbf{0.665} & 0.532 & 0.526 & \textbf{0.609} & 0.718 & \textbf{0.656} \\
 Argon & 0.863 & 0.630 & 0.522 & 0.523 & 0.607 & \textbf{0.758} & 0.651 \\
 Gemma & 0.879 & 0.617 & 0.503 & 0.559 & 0.583 & 0.721 & 0.643 \\
@@ -1340,7 +1339,7 @@ InternVL & 0.847 & 0.503 & \textbf{0.538} & \textbf{0.641} & 0.578 & 0.757 & 0.6
 Qwen & 0.884 & 0.567 & 0.480 & 0.513 & 0.538 & 0.687 & 0.612 \\
 Patients & 184 & 184 & 184 & 184 & 186 & 186 &  \\
 \addlinespace[3pt]
-\multicolumn{8}{@{}l}{\textit{Held-out comparison, 2018--19, clinical F6}} \\
+\multicolumn{8}{@{}l}{\textit{2018--19 test cohort, clinical F6}} \\
 GPT & \textbf{0.907} & \textbf{0.763} & \textbf{0.628} & 0.562 & 0.672 & 0.731 & -- \\
 Argon & 0.890 & 0.734 & 0.592 & 0.560 & 0.684 & 0.706 & -- \\
 Gemma & 0.904 & 0.733 & 0.603 & 0.519 & \textbf{0.703} & 0.638 & -- \\
@@ -1348,7 +1347,7 @@ InternVL & 0.849 & 0.657 & 0.500 & \textbf{0.639} & 0.657 & \textbf{0.742} & -- 
 Qwen & 0.875 & 0.626 & 0.563 & 0.571 & 0.591 & 0.662 & -- \\
 Patients & 112 & 113 & 113 & 113 & 114 & 114 &  \\
 \addlinespace[3pt]
-\multicolumn{8}{@{}l}{\textit{Held-out cohort with exploratory morphology configurations}} \\
+\multicolumn{8}{@{}l}{\textit{2018--19 test cohort, exploratory morphology configurations}} \\
 GPT & \textbf{0.909} & 0.758 & 0.633 & \textbf{0.578} & \textbf{0.677} & \textbf{0.710} & -- \\
 Argon & 0.876 & \textbf{0.768} & \textbf{0.638} & 0.502 & 0.675 & 0.697 & -- \\
 Gemma & \textbf{0.909} & 0.766 & 0.603 & 0.529 & 0.669 & 0.650 & -- \\
@@ -1407,7 +1406,7 @@ F6 & 0.628 & 0.592 & 0.603 & 0.500 & 0.563 & F6 & 0.731 & 0.706 & 0.638 & 0.742 
 \caption{\textbf{Individual LLM results in the secondary temporal splits and external morphology comparisons.}
 The internal rows use clinical $\mathcal F_6$. For each external cohort and endpoint, all five models use the same clinical level and morphology report selected for GPT in that cohort (Table~\ref{tab:morph_config_ext}).
 Each endpoint uses children with valid predictions from all five. Values are balanced accuracy or C-index, except for Fudan relapse, which gives the percentage flagged.
-Bold marks the highest displayed score within each block and endpoint. A dash indicates insufficient outcomes. Split~1 overlaps model selection and Split~3 is a subset of the primary test cohort.}
+Bold marks the highest displayed score within each block and endpoint. A dash indicates insufficient outcomes. The Split~1 test cohort spans 2017--19 and the Split~3 test cohort comprises the 2019 subset of Split~2.}
 \label{tab:llm_secondary}
 \centering
 \footnotesize
