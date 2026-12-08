@@ -1,0 +1,329 @@
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Five local model families at the clinical decision level in the primary 2018--19 test cohort.} Each endpoint uses the same eligible patients across the five families. Classification uses continuous-score AUROC, and EFS and OS use Harrell's C-index. The mean gives each of the six endpoints equal weight. The intervals resample children jointly across families and endpoints (2,000 draws). Differences are forest minus comparator. Bold marks the highest point estimate in an endpoint row.}
+\label{tab:ml_primary}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Endpoint & $n$ (events) & Tree & Forest & L2 & RBF-SVM & XGBoost \\
+\midrule
+Final Risk & 113 (48) & 0.907 & \textbf{0.951} & 0.942 & 0.922 & 0.925 \\
+D19 MRD & 113 (13) & 0.686 & 0.834 & 0.686 & 0.555 & \textbf{0.864} \\
+D46 MRD & 113 (11) & 0.549 & \textbf{0.697} & 0.601 & 0.400 & 0.517 \\
+Relapse & 113 (17) & 0.407 & \textbf{0.623} & 0.503 & 0.528 & 0.475 \\
+EFS & 114 (28) & 0.444 & \textbf{0.615} & 0.486 & 0.504 & 0.524 \\
+OS & 114 (10) & 0.508 & 0.599 & 0.624 & \textbf{0.672} & 0.573 \\
+\midrule
+Six-endpoint mean &  & 0.584 & \textbf{0.720} & 0.640 & 0.597 & 0.646 \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Family & Mean [95\% CI] & Forest difference [95\% CI] \\
+\midrule
+Random forest & 0.720 [0.649, 0.787] & Reference \\
+XGBoost & 0.646 [0.568, 0.715] & 0.073 [0.025, 0.124] \\
+L2 regression & 0.640 [0.563, 0.715] & 0.080 [0.008, 0.152] \\
+RBF-SVM & 0.597 [0.532, 0.666] & 0.123 [0.054, 0.190] \\
+Single tree & 0.584 [0.531, 0.635] & 0.136 [0.059, 0.211] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Five-family comparison at clinical $\mathcal{F}_6$ in the secondary temporal splits and external hospitals.} Scores use the same eligible patients for all models. Each row shows AUROC or survival C-index. Bold indicates the highest point estimate, including ties. n.e., fewer than two patients in either class or fewer than two survival events. All Fudan children relapsed, so its relapse AUROC is undefined. The external cohorts were scored separately after training on eligible internal patients. Split~3 is contained in Split~2.}
+\label{tab:ml_other}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Endpoint & $n$ (events) & Tree & Forest & L2 & RBF-SVM & XGBoost \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Split 1 (2017--19)}} \\
+Final Risk & 200 (100) & 0.890 & 0.918 & \textbf{0.922} & 0.909 & 0.884 \\
+D19 MRD & 200 (31) & 0.557 & 0.687 & \textbf{0.692} & 0.549 & 0.690 \\
+D46 MRD & 200 (21) & 0.545 & 0.584 & 0.567 & 0.531 & \textbf{0.585} \\
+Relapse & 200 (28) & 0.531 & 0.542 & \textbf{0.628} & 0.605 & 0.535 \\
+EFS & 201 (48) & 0.490 & 0.559 & \textbf{0.584} & 0.573 & 0.515 \\
+OS & 201 (15) & 0.562 & 0.615 & 0.674 & \textbf{0.679} & 0.631 \\
+\addlinespace[4pt]
+\multicolumn{7}{@{}l}{\textit{Split 3 (2019)}} \\
+Final Risk & 17 (8) & 0.736 & 0.854 & \textbf{0.903} & 0.833 & 0.778 \\
+D19 MRD & 17 (3) & 0.738 & 0.679 & \textbf{0.905} & 0.786 & 0.881 \\
+D46 MRD & 17 (3) & 0.369 & 0.393 & \textbf{0.738} & 0.476 & 0.262 \\
+Relapse & 17 (3) & 0.560 & 0.417 & 0.571 & \textbf{0.762} & 0.357 \\
+EFS & 17 (6) & 0.669 & 0.636 & 0.494 & \textbf{0.688} & 0.545 \\
+OS & 17 (0) & n.e. & n.e. & n.e. & n.e. & n.e. \\
+\addlinespace[4pt]
+\multicolumn{7}{@{}l}{\textit{Lianyungang}} \\
+Final Risk & 20 (9) & \textbf{0.939} & \textbf{0.939} & 0.929 & 0.919 & 0.904 \\
+D19 MRD & 8 (0) & n.e. & n.e. & n.e. & n.e. & n.e. \\
+D46 MRD & 10 (1) & n.e. & n.e. & n.e. & n.e. & n.e. \\
+Relapse & 20 (2) & 0.528 & 0.514 & 0.444 & \textbf{0.611} & 0.528 \\
+EFS & 20 (3) & 0.690 & 0.619 & 0.643 & 0.643 & \textbf{0.738} \\
+OS & 20 (1) & n.e. & n.e. & n.e. & n.e. & n.e. \\
+\addlinespace[4pt]
+\multicolumn{7}{@{}l}{\textit{Fudan}} \\
+Final Risk & 21 (15) & 0.900 & 0.944 & \textbf{0.967} & 0.933 & 0.883 \\
+D19 MRD & 21 (4) & \textbf{0.522} & 0.478 & 0.456 & 0.471 & 0.368 \\
+D46 MRD & 21 (0) & n.e. & n.e. & n.e. & n.e. & n.e. \\
+Relapse & 21 (21) & n.e. & n.e. & n.e. & n.e. & n.e. \\
+EFS & 21 (21) & 0.433 & 0.399 & 0.443 & 0.443 & \textbf{0.522} \\
+OS & 21 (6) & 0.657 & 0.571 & \textbf{0.686} & 0.676 & 0.581 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Five-family comparison with each marrow morphology profile on the same 86 children.} All three profiles were available for these children in Split~2. Every model uses the same clinical level and the same test children in every row. The clinical-only row is the paired reference. Entries are absolute AUROCs or C-indices, and bold identifies the highest score within each row. Supplementary Data~1 includes both common-profile and version-available comparisons for all three splits.}
+\label{tab:ml_morph}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.87}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Input & Tree & Forest & L2 & RBF-SVM & XGBoost \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Final Risk}} \\
+Clinical $\mathcal{F}_6$ & 0.892 & \textbf{0.942} & 0.932 & 0.905 & 0.907 \\
+$\mathcal{F}_6$+M1 & 0.892 & 0.942 & \textbf{0.949} & 0.902 & 0.922 \\
+$\mathcal{F}_6$+M2 & 0.892 & \textbf{0.946} & 0.916 & 0.881 & 0.908 \\
+$\mathcal{F}_6$+M3 & 0.897 & \textbf{0.930} & 0.897 & 0.885 & 0.913 \\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\textit{D19 MRD}} \\
+Clinical $\mathcal{F}_6$ & 0.700 & 0.862 & 0.708 & 0.504 & \textbf{0.905} \\
+$\mathcal{F}_6$+M1 & 0.755 & 0.841 & \textbf{0.913} & 0.845 & 0.875 \\
+$\mathcal{F}_6$+M2 & 0.693 & 0.782 & 0.669 & 0.564 & \textbf{0.855} \\
+$\mathcal{F}_6$+M3 & 0.767 & 0.841 & 0.652 & 0.497 & \textbf{0.864} \\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\textit{D46 MRD}} \\
+Clinical $\mathcal{F}_6$ & 0.521 & \textbf{0.649} & 0.511 & 0.315 & 0.485 \\
+$\mathcal{F}_6$+M1 & 0.516 & 0.450 & 0.505 & 0.427 & \textbf{0.590} \\
+$\mathcal{F}_6$+M2 & \textbf{0.587} & 0.580 & 0.460 & 0.359 & 0.486 \\
+$\mathcal{F}_6$+M3 & \textbf{0.575} & 0.532 & 0.505 & 0.470 & 0.532 \\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\textit{Relapse}} \\
+Clinical $\mathcal{F}_6$ & 0.335 & 0.470 & \textbf{0.481} & 0.459 & 0.404 \\
+$\mathcal{F}_6$+M1 & 0.503 & 0.597 & \textbf{0.625} & 0.576 & 0.459 \\
+$\mathcal{F}_6$+M2 & \textbf{0.628} & 0.492 & 0.540 & 0.534 & 0.527 \\
+$\mathcal{F}_6$+M3 & 0.416 & \textbf{0.559} & 0.511 & 0.506 & 0.538 \\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\textit{EFS}} \\
+Clinical $\mathcal{F}_6$ & 0.400 & \textbf{0.514} & 0.401 & 0.412 & 0.455 \\
+$\mathcal{F}_6$+M1 & 0.405 & \textbf{0.616} & 0.569 & 0.555 & 0.534 \\
+$\mathcal{F}_6$+M2 & 0.500 & \textbf{0.565} & 0.409 & 0.426 & 0.516 \\
+$\mathcal{F}_6$+M3 & \textbf{0.656} & 0.614 & 0.397 & 0.434 & 0.525 \\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\textit{OS}} \\
+Clinical $\mathcal{F}_6$ & \textbf{0.617} & 0.400 & 0.533 & 0.614 & 0.434 \\
+$\mathcal{F}_6$+M1 & 0.386 & 0.434 & 0.484 & \textbf{0.540} & 0.414 \\
+$\mathcal{F}_6$+M2 & \textbf{0.560} & 0.412 & 0.506 & 0.530 & 0.410 \\
+$\mathcal{F}_6$+M3 & \textbf{0.682} & 0.477 & 0.453 & 0.588 & 0.467 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Six-endpoint mean}} \\
+Clinical only & 0.578 & \textbf{0.639} & 0.594 & 0.535 & 0.598 \\
++M1 & 0.576 & 0.647 & \textbf{0.674} & 0.641 & 0.632 \\
++M2 & \textbf{0.643} & 0.630 & 0.583 & 0.549 & 0.617 \\
++M3 & \textbf{0.666} & 0.659 & 0.569 & 0.563 & 0.640 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Five local model families across clinical feature levels in Split~2 (2018--19).} Each row compares predictions on the same children with a recorded outcome and a valid response from the reference LLM at that level. Bold identifies the highest AUROC or survival C-index within a row. $\mathcal{F}_4$ is a Day-1 branch of $\mathcal{F}_3$.}
+\label{tab:ml_levels_s2}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.82}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Clinical level & Tree & Forest & L2 & RBF-SVM & XGBoost \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Final Risk}} \\
+$\mathcal{F}_1$ & 0.824 & \textbf{0.872} & 0.819 & 0.847 & 0.865 \\
+$\mathcal{F}_2$ & 0.824 & 0.830 & 0.835 & 0.786 & \textbf{0.843} \\
+$\mathcal{F}_3$ & 0.793 & \textbf{0.875} & 0.806 & 0.828 & 0.846 \\
+$\mathcal{F}_4$ & 0.766 & \textbf{0.855} & 0.736 & 0.725 & 0.848 \\
+$\mathcal{F}_5$ & 0.910 & \textbf{0.950} & 0.926 & 0.916 & 0.915 \\
+$\mathcal{F}_6$ & 0.907 & \textbf{0.951} & 0.942 & 0.922 & 0.925 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{D19 MRD}} \\
+$\mathcal{F}_1$ & 0.485 & 0.420 & \textbf{0.664} & 0.549 & 0.596 \\
+$\mathcal{F}_2$ & 0.498 & 0.505 & \textbf{0.645} & 0.529 & 0.575 \\
+$\mathcal{F}_3$ & 0.686 & 0.791 & 0.535 & 0.600 & \textbf{0.795} \\
+$\mathcal{F}_4$ & 0.705 & 0.798 & 0.684 & 0.668 & \textbf{0.802} \\
+$\mathcal{F}_5$ & 0.686 & \textbf{0.755} & 0.538 & 0.606 & 0.725 \\
+$\mathcal{F}_6$ & 0.686 & 0.834 & 0.686 & 0.555 & \textbf{0.864} \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{D46 MRD}} \\
+$\mathcal{F}_1$ & 0.456 & 0.447 & 0.470 & \textbf{0.583} & 0.555 \\
+$\mathcal{F}_2$ & 0.456 & 0.527 & 0.471 & 0.428 & \textbf{0.566} \\
+$\mathcal{F}_3$ & 0.520 & \textbf{0.570} & 0.548 & 0.488 & 0.513 \\
+$\mathcal{F}_4$ & 0.480 & \textbf{0.594} & 0.342 & 0.351 & 0.582 \\
+$\mathcal{F}_5$ & 0.549 & \textbf{0.655} & 0.506 & 0.369 & 0.510 \\
+$\mathcal{F}_6$ & 0.549 & \textbf{0.697} & 0.601 & 0.400 & 0.517 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{Relapse}} \\
+$\mathcal{F}_1$ & 0.527 & 0.468 & 0.494 & \textbf{0.607} & 0.467 \\
+$\mathcal{F}_2$ & 0.486 & 0.529 & 0.575 & \textbf{0.619} & 0.535 \\
+$\mathcal{F}_3$ & 0.407 & 0.483 & \textbf{0.489} & 0.453 & 0.464 \\
+$\mathcal{F}_4$ & 0.407 & 0.470 & 0.427 & \textbf{0.486} & 0.472 \\
+$\mathcal{F}_5$ & 0.407 & \textbf{0.614} & 0.453 & 0.440 & 0.462 \\
+$\mathcal{F}_6$ & 0.407 & \textbf{0.623} & 0.503 & 0.528 & 0.475 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{EFS}} \\
+$\mathcal{F}_1$ & 0.498 & 0.648 & 0.540 & 0.626 & \textbf{0.694} \\
+$\mathcal{F}_2$ & 0.522 & 0.606 & 0.548 & 0.495 & \textbf{0.666} \\
+$\mathcal{F}_3$ & 0.431 & \textbf{0.613} & 0.487 & 0.433 & 0.517 \\
+$\mathcal{F}_4$ & \textbf{0.582} & 0.552 & 0.434 & 0.433 & 0.488 \\
+$\mathcal{F}_5$ & 0.444 & \textbf{0.627} & 0.456 & 0.412 & 0.524 \\
+$\mathcal{F}_6$ & 0.444 & \textbf{0.615} & 0.486 & 0.504 & 0.524 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{OS}} \\
+$\mathcal{F}_1$ & 0.531 & 0.497 & 0.472 & \textbf{0.617} & 0.450 \\
+$\mathcal{F}_2$ & 0.541 & 0.540 & \textbf{0.596} & 0.356 & 0.480 \\
+$\mathcal{F}_3$ & 0.440 & 0.515 & 0.552 & \textbf{0.575} & 0.505 \\
+$\mathcal{F}_4$ & 0.472 & 0.529 & \textbf{0.600} & \textbf{0.600} & 0.522 \\
+$\mathcal{F}_5$ & 0.440 & 0.645 & 0.602 & \textbf{0.680} & 0.574 \\
+$\mathcal{F}_6$ & 0.508 & 0.599 & 0.624 & \textbf{0.672} & 0.573 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Five local model families across clinical feature levels in Split~1 (2017--19).} Each row compares predictions on the same children with a recorded outcome and a valid response from the reference LLM at that level. Bold identifies the highest AUROC or survival C-index within a row. $\mathcal{F}_4$ is a Day-1 branch of $\mathcal{F}_3$.}
+\label{tab:ml_levels_s1}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.82}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Clinical level & Tree & Forest & L2 & RBF-SVM & XGBoost \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Final Risk}} \\
+$\mathcal{F}_1$ & 0.759 & \textbf{0.841} & 0.816 & 0.830 & 0.832 \\
+$\mathcal{F}_2$ & 0.759 & 0.819 & 0.821 & 0.788 & \textbf{0.844} \\
+$\mathcal{F}_3$ & 0.716 & \textbf{0.855} & 0.817 & 0.781 & 0.807 \\
+$\mathcal{F}_4$ & 0.716 & \textbf{0.857} & 0.787 & 0.785 & 0.797 \\
+$\mathcal{F}_5$ & 0.890 & 0.896 & \textbf{0.903} & 0.898 & 0.886 \\
+$\mathcal{F}_6$ & 0.890 & 0.918 & \textbf{0.922} & 0.909 & 0.884 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{D19 MRD}} \\
+$\mathcal{F}_1$ & 0.537 & 0.523 & \textbf{0.634} & 0.582 & 0.524 \\
+$\mathcal{F}_2$ & 0.503 & 0.509 & \textbf{0.626} & 0.609 & 0.484 \\
+$\mathcal{F}_3$ & 0.557 & 0.657 & 0.667 & 0.549 & \textbf{0.695} \\
+$\mathcal{F}_4$ & 0.557 & \textbf{0.672} & 0.663 & 0.626 & 0.667 \\
+$\mathcal{F}_5$ & 0.560 & 0.635 & \textbf{0.712} & 0.698 & 0.695 \\
+$\mathcal{F}_6$ & 0.557 & 0.687 & \textbf{0.692} & 0.549 & 0.690 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{D46 MRD}} \\
+$\mathcal{F}_1$ & 0.362 & 0.503 & 0.488 & 0.512 & \textbf{0.578} \\
+$\mathcal{F}_2$ & 0.518 & 0.428 & 0.471 & 0.475 & \textbf{0.544} \\
+$\mathcal{F}_3$ & 0.545 & 0.555 & 0.561 & 0.473 & \textbf{0.568} \\
+$\mathcal{F}_4$ & 0.531 & 0.553 & 0.487 & 0.464 & \textbf{0.589} \\
+$\mathcal{F}_5$ & 0.545 & \textbf{0.601} & 0.560 & 0.545 & 0.585 \\
+$\mathcal{F}_6$ & 0.545 & 0.584 & 0.567 & 0.531 & \textbf{0.585} \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{Relapse}} \\
+$\mathcal{F}_1$ & 0.479 & 0.441 & 0.552 & \textbf{0.638} & 0.494 \\
+$\mathcal{F}_2$ & 0.552 & 0.548 & \textbf{0.568} & 0.551 & 0.557 \\
+$\mathcal{F}_3$ & 0.527 & 0.484 & \textbf{0.592} & 0.572 & 0.498 \\
+$\mathcal{F}_4$ & 0.540 & 0.562 & 0.550 & \textbf{0.581} & 0.498 \\
+$\mathcal{F}_5$ & 0.526 & 0.510 & \textbf{0.602} & 0.575 & 0.498 \\
+$\mathcal{F}_6$ & 0.531 & 0.542 & \textbf{0.628} & 0.605 & 0.535 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{EFS}} \\
+$\mathcal{F}_1$ & 0.452 & 0.527 & 0.552 & \textbf{0.640} & 0.490 \\
+$\mathcal{F}_2$ & 0.474 & 0.506 & 0.544 & \textbf{0.551} & 0.546 \\
+$\mathcal{F}_3$ & 0.518 & 0.539 & \textbf{0.566} & 0.536 & 0.499 \\
+$\mathcal{F}_4$ & \textbf{0.535} & 0.517 & 0.471 & 0.506 & 0.498 \\
+$\mathcal{F}_5$ & 0.514 & 0.527 & \textbf{0.563} & 0.560 & 0.515 \\
+$\mathcal{F}_6$ & 0.490 & 0.559 & \textbf{0.584} & 0.573 & 0.515 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{OS}} \\
+$\mathcal{F}_1$ & 0.541 & \textbf{0.688} & 0.612 & 0.534 & 0.614 \\
+$\mathcal{F}_2$ & 0.467 & 0.651 & \textbf{0.653} & 0.549 & 0.602 \\
+$\mathcal{F}_3$ & 0.512 & 0.556 & \textbf{0.654} & 0.633 & 0.582 \\
+$\mathcal{F}_4$ & 0.498 & \textbf{0.590} & 0.564 & 0.537 & 0.578 \\
+$\mathcal{F}_5$ & 0.507 & 0.592 & 0.684 & \textbf{0.704} & 0.637 \\
+$\mathcal{F}_6$ & 0.562 & 0.615 & 0.674 & \textbf{0.679} & 0.631 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Five local model families across clinical feature levels in Split~3 (2019).} Each row compares predictions on the same children with a recorded outcome and a valid response from the reference LLM at that level. Bold identifies the highest AUROC or survival C-index within a row. OS was unevaluable because no death occurred in 2019.}
+\label{tab:ml_levels_s3}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.82}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Clinical level & Tree & Forest & L2 & RBF-SVM & XGBoost \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Final Risk}} \\
+$\mathcal{F}_1$ & 0.799 & \textbf{0.806} & \textbf{0.806} & 0.778 & 0.764 \\
+$\mathcal{F}_2$ & 0.778 & \textbf{0.847} & 0.694 & 0.778 & 0.792 \\
+$\mathcal{F}_3$ & \textbf{0.771} & 0.743 & 0.681 & 0.625 & 0.750 \\
+$\mathcal{F}_4$ & 0.771 & \textbf{0.799} & 0.597 & 0.583 & 0.694 \\
+$\mathcal{F}_5$ & 0.736 & \textbf{0.882} & 0.792 & 0.819 & 0.806 \\
+$\mathcal{F}_6$ & 0.736 & 0.854 & \textbf{0.903} & 0.833 & 0.778 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{D19 MRD}} \\
+$\mathcal{F}_1$ & 0.393 & 0.595 & 0.714 & \textbf{0.738} & 0.690 \\
+$\mathcal{F}_2$ & 0.464 & \textbf{0.762} & 0.571 & 0.619 & 0.655 \\
+$\mathcal{F}_3$ & 0.893 & 0.810 & \textbf{0.929} & 0.881 & 0.833 \\
+$\mathcal{F}_4$ & \textbf{0.893} & 0.810 & 0.786 & 0.857 & 0.857 \\
+$\mathcal{F}_5$ & 0.750 & 0.833 & \textbf{0.881} & 0.857 & \textbf{0.881} \\
+$\mathcal{F}_6$ & 0.738 & 0.679 & \textbf{0.905} & 0.786 & 0.881 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{D46 MRD}} \\
+$\mathcal{F}_1$ & 0.464 & 0.631 & 0.548 & \textbf{0.667} & 0.643 \\
+$\mathcal{F}_2$ & 0.321 & \textbf{0.655} & 0.452 & 0.524 & 0.310 \\
+$\mathcal{F}_3$ & 0.369 & 0.321 & \textbf{0.619} & 0.357 & 0.286 \\
+$\mathcal{F}_4$ & 0.369 & 0.298 & \textbf{0.524} & 0.405 & 0.310 \\
+$\mathcal{F}_5$ & 0.369 & 0.274 & \textbf{0.595} & 0.500 & 0.262 \\
+$\mathcal{F}_6$ & 0.369 & 0.393 & \textbf{0.738} & 0.476 & 0.262 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{Relapse}} \\
+$\mathcal{F}_1$ & 0.274 & 0.476 & 0.429 & \textbf{0.571} & 0.381 \\
+$\mathcal{F}_2$ & \textbf{0.500} & 0.357 & 0.452 & 0.452 & 0.393 \\
+$\mathcal{F}_3$ & 0.286 & 0.274 & 0.381 & \textbf{0.405} & 0.238 \\
+$\mathcal{F}_4$ & 0.286 & 0.036 & 0.476 & \textbf{0.690} & 0.262 \\
+$\mathcal{F}_5$ & 0.286 & 0.190 & 0.381 & \textbf{0.690} & 0.238 \\
+$\mathcal{F}_6$ & 0.560 & 0.417 & 0.571 & \textbf{0.762} & 0.357 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{EFS}} \\
+$\mathcal{F}_1$ & 0.669 & 0.740 & 0.494 & \textbf{0.805} & 0.792 \\
+$\mathcal{F}_2$ & 0.701 & \textbf{0.753} & 0.351 & 0.636 & 0.623 \\
+$\mathcal{F}_3$ & \textbf{0.695} & 0.494 & 0.481 & 0.532 & 0.494 \\
+$\mathcal{F}_4$ & 0.396 & 0.468 & 0.545 & \textbf{0.597} & 0.442 \\
+$\mathcal{F}_5$ & 0.688 & 0.506 & 0.494 & \textbf{0.766} & 0.545 \\
+$\mathcal{F}_6$ & 0.669 & 0.636 & 0.494 & \textbf{0.688} & 0.545 \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{OS}} \\
+$\mathcal{F}_1$ & n.e. & n.e. & n.e. & n.e. & n.e. \\
+$\mathcal{F}_2$ & n.e. & n.e. & n.e. & n.e. & n.e. \\
+$\mathcal{F}_3$ & n.e. & n.e. & n.e. & n.e. & n.e. \\
+$\mathcal{F}_4$ & n.e. & n.e. & n.e. & n.e. & n.e. \\
+$\mathcal{F}_5$ & n.e. & n.e. & n.e. & n.e. & n.e. \\
+$\mathcal{F}_6$ & n.e. & n.e. & n.e. & n.e. & n.e. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
