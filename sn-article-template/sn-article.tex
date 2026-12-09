@@ -277,7 +277,7 @@ $\mathcal{F}_6$ as the prespecified decision level.
 We compared five individual LLMs at the decision level using the 2015--17 cohort. GPT-6.1-Sol had the highest overall development score across the six targets (Methods, Supplementary Table~\ref{tab:llm_selection}).
 For each patient it returned one label for each classification target and one event probability for each survival endpoint. The four classification scores are balanced accuracies, equivalent to AUROC when applied to a binary prediction.
 
-To assess prediction as local cases accumulated, we trained the forests on earlier enrolments and tested them on later ones (Fig.~\ref{fig:overview}b).
+To assess prediction as local cases accumulated, we trained the random forests on earlier enrolments and tested them on later ones (Fig.~\ref{fig:overview}b).
 The training and test years were 2015--16 and 2017--19 (Split~1), 2015--17 and 2018--19 (Split~2), and 2015--18 and 2019 (Split~3).
 At each feature level, random forests (RF) predicted the four classification targets and random survival forests (RSF) predicted EFS and OS.
 Split~2 provided 186 training patients (51 EFS events) and held out both years following the LLM selection cohort (114 children, 28 EFS events). For this primary comparison, GPT-6.1-Sol and the forests used the same eligible patients for each target.
