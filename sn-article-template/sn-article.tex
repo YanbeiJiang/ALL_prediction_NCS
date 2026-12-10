@@ -47,7 +47,7 @@
 %%==============================================================%%
 \abstract{%
 We examined whether paediatric acute lymphoblastic leukaemia outcomes could be predicted before the first minimal residual disease (MRD) assessment using clinical data and marrow morphology.
-We evaluated five pretrained large language models (LLMs) individually and five locally trained model families using six levels of clinical information. The internal cohort comprised 301 children and the two external cohorts included 20 and 21 children.
+We evaluated five pretrained large language models (LLMs) individually and five locally trained model families using six levels of clinical information. We assessed four classification outcomes by AUROC and the two survival outcomes by Harrell's C-index. The internal cohort comprised 301 children and the two external cohorts included 20 and 21 children.
 In the 2018--19 test cohort (114 children), random forests had the highest mean discrimination among local methods at the clinical decision level, averaging 0.720 across four classification AUROCs and two survival C-indices, versus 0.646 for XGBoost, 0.640 for L2 regression, 0.597 for support vector machines and 0.584 for single trees.
 Forests led on four outcomes. XGBoost led for day-19 MRD and the survival support vector machine for overall survival.
 Forest learning curves first reached the performance of GPT-6.1-Sol at approximately 29 training patients for Final Risk and 78 for day-19 MRD.
@@ -273,12 +273,12 @@ We evaluated all six targets at each clinical feature level, with
 $\mathcal{F}_6$ as the prespecified decision level.
 
 The five LLMs assessed each child independently (Fig.~\ref{fig:overview}a).
-Each model returned one label per classification target and one event probability per survival endpoint. We scored the classification labels by balanced accuracy, which equals AUROC for a binary prediction.
+The primary metrics in both phases were the area under the receiver operating characteristic curve (AUROC) for the four classification targets and Harrell's C-index for EFS and OS. Each LLM supplied a binary label for classification and an event probability for survival.
 
 To assess prediction as local cases accumulated, we trained each of the five local model families on earlier enrolments and tested it on later ones (Fig.~\ref{fig:overview}b).
 The training and test years were 2015--16 and 2017--19 (Split~1), 2015--17 and 2018--19 (Split~2), and 2015--18 and 2019 (Split~3).
-At each clinical feature level we fitted decision tree, random forests, L2 regression, RBF-SVM and XGBoost. For classification we evaluated the continuous model scores by AUROC. For EFS and OS we evaluated their survival counterparts by Harrell's C-index.
-Split~2 comprised 186 training patients from 2015--17 (51 EFS events) and 114 test patients from 2018--19 (28 EFS events). For each endpoint and feature level, we compared GPT-6.1-Sol and the five local families on the same eligible children. For the RF we also report balanced accuracy at the training-prevalence threshold so its binary decisions can be compared directly with GPT's.
+At each clinical feature level we fitted decision tree, random forests, L2 regression, RBF-SVM and XGBoost. For classification, the locally trained models supplied continuous scores for the AUROC calculation. For EFS and OS, their survival counterparts supplied risk scores.
+Split~2 comprised 186 training patients from 2015--17 (51 EFS events) and 114 test patients from 2018--19 (28 EFS events). For each endpoint and feature level, we compared GPT-6.1-Sol and the five local families on the same eligible children. In a secondary analysis of binary decisions, we also report RF balanced accuracy at the training-prevalence threshold.
 We summarised each local family's clinical $\mathcal{F}_6$ performance by giving the four AUROCs and two C-indices equal weight. We report the individual endpoints alongside this mean.
 
 \begin{table}[ht]
@@ -341,15 +341,15 @@ Among the five local families, the forest had the highest mean at clinical $\mat
 
 The ordering changed in the secondary splits. L2 regression led at clinical $\mathcal{F}_6$ in Split~1 (six-endpoint mean 0.678, forest 0.651) and in the 17-child Split~3 (mean across five evaluable endpoints 0.722, forest 0.596). No child died in the Split~3 test set. Supplementary Tables~\ref{tab:ml_other}, \ref{tab:ml_levels_s2}, \ref{tab:ml_levels_s1} and~\ref{tab:ml_levels_s3} give the decision-level and feature-level results.
 
-In the 2018--19 test cohort, GPT-6.1-Sol predicted Final Risk with a balanced accuracy of 0.802 using only age and white blood cell count at admission. The RF had an AUROC of 0.872 with the same inputs (Fig.~\ref{fig:when}a,d). When Initial Risk became available at $\mathcal{F}_5$, balanced accuracy for GPT rose to 0.891 and AUROC for the RF to 0.950.
-At $\mathcal{F}_6$, on the same classification scale, balanced accuracy was 0.909 for GPT, 0.899 for the RF and 0.906 for Initial Risk alone. Across the internal cohort, Initial Risk reproduced Final Risk in 90.7\% of children. Adding the two protocol MRD thresholds reproduced Final Risk in 299 of 301. Of the 28 initially low-risk patients who were upgraded, 26 were MRD-positive.
+In the 2018--19 test cohort, GPT-6.1-Sol predicted Final Risk with an AUROC of 0.802 using only age and white blood cell count at admission. The RF had an AUROC of 0.872 with the same inputs (Fig.~\ref{fig:when}a,d). When Initial Risk became available at $\mathcal{F}_5$, AUROC rose to 0.891 for GPT and 0.950 for the RF.
+At $\mathcal{F}_6$, in the secondary comparison of binary decisions, balanced accuracy was 0.909 for GPT, 0.899 for the RF and 0.906 for Initial Risk alone. Across the internal cohort, Initial Risk reproduced Final Risk in 90.7\% of children. Adding the two protocol MRD thresholds reproduced Final Risk in 299 of 301. Of the 28 initially low-risk patients who were upgraded, 26 were MRD-positive.
 
 For day-19 MRD, the RF AUROC rose from 0.505 at $\mathcal{F}_2$ to 0.791 at $\mathcal{F}_3$ when flow cytometry entered. GPT improved more gradually, from 0.604 to 0.642 and then to 0.768 at $\mathcal{F}_5$. At $\mathcal{F}_6$ the values were 0.763 for GPT and 0.834 for the RF. External evaluation was limited to four positive patients at Fudan, where both values were below 0.50 at $\mathcal{F}_6$.
 
 For survival, the clearest separation was at $\mathcal{F}_6$. The EFS C-index was 0.672 for GPT and 0.615 for the RSF, and the OS C-index was 0.731 and 0.599, respectively. The paired differences were $+0.057$ (95\% CI $-0.051$ to $+0.152$) and $+0.132$ ($-0.029$ to $+0.292$).
 The ordering also varied with the available inputs. At $\mathcal{F}_1$, for example, the RSF's EFS C-index was 0.648 and GPT's was 0.579.
 
-Day-46 MRD and relapse remained difficult. At $\mathcal{F}_6$ GPT's balanced accuracies were 0.628 and 0.562, and the RF AUROCs were 0.697 and 0.623. Across the six clinical levels, GPT and all five local families remained below 0.70 for both targets in the primary internal test cohort.
+Day-46 MRD and relapse remained difficult. At $\mathcal{F}_6$ GPT's AUROCs were 0.628 and 0.562, and the RF AUROCs were 0.697 and 0.623. Across the six clinical levels, GPT and all five local families remained below 0.70 for both targets in the primary internal test cohort.
 Supplementary Tables~\ref{tab:llm_holdout_levels}, \ref{tab:phase1_full} and~\ref{tab:phase1_ext} give the six-level results for all five LLMs.
 
 \begin{figure}[t]
@@ -357,7 +357,7 @@ Supplementary Tables~\ref{tab:llm_holdout_levels}, \ref{tab:phase1_full} and~\re
 \includegraphics[width=\textwidth]{fig2_when_predictable}
 \caption{\textbf{Prediction across the diagnostic timeline and comparison of five local methods.}
 Discrimination across the six clinical feature levels for GPT-6.1-Sol (\textbf{a}--\textbf{c}) and locally trained forests (\textbf{d}--\textbf{f}).
-For classification, the GPT score is the AUROC of the predicted label (balanced accuracy) and the RF score is its continuous-score AUROC. For survival both are C-indices.
+For classification, AUROC uses GPT's binary labels and the RF's continuous scores. EFS and OS use Harrell's C-index for both models.
 Panels \textbf{a}--\textbf{f} show the 2018--19 internal test set, Lianyungang and Fudan. For the internal test, forests were trained on 2015--17 patients. Forests for external testing used the full internal cohort.
 In Fudan, italic percentages give the proportion of relapsed children flagged at diagnosis, EFS and OS order the times from diagnosis to relapse and to death, respectively. Dashes indicate insufficient positive or negative outcomes, or fewer than two events. \textbf{g,}~Absolute scores for all five local families at clinical $\mathcal{F}_6$ in the primary test cohort, ordered by the equally weighted six-endpoint mean. Bold identifies the highest value in each column. The lightest shade covers values at or below 0.50 and the darkest values at or above 0.95. Tree and forest denote the classification or survival implementation as appropriate.}
 \label{fig:when}
@@ -379,7 +379,7 @@ Predictions with morphology also use only data available by
 Day~7--10.
 The same pipeline was applied to the external smears (Methods).
 
-In the internal test cohort, the best observed morphology configuration gave GPT the same Final Risk score as clinical data alone (0.909). At the same clinical level, day-19 MRD changed from 0.763 to 0.758, and day-46 MRD from 0.628 to 0.633 (Supplementary Table~\ref{tab:morph_config}).
+In the internal test cohort, the best observed morphology configuration gave GPT the same Final Risk AUROC as clinical data alone (0.909). At the same clinical level, day-19 MRD changed from 0.763 to 0.758, and day-46 MRD from 0.628 to 0.633 (Supplementary Table~\ref{tab:morph_config}).
 For relapse the selected $\mathcal{F}_4$+M2 configuration scored 0.578, compared with 0.562 for clinical $\mathcal{F}_6$. Clinical $\mathcal{F}_4$ alone also scored 0.578. The difference from $\mathcal{F}_6$ therefore did not represent an incremental morphology gain.
 
 For EFS and OS, GPT's selected configuration was $\mathcal{F}_6$+M2. The EFS C-index changed from 0.672 to 0.677 (paired difference $+0.005$, 95\% CI $-0.016$ to $+0.028$). The OS C-index fell from 0.731 to 0.710 ($-0.022$, 95\% CI $-0.050$ to $-0.001$). The intervals condition on choosing the best of twelve configurations in this test cohort. None of the six matched-level comparisons showed a positive gain whose interval excluded zero.
@@ -397,7 +397,7 @@ For the learning-curve analysis we compared GPT's clinical-only $\mathcal{F}_6$ 
 The mean RF learning curve first reached GPT's score at approximately 29 training patients for Final Risk and 78 for day-19 MRD. The corresponding crossings were 166 for day-46 MRD and 106 for relapse. For these last two outcomes both methods had modest discrimination, so the crossings describe a lower performance target.
 The RSF curve remained below GPT for EFS and OS at every evaluable training size, including the full 186 patients. These are point-estimate crossings on one temporal split.
 
-With morphology, Final Risk balanced accuracy was 0.909 for GPT and the RF's continuous-score AUROC was 0.953. For EFS, GPT's selected configuration scored 0.677 and the RSF's scored 0.593 (paired difference $+0.084$, 95\% CI $-0.043$ to $+0.214$). For OS, the corresponding values were 0.710 and 0.607 (Table~\ref{tab:main}).
+With morphology, Final Risk AUROC was 0.909 for GPT and 0.953 for the RF. For EFS, GPT's selected configuration scored 0.677 and the RSF's scored 0.593 (paired difference $+0.084$, 95\% CI $-0.043$ to $+0.214$). For OS, the corresponding values were 0.710 and 0.607 (Table~\ref{tab:main}).
 Across the three internal temporal splits, all paired confidence intervals for the clinical-only EFS difference included zero. In the small 2019 test cohort the C-indices were 0.643 and 0.636, based on six events among 17 children (Supplementary Table~\ref{tab:supp_decision}).
 
 \begin{figure}[t]
@@ -405,7 +405,7 @@ Across the three internal temporal splits, all paired confidence intervals for t
 \includegraphics[width=\textwidth]{fig3_learning_curves}
 \caption{\textbf{Learning curves for the random forest family as local training data accumulate.}
 For each target at clinical $\mathcal{F}_6$, forests were fitted on subsets of 2015--17 patients and tested on the same 2018--19 patients as GPT-6.1-Sol. Orange lines show the mean over up to 20 fits per subset size, with 10th--90th percentiles. The full training set contributes one fit.
-The horizontal blue line and band show GPT's score and its 95\% patient-bootstrap CI. For classification, the curves compare GPT's binary-label AUROC (balanced accuracy) with the RF's continuous-score AUROC.
+The horizontal blue line and band show GPT's score and its 95\% patient-bootstrap CI. The classification curves show AUROC for GPT's binary labels and the RF's continuous scores. The EFS and OS curves show Harrell's C-index.
 Vertical lines mark the first interpolated training size at which the mean forest curve reached GPT. The EFS and OS curves did not reach it at any evaluable size.}
 \label{fig:worth}
 \end{figure}
@@ -413,7 +413,7 @@ Vertical lines mark the first interpolated training size at which the mean fores
 \begin{table}[t]
 \caption{\textbf{GPT-6.1-Sol and locally trained forests with and without marrow morphology.}
 The five-family decision-level comparison is in Fig.~\ref{fig:when}g. This table compares GPT with the forest family. Clinical-only predictions use $\mathcal{F}_6$. For the exploratory $+$M columns, each method uses its best observed combination of clinical level and morphology version in that cohort (Supplementary Tables~\ref{tab:morph_config} and~\ref{tab:morph_config_ext}).
-Classification uses AUROC of the single GPT label or the continuous RF score. Survival uses Harrell's C-index.
+Classification AUROC uses GPT's binary labels and the RF's continuous scores. EFS and OS use Harrell's C-index.
 $\Delta$, GPT$+$M minus Forest$+$M with paired 95\% bootstrap CI. $^{*}p<0.05$ (unadjusted).
 Equiv.\ $n$ is the estimated forest training size at the first crossing of the clinical-only GPT score. NR indicates that the curve did not reach the score at any tested size (Fig.~\ref{fig:worth}).
 $^{\S}$All Fudan patients relapsed. The four values in this row are detection percentages and $\Delta$ is in percentage points.}
@@ -459,7 +459,7 @@ OS & Internal & 0.731 & 0.710 & 0.599 & 0.607 & +0.103 [$-$0.039, +0.230] & NR \
 
 We trained all five local families on eligible internal patients and compared them at clinical $\mathcal{F}_6$ in each external hospital (Supplementary Table~\ref{tab:ml_other}). In Lianyungang, the single tree and RF tied for Final Risk (AUROC 0.939). XGBoost had the highest EFS C-index (0.738), based on three events. In Fudan, L2 regression led for Final Risk (0.967) and OS (0.686), and XGBoost had the highest C-index for time to relapse (0.522). The mix of evaluable endpoints differed between hospitals.
 
-In the routine Lianyungang cohort ($n=20$), clinical-only Final Risk discrimination was 0.843 for GPT and 0.939 for the RF (Table~\ref{tab:main}, Fig.~\ref{fig:external}a). GPT's EFS C-index was 0.595 and the RSF's 0.619, with only three events. GPT flagged one of the two relapses and two of the 18 children who did not relapse. The RF flagged both relapses and 16 of the other 18 children.
+In the routine Lianyungang cohort ($n=20$), clinical-only Final Risk AUROC was 0.843 for GPT and 0.939 for the RF (Table~\ref{tab:main}, Fig.~\ref{fig:external}a). GPT's EFS C-index was 0.595 and the RSF's 0.619, with only three events. GPT flagged one of the two relapses and two of the 18 children who did not relapse. The RF flagged both relapses and 16 of the other 18 children.
 
 All 21 children in the Fudan referral cohort relapsed. With $\mathcal{F}_6$ clinical data, GPT flagged 2/21 (10\%) and the RF 8/21 (38\%). The methods disagreed in eight children (exact paired McNemar $p=0.070$).
 In the internal test cohort, the corresponding relapse sensitivities were 3/17 (18\%) and 7/17 (41\%), with specificities of 91/96 (95\%) and 63/96 (66\%) (Supplementary Table~\ref{tab:relapse_detection}).
@@ -475,8 +475,7 @@ With morphology the RF flagged 15 of the 21 relapses and GPT flagged two. Supple
 \centering
 \includegraphics[width=\textwidth]{fig4_external_km}
 \caption{\textbf{GPT and reference-forest predictions in the internal and external cohorts.} External decision-level results for all five local methods are in Supplementary Table~\ref{tab:ml_other}.
-\textbf{a,}~Discrimination at the decision level (clinical features,
-95\% bootstrap CI) for GPT-6.1-Sol and trained random forests or
+\textbf{a,}~Classification AUROC and Harrell's C-index at the clinical decision level (95\% bootstrap CI) for GPT-6.1-Sol and trained random forests or
 random survival forests in the internal 2018--19 test set (filled
 circles), the Lianyungang cohort (open squares) and the Fudan relapse
 cohort (open diamonds).
@@ -527,7 +526,7 @@ The random forest family had the strongest overall discrimination among the five
 The amount of local data a forest needed to reach a pretrained LLM's performance also depended on the endpoint. In the primary temporal test, forests reached the clinical-only performance of GPT-6.1-Sol with approximately 29 local training patients for Final Risk and 78 for day-19 MRD. For EFS and OS the full-data RSF still had lower point estimates, although the paired confidence intervals in the primary test included zero. In the Fudan relapse cohort GPT ranked event times more accurately than the RSF. As a categorical predictor of future relapse, however, it identified only two of the 21 relapses.
 
 Prompted LLMs have performed well against conventional models trained on ten examples~\cite{[CITE:Zhu2026ClinicRealm]} and less well against models trained on full datasets~\cite{[CITE:ClinicalBench2026],[CITE:Brown2025JAMIA]}.
-Here the apparent training-data equivalent depended on what each model returned. For Final Risk, the fully trained RF could rank patients by a continuous score, with an AUROC of 0.951. At the training-prevalence threshold, its balanced accuracy (0.899) was close to GPT's (0.909) and to Initial Risk alone (0.906).
+Here the apparent training-data equivalent depended on what each model returned. For Final Risk, the fully trained RF could rank patients by a continuous score, with an AUROC of 0.951. In the secondary comparison of binary decisions, balanced accuracy was 0.899 for the RF at the training-prevalence threshold, 0.909 for GPT and 0.906 for Initial Risk alone.
 These training-size estimates are specific to GPT-6.1-Sol and the 2018--19 test cohort.
 
 Automated analysis made the diagnostic smear accessible to a text-only model. A report can be checked against the image, and within-batch percentiles and red-cell scaling supported its use across hospitals. For GPT this did not translate into a consistent performance gain.
@@ -581,7 +580,7 @@ The two proprietary models were queried with their providers' default
 decoding settings and are therefore not strictly deterministic, and
 fine-tuning or few-shot prompting might improve the classification
 targets.
-Each LLM supplies a binary classification label. Its AUROC therefore evaluates a single operating point and equals balanced accuracy. A calibrated classification probability would require a different output and a separate evaluation.
+Each LLM supplies a binary classification label, so patients assigned the same label tie in the AUROC calculation. The local models' continuous scores can rank patients within each predicted class.
 Finally, physician evaluation of the LLM narratives is in progress and
 will show whether they are useful beyond illustrative case studies.
 
@@ -736,11 +735,11 @@ requesting a bracketed label (e.g., \texttt{[[IR]]}/\texttt{[[LR]]}).
 For survival risk scoring, the same serialised features were presented
 with a prompt requesting a continuous event probability (0.0 to 1.0).
 We evaluated GPT-6.1-Sol, Gemini-4-Argon, Gemma-4-31B-it, InternVL3.5-30B-A3B and Qwen3.6-35B-A3B independently with the same fixed prompts.
-For each LLM, classification scores used its own parsed labels. Binary-label AUROC equals balanced accuracy, $(\mathrm{sensitivity}+\mathrm{specificity})/2$. For survival, each model's event probability served as its risk score.
+For each LLM, we calculated classification AUROC from its parsed labels, coded 1 for the positive class (IR/HR, MRD-positive or relapse) and 0 otherwise. With ties receiving half credit, AUROC for these binary scores equals balanced accuracy, $(\mathrm{sensitivity}+\mathrm{specificity})/2$. For EFS and OS, we calculated Harrell's C-index using each model's event probability as its risk score.
 The three open-weight models were served with vLLM~\cite{[CITE:vLLM]} at temperature~0, with Qwen's thinking mode disabled. The two proprietary models used provider-default decoding (Gemini-4-Argon on 30 and 31 October 2026 and GPT-6.1-Sol on 31 October 2026). For the EFS update on 5 December 2026, GPT and the three open-weight models were rescored, and the archived Gemini outputs were evaluated against the updated EFS outcomes.
 
 To make comparisons with the locally trained models easy to follow across outcomes and cohorts, the main text and figures show GPT-6.1-Sol throughout. The appendix reports results for all five LLMs individually (Supplementary Tables~\ref{tab:llm_selection}--\ref{tab:phase1_ext}).
-We based this retrospective reporting choice solely on the clinical $\mathcal{F}_6$ results from 2015--17. For each endpoint, we scored all five models on the same patients with valid responses from all five. GPT-6.1-Sol had the highest mean (0.656) when the four classification balanced accuracies and two survival C-indices were weighted equally. The primary test cohort comprised later enrolments (2018--19). The secondary Split~1 test set included 2017 patients from the earlier cohort.
+We based this retrospective reporting choice solely on the clinical $\mathcal{F}_6$ results from 2015--17. For each endpoint, we scored all five models on the same patients with valid responses from all five. GPT-6.1-Sol had the highest mean (0.656) when the four classification AUROCs and two Harrell C-indices were weighted equally. The primary test cohort comprised later enrolments (2018--19). The secondary Split~1 test set included 2017 patients from the earlier cohort.
 Individual outputs were cached for six clinical levels and six targets, and at $\mathcal{F}_3$--$\mathcal{F}_6$ for the morphology versions. Each comparison used cases with the required outcome and valid model output.
 
 \subsection{Phase~2 local model families and temporal validation}\label{sec:dt}
@@ -757,7 +756,7 @@ Enrolment year $\tau_i$ is taken from the diagnostic smear date, and
 one patient whose date could not be parsed is excluded from all splits.
 Patients with a missing label for a task are excluded from that task's
 training and test sets.
-The primary classification metric was AUROC of the continuous score, including the decision function for the SVM. We also report RF balanced accuracy at the training-prevalence threshold. The original tree and forest runs included macro-F1 as a secondary metric.
+The primary classification metric was AUROC of the continuous score, including the decision function for the SVM. As a secondary measure, we report RF balanced accuracy at the training-prevalence threshold. The original tree and forest runs included macro-F1 as a secondary metric.
 
 Tree and forest settings were fixed. For the other three families, we chose hyperparameters by forward validation inside the outer training set, fitting on earlier years and scoring the next year. To reproduce the five-family morphology experiment, validation used children with an available M1 profile for every candidate input, including clinical-only inputs. Unevaluable validation years were omitted. We selected the largest mean validation AUROC or C-index across evaluable years, then refitted on all eligible training children. Outcome labels from the outer test sets were excluded from tuning.
 
@@ -816,7 +815,7 @@ The primary local-family comparison uses this clinical level on Split~2. Its sum
 With morphology, the clinical features come from a level up to
 $\mathcal{F}_6$, so these predictions also precede any MRD assessment.
 Clinical head-to-head comparisons use the same eligible children with a valid GPT response for every local family at each level and target. The fixed-$\mathcal{F}_6$ morphology analysis instead pairs each augmented prediction with its clinical-only prediction on the same children, first on the intersection of all three profiles and separately on each version-available cohort.
-For balanced accuracy, RF probabilities were thresholded at the
+For the secondary binary-decision comparison, RF probabilities were thresholded at the
 training-set prevalence.
 Learning curves were computed on Split~2.
 For $m \in \{10, 20, 40, 60, 80, 120, 160\}$ and for the full training
@@ -910,8 +909,8 @@ Kaplan--Meier censoring estimator~\cite{[CITE:Uno2011]}.
 
 \subsection{Statistical analysis}
 
-AUROC and balanced accuracy were computed with
-\texttt{scikit-learn}~\cite{[CITE:sklearn]}, and C-index and IPCW AUC
+Classification AUROC and secondary balanced accuracy were computed with
+\texttt{scikit-learn}~\cite{[CITE:sklearn]}, and Harrell's C-index and IPCW AUC
 with \texttt{scikit-survival}~\cite{[CITE:sksurv]}.
 Confidence intervals are percentile intervals from 2,000 patient-level
 bootstrap resamples.
@@ -980,7 +979,7 @@ The authors declare no competing interests.
 Tables~\ref{tab:related_full}--\ref{tab:morph_features} describe the prior studies, clinical feature levels and marrow profile.
 Tables~\ref{tab:supp_decision}--\ref{tab:morph_config_ext} give the clinical and morphology comparisons for GPT and the reference forests, and Tables~\ref{tab:llm_selection}--\ref{tab:phase1_ext} give the individual LLM results.
 Tables~\ref{tab:phase2_int_full}--\ref{tab:narrative_eval} cover the original tree and forest analyses, case retrieval and physician review.
-The five-family results are in Tables~\ref{tab:ml_primary}--\ref{tab:ml_levels_s3}. Table~\ref{tab:ml_primary} gives the primary scores and paired intervals, Table~\ref{tab:ml_other} gives the secondary and external comparisons, and Table~\ref{tab:ml_morph} compares the three morphology profiles. The final three tables give all six clinical levels for each temporal split.
+The five-family results are in Tables~\ref{tab:ml_primary}--\ref{tab:ml_levels_s3}. Table~\ref{tab:ml_primary} gives the primary scores and paired intervals, Table~\ref{tab:ml_other} gives the secondary and external comparisons, and Table~\ref{tab:ml_morph} compares the three morphology profiles. The final three tables give all six clinical levels for each temporal split. In Supplementary Data~1, AUROC denotes classification discrimination, C-index denotes Harrell's C-index for EFS and OS, and NE denotes an unevaluable endpoint.
 
 \begin{sidewaystable}
 \caption{\textbf{Characteristics of individual prior outcome-prediction
@@ -1135,7 +1134,7 @@ LLMs (text report) & Number of cells and reliability, typical diameter (red-cell
 \begin{sidewaystable}
 \caption{\textbf{Clinical-only performance of GPT-6.1-Sol and forests at $\mathcal{F}_6$.}
 Each row uses the same eligible patients for both methods. Counts give patients and positive outcomes or events.
-GPT classification AUROC is its balanced accuracy (BA). RF AUROC uses its continuous score and RF BA uses the training-prevalence threshold.
+Classification AUROC uses GPT's binary labels and the RF's continuous scores. The RF BA column gives secondary balanced accuracy at the training-prevalence threshold.
 Survival values are Harrell's C-index. $\Delta$ is GPT minus forest with a paired 95\% bootstrap CI.
 The Fudan relapse row gives detections, the difference in percentage points and the exact paired McNemar test.
 The Split~1 test cohort spans 2017--19 and the Split~3 test cohort comprises the 2019 subset of Split~2.}
@@ -1239,7 +1238,7 @@ Supplementary Tables~\ref{tab:morph_config} and~\ref{tab:morph_config_ext} show 
 
 \begin{sidewaystable}
 \caption{\textbf{Exploratory morphology configurations for the 2018--19 internal test cohort.}
-The reported profile and clinical level maximise the observed score within the cohort for that method. With M is the number with a profile of that version over the number evaluated. F6 and Level only are clinical-only scores at F6 and at the selected clinical level. The final two columns compare the augmented prediction with clinical-only input at $\mathcal{F}_6$ and at the selected level, respectively.
+The reported profile and clinical level maximise the observed score within the cohort for that method. Classification AUROC uses binary labels for GPT and continuous scores for the RF. EFS and OS use Harrell's C-index. With M is the number with a profile of that version over the number evaluated. F6 and Level only are clinical-only scores at F6 and at the selected clinical level. The final two columns compare the augmented prediction with clinical-only input at $\mathcal{F}_6$ and at the selected level, respectively.
 Intervals are paired 95\% bootstrap CIs conditional on the configuration. $^{*}p<0.05$ (unadjusted). GPT, GPT-6.1-Sol.}
 \label{tab:morph_config}
 \centering
@@ -1273,7 +1272,7 @@ OS & GPT & F6+M2 & 90/114 & 0.731 & 0.731 & 0.710 & $-$0.022 [$-$0.050, $-$0.001
 
 \begin{sidewaystable}
 \caption{\textbf{Exploratory morphology configurations for the external cohorts.}
-The reported profile and clinical level maximise the observed score within the cohort for that method. With M is the number with a profile of that version over the number evaluated. F6 and Level only are clinical-only scores at F6 and at the selected clinical level. The final two columns compare the augmented prediction with clinical-only input at $\mathcal{F}_6$ and at the selected level, respectively.
+The reported profile and clinical level maximise the observed score within the cohort for that method. Classification AUROC uses binary labels for GPT and continuous scores for the RF. EFS and OS use Harrell's C-index. With M is the number with a profile of that version over the number evaluated. F6 and Level only are clinical-only scores at F6 and at the selected clinical level. The final two columns compare the augmented prediction with clinical-only input at $\mathcal{F}_6$ and at the selected level, respectively.
 Intervals are paired 95\% bootstrap CIs conditional on the configuration. $^{*}p<0.05$ (unadjusted). GPT, GPT-6.1-Sol. Fudan relapse is shown as detection percentages with differences in percentage points.}
 \label{tab:morph_config_ext}
 \centering
@@ -1318,7 +1317,7 @@ OS & GPT & F6+M2 & 4/21 & 0.829 & 0.829 & 0.819 & $-$0.010 [$-$0.043, 0.000] & $
 
 \begin{table}[p]
 \caption{\textbf{Performance of five individual LLMs in the 2015--17 and 2018--19 cohorts.}
-Each cell gives one model's balanced accuracy for a classification target or C-index for survival.
+Each cell gives one LLM's binary-label AUROC for classification or Harrell's C-index for EFS or OS.
 \textbf{Bold} marks the highest displayed score in each block and column. The mean in the first block weights the four classification and two survival endpoints equally.
 Within each block and endpoint all five models are evaluated on the same patients with valid responses from all five. Primary GPT--forest comparisons use all valid GPT responses.
 The third block applies the same GPT-selected level and morphology version to every LLM for that endpoint (Table~\ref{tab:morph_config}) and is exploratory.
@@ -1363,7 +1362,7 @@ Patients & 113 & 113 & 113 & 113 & 114 & 114 &  \\
 
 \begin{table}[p]
 \caption{\textbf{Individual LLMs across clinical feature levels in the primary 2018--19 test cohort.}
-Each model contributes its own valid predictions at that level. Values are balanced accuracy (classification) or C-index (EFS and OS). Table~\ref{tab:llm_selection} gives the common-patient comparison at $\mathcal{F}_6$ and the model abbreviations.}
+Each model contributes its own valid predictions at that level. Values are AUROC of the predicted labels for classification and Harrell's C-index for EFS and OS. Table~\ref{tab:llm_selection} gives the common-patient comparison at $\mathcal{F}_6$ and the model abbreviations.}
 \label{tab:llm_holdout_levels}
 \centering
 \footnotesize
@@ -1405,7 +1404,7 @@ F6 & 0.628 & 0.592 & 0.603 & 0.500 & 0.563 & F6 & 0.731 & 0.706 & 0.638 & 0.742 
 \begin{table}[p]
 \caption{\textbf{Individual LLM results in the secondary temporal splits and external morphology comparisons.}
 The internal rows use clinical $\mathcal F_6$. For each external cohort and endpoint, all five models use the same clinical level and morphology report selected for GPT in that cohort (Table~\ref{tab:morph_config_ext}).
-Each endpoint uses children with valid predictions from all five. Values are balanced accuracy or C-index, except for Fudan relapse, which gives the percentage flagged.
+Each endpoint uses children with valid predictions from all five. Values are binary-label AUROC for classification and Harrell's C-index for EFS and OS. Fudan relapse is reported as the percentage flagged.
 Bold marks the highest displayed score within each block and endpoint. A dash indicates insufficient outcomes. The Split~1 test cohort spans 2017--19 and the Split~3 test cohort comprises the 2019 subset of Split~2.}
 \label{tab:llm_secondary}
 \centering
@@ -1454,7 +1453,7 @@ Patients & 21 & 21 & -- & 21 & 21 & 21 \\
 \clearpage
 
 \begin{table}[!t]
-\caption{\textbf{Phase~1 LLM performance across all six clinical feature levels and six prediction targets (internal cohort, classification $n=298$ patients with all four labels, survival $n=301$).} Each cell is the balanced accuracy (BA, classification targets) or Harrell's concordance index (survival targets) for one LLM at one feature level. \textbf{Bold} marks each model's best feature level for that target (column maximum, ties all bolded). BA is computed from the parsed categorical prediction and equals the AUROC of the binary prediction. Patients without a valid answer from a model (at most 20) are excluded from that model's estimate. GPT, GPT-6.1-Sol. Arg., Gemini-4-Argon. Gma., Gemma-4-31B-it. Int., InternVL3.5-30B-A3B. Qw., Qwen3.6-35B-A3B.}
+\caption{\textbf{Phase~1 LLM performance across all six clinical feature levels and six prediction targets (internal cohort, classification $n=298$ patients with all four labels, survival $n=301$).} Each cell gives classification AUROC or Harrell's C-index for EFS and OS for one LLM at one feature level. \textbf{Bold} marks each model's best feature level for that target (column maximum, ties all bolded). AUROC uses each model's binary predictions. Patients without a valid answer from a model (at most 20) are excluded from that model's estimate. GPT, GPT-6.1-Sol. Arg., Gemini-4-Argon. Gma., Gemma-4-31B-it. Int., InternVL3.5-30B-A3B. Qw., Qwen3.6-35B-A3B.}
 \label{tab:phase1_full}
 \centering
 \footnotesize
@@ -1465,21 +1464,21 @@ Patients & 21 & 21 & -- & 21 & 21 & 21 \\
 \cmidrule(lr){2-6}\cmidrule(lr){8-12}
 \textbf{Lv.} & GPT & Arg. & Gma. & Int. & Qw. & \textbf{Lv.} & GPT & Arg. & Gma. & Int. & Qw. \\
 \midrule
-\multicolumn{6}{l}{\textit{Final Risk (BA)}} & \multicolumn{6}{l}{\textit{Relapse (BA)}} \\
+\multicolumn{6}{l}{\textit{Final Risk (AUROC)}} & \multicolumn{6}{l}{\textit{Relapse (AUROC)}} \\
 $\mathcal{F}_1$ & 0.799 & 0.792 & 0.786 & 0.729 & 0.792 & $\mathcal{F}_1$ & 0.509 & 0.555 & \textbf{0.572} & 0.566 & 0.530 \\
 $\mathcal{F}_2$ & 0.795 & 0.785 & 0.796 & 0.539 & 0.789 & $\mathcal{F}_2$ & 0.515 & \textbf{0.566} & 0.564 & 0.519 & 0.526 \\
 $\mathcal{F}_3$ & 0.842 & 0.839 & 0.842 & 0.583 & 0.831 & $\mathcal{F}_3$ & 0.515 & 0.546 & \textbf{0.572} & 0.503 & 0.503 \\
 $\mathcal{F}_4$ & 0.835 & 0.831 & 0.835 & 0.591 & 0.837 & $\mathcal{F}_4$ & \textbf{0.549} & 0.548 & 0.555 & 0.500 & \textbf{0.552} \\
 $\mathcal{F}_5$ & 0.888 & 0.834 & 0.854 & 0.823 & 0.845 & $\mathcal{F}_5$ & 0.526 & 0.532 & 0.558 & 0.554 & 0.504 \\
 $\mathcal{F}_6$ & \textbf{0.895} & \textbf{0.874} & \textbf{0.891} & \textbf{0.848} & \textbf{0.882} & $\mathcal{F}_6$ & 0.539 & 0.547 & 0.552 & \textbf{0.643} & 0.546 \\
-\multicolumn{6}{l}{\textit{D19 MRD (BA)}} & \multicolumn{6}{l}{\textit{EFS (C-index)}} \\
+\multicolumn{6}{l}{\textit{D19 MRD (AUROC)}} & \multicolumn{6}{l}{\textit{EFS (C-index)}} \\
 $\mathcal{F}_1$ & 0.514 & 0.548 & 0.543 & 0.564 & 0.531 & $\mathcal{F}_1$ & 0.569 & 0.601 & 0.586 & 0.595 & \textbf{0.580} \\
 $\mathcal{F}_2$ & 0.544 & 0.536 & 0.555 & 0.479 & 0.521 & $\mathcal{F}_2$ & 0.582 & 0.598 & 0.597 & 0.528 & 0.555 \\
 $\mathcal{F}_3$ & 0.650 & 0.629 & 0.599 & 0.484 & 0.557 & $\mathcal{F}_3$ & 0.595 & 0.583 & 0.621 & 0.558 & 0.554 \\
 $\mathcal{F}_4$ & 0.648 & 0.602 & 0.597 & 0.488 & 0.520 & $\mathcal{F}_4$ & 0.606 & 0.604 & 0.612 & 0.553 & 0.561 \\
 $\mathcal{F}_5$ & \textbf{0.693} & 0.648 & 0.620 & \textbf{0.567} & \textbf{0.605} & $\mathcal{F}_5$ & 0.620 & 0.637 & 0.587 & 0.594 & 0.563 \\
 $\mathcal{F}_6$ & \textbf{0.693} & \textbf{0.661} & \textbf{0.652} & 0.548 & 0.581 & $\mathcal{F}_6$ & \textbf{0.637} & \textbf{0.642} & \textbf{0.633} & \textbf{0.612} & 0.564 \\
-\multicolumn{6}{l}{\textit{D46 MRD (BA)}} & \multicolumn{6}{l}{\textit{OS (C-index)}} \\
+\multicolumn{6}{l}{\textit{D46 MRD (AUROC)}} & \multicolumn{6}{l}{\textit{OS (C-index)}} \\
 $\mathcal{F}_1$ & 0.523 & 0.497 & 0.486 & \textbf{0.542} & 0.501 & $\mathcal{F}_1$ & 0.666 & 0.692 & 0.648 & 0.652 & 0.661 \\
 $\mathcal{F}_2$ & 0.516 & 0.515 & 0.475 & 0.501 & 0.495 & $\mathcal{F}_2$ & 0.645 & 0.686 & 0.702 & 0.550 & 0.634 \\
 $\mathcal{F}_3$ & 0.511 & 0.539 & 0.509 & 0.503 & 0.500 & $\mathcal{F}_3$ & 0.686 & 0.686 & 0.678 & 0.537 & 0.634 \\
@@ -1493,7 +1492,7 @@ $\mathcal{F}_6$ & \textbf{0.567} & 0.547 & 0.539 & 0.523 & 0.510 & $\mathcal{F}_
 \clearpage
 
 \begin{table}[p]
-\caption{\textbf{Phase~1 LLMs in the two external cohorts, all feature levels.} GPT, GPT-6.1-Sol. Arg., Gemini-4-Argon. Gma., Gemma-4-31B-it. Int., InternVL3.5-30B-A3B. Qw., Qwen3.6-35B-A3B. Lianyungang is the routine series ($n$=20) and Fudan the relapse cohort in which every patient relapsed ($n$=21). Classification values are BA, and for relapse in the Fudan cohort the share of patients predicted to relapse. Survival values are C-indices (in the Fudan cohort, EFS orders the time to relapse and OS the time from diagnosis to death). n.e., not evaluable (Lianyungang has no D19 MRD-positive patient and one death). D46 MRD is omitted (one positive patient in Lianyungang, none in Fudan). \textbf{Bold}, best feature level per column within each task block (ties all bolded). Small cohorts, indicative only.}
+\caption{\textbf{Phase~1 LLMs in the two external cohorts, all feature levels.} GPT, GPT-6.1-Sol. Arg., Gemini-4-Argon. Gma., Gemma-4-31B-it. Int., InternVL3.5-30B-A3B. Qw., Qwen3.6-35B-A3B. Lianyungang is the routine series ($n$=20) and Fudan the relapse cohort in which every patient relapsed ($n$=21). Classification values are binary-label AUROCs. For relapse in Fudan we report the percentage flagged. Survival values are Harrell's C-indices (in the Fudan cohort, EFS orders the time to relapse and OS the time from diagnosis to death). n.e., not evaluable (Lianyungang has no D19 MRD-positive patient and one death). D46 MRD is omitted (one positive patient in Lianyungang, none in Fudan). \textbf{Bold}, best feature level per column within each task block (ties all bolded). Small cohorts, indicative only.}
 \label{tab:phase1_ext}
 \centering
 \footnotesize
@@ -1505,21 +1504,21 @@ $\mathcal{F}_6$ & \textbf{0.567} & 0.547 & 0.539 & 0.523 & 0.510 & $\mathcal{F}_
 \cmidrule(lr){2-6}\cmidrule(lr){7-11}
 \textbf{Lv.} & GPT & Arg. & Gma. & Int. & Qw. & GPT & Arg. & Gma. & Int. & Qw. \\
 \midrule
-\multicolumn{11}{l}{\textit{Final Risk (BA)}} \\
+\multicolumn{11}{l}{\textit{Final Risk (AUROC)}} \\
 $\mathcal{F}_1$ & 0.788 & 0.833 & 0.788 & 0.641 & 0.778 & 0.783 & 0.817 & 0.783 & 0.700 & 0.783 \\
 $\mathcal{F}_2$ & 0.833 & 0.833 & 0.788 & 0.545 & \textbf{0.833} & 0.783 & 0.783 & 0.817 & 0.433 & 0.783 \\
 $\mathcal{F}_3$ & 0.833 & \textbf{0.899} & 0.889 & 0.500 & \textbf{0.833} & 0.783 & 0.733 & 0.783 & 0.550 & 0.783 \\
 $\mathcal{F}_4$ & 0.833 & 0.717 & 0.889 & 0.490 & \textbf{0.833} & 0.783 & 0.733 & 0.783 & \textbf{0.717} & 0.783 \\
 $\mathcal{F}_5$ & \textbf{0.889} & 0.843 & \textbf{0.899} & 0.626 & \textbf{0.833} & 0.800 & 0.633 & \textbf{0.883} & 0.600 & 0.700 \\
 $\mathcal{F}_6$ & 0.843 & 0.843 & 0.843 & \textbf{0.798} & 0.798 & \textbf{0.883} & \textbf{0.850} & 0.850 & 0.683 & \textbf{0.817} \\
-\multicolumn{11}{l}{\textit{D19 MRD (BA)}} \\
+\multicolumn{11}{l}{\textit{D19 MRD (AUROC)}} \\
 $\mathcal{F}_1$ & n.e. & n.e. & n.e. & n.e. & n.e. & 0.412 & 0.412 & 0.390 & 0.426 & 0.412 \\
 $\mathcal{F}_2$ & n.e. & n.e. & n.e. & n.e. & n.e. & 0.382 & 0.412 & 0.360 & \textbf{0.500} & 0.515 \\
 $\mathcal{F}_3$ & n.e. & n.e. & n.e. & n.e. & n.e. & 0.382 & 0.471 & 0.360 & \textbf{0.500} & 0.353 \\
 $\mathcal{F}_4$ & n.e. & n.e. & n.e. & n.e. & n.e. & 0.353 & 0.441 & 0.360 & \textbf{0.500} & 0.419 \\
 $\mathcal{F}_5$ & n.e. & n.e. & n.e. & n.e. & n.e. & \textbf{0.478} & 0.478 & \textbf{0.449} & 0.404 & 0.449 \\
 $\mathcal{F}_6$ & n.e. & n.e. & n.e. & n.e. & n.e. & 0.449 & \textbf{0.596} & 0.360 & 0.493 & \textbf{0.537} \\
-\multicolumn{11}{l}{\textit{Relapse (BA, Fudan: share predicted to relapse)}} \\
+\multicolumn{11}{l}{\textit{Relapse (AUROC in Lianyungang, detection rate in Fudan)}} \\
 $\mathcal{F}_1$ & 0.500 & 0.472 & \textbf{0.667} & \textbf{0.583} & 0.722 & 0.000 & 0.143 & 0.429 & 0.571 & 0.095 \\
 $\mathcal{F}_2$ & 0.500 & \textbf{0.694} & 0.639 & 0.528 & 0.694 & 0.000 & 0.190 & 0.381 & \textbf{1.000} & 0.095 \\
 $\mathcal{F}_3$ & 0.500 & 0.417 & 0.611 & 0.528 & \textbf{0.750} & 0.000 & 0.048 & 0.429 & 0.952 & 0.048 \\
@@ -1548,8 +1547,7 @@ $\mathcal{F}_6$ & n.e. & n.e. & n.e. & n.e. & n.e. & \textbf{0.829} & \textbf{0.
 
 \begin{table}[p]
 \caption{\textbf{Single-tree and forest results in the full eligible internal cohorts across all feature levels and
-the three temporal splits.} This table includes all children with the outcome. The five-family analysis on patients with a valid GPT response is in Supplementary Tables~\ref{tab:ml_levels_s2}, \ref{tab:ml_levels_s1} and~\ref{tab:ml_levels_s3}. Classification values are DT / RF AUROC and survival
-values (EFS, OS) survival-tree (DT) / RSF C-index. \textbf{Bold} marks
+the three temporal splits.} This table includes all children with the outcome. The five-family analysis on patients with a valid GPT response is in Supplementary Tables~\ref{tab:ml_levels_s2}, \ref{tab:ml_levels_s1} and~\ref{tab:ml_levels_s3}. Each DT / RF pair gives continuous-score AUROCs for classification or Harrell's C-indices for EFS and OS. \textbf{Bold} marks
 the best feature level in each column (ties all bolded). Splits by enrolment year are S1
 (train~$\leq$16, test~17--19), S2 ($\leq$17, 18--19) and S3 ($\leq$18, 19).
 D19/D46MRD exclude patients without a recorded MRD value.
@@ -1619,8 +1617,7 @@ all feature levels.} Supplementary Table~\ref{tab:ml_other} compares the five fa
 and tested on the Lianyungang cohort ($n$=20) or the Fudan relapse
 cohort ($n$=21). D19 MRD in Lianyungang uses the 8 patients with a
 recorded value.
-Classification: DT / RF AUROC. Survival: survival-tree (DT) / RSF
-C-index (in the Fudan cohort, EFS orders the time to relapse and OS the
+Classification entries give DT / RF continuous-score AUROCs. Survival entries give Harrell's C-indices for the survival tree and RSF (in the Fudan cohort, EFS orders the time to relapse and OS the
 time from diagnosis to death). \textbf{Bold} marks the best feature
 level in each column (ties all bolded). n.e., not evaluable
 (Lianyungang has no D19 MRD-positive patient and one death, and every
@@ -1681,7 +1678,7 @@ $\mathcal{F}_6$ & n.e. & n.e. & 0.657 & 0.571 \\
 \clearpage
 
 \begin{table}[ht]
-\caption{Cosine RAG belief revision: RF AUROC before ($p_\text{RF}$) and
+\caption{Cosine RAG belief revision. For classification, entries give RF AUROC before ($p_\text{RF}$) and
 after ($p_\text{rev}$) belief revision ($K=5$, $\alpha_\text{base}=0.6$),
 at the feature level used per task ($\mathcal{F}_6$ for Final Risk,
 relapse, EFS and OS, $\mathcal{F}_3$ for D19 MRD and $\mathcal{F}_2$ for

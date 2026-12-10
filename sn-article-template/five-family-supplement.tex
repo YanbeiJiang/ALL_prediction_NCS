@@ -36,7 +36,7 @@ Single tree & 0.584 [0.531, 0.635] & 0.136 [0.059, 0.211] \\
 
 \clearpage
 \begin{table}[p]
-\caption{\textbf{Five-family comparison at clinical $\mathcal{F}_6$ in the secondary temporal splits and external hospitals.} Scores use the same eligible patients for all models. Each row shows AUROC or survival C-index. Bold indicates the highest point estimate, including ties. n.e., fewer than two patients in either class or fewer than two survival events. All Fudan children relapsed, so its relapse AUROC is undefined. The external cohorts were scored separately after training on eligible internal patients. Split~3 is contained in Split~2.}
+\caption{\textbf{Five-family comparison at clinical $\mathcal{F}_6$ in the secondary temporal splits and external hospitals.} Scores use the same eligible patients for all models. Each row gives classification AUROC or Harrell's C-index for EFS or OS. Bold indicates the highest point estimate, including ties. n.e., fewer than two patients in either class or fewer than two survival events. All Fudan children relapsed, so its relapse AUROC is undefined. The external cohorts were scored separately after training on eligible internal patients. Split~3 is contained in Split~2.}
 \label{tab:ml_other}
 \centering
 \footnotesize
@@ -83,7 +83,7 @@ OS & 21 (6) & 0.657 & 0.571 & \textbf{0.686} & 0.676 & 0.581 \\
 
 \clearpage
 \begin{table}[p]
-\caption{\textbf{Five-family comparison with each marrow morphology profile on the same 86 children.} All three profiles were available for these children in Split~2. Every model uses the same clinical level and the same test children in every row. The clinical-only row is the paired reference. Entries are absolute AUROCs or C-indices, and bold identifies the highest score within each row. Supplementary Data~1 includes both common-profile and version-available comparisons for all three splits.}
+\caption{\textbf{Five-family comparison with each marrow morphology profile on the same 86 children.} All three profiles were available for these children in Split~2. Every model uses the same clinical level and the same test children in every row. The clinical-only row is the paired reference. Entries are classification AUROCs or Harrell's C-indices for EFS and OS, and bold identifies the highest score within each row. Supplementary Data~1 includes both common-profile and version-available comparisons for all three splits.}
 \label{tab:ml_morph}
 \centering
 \footnotesize
@@ -140,7 +140,7 @@ Clinical only & 0.578 & \textbf{0.639} & 0.594 & 0.535 & 0.598 \\
 
 \clearpage
 \begin{table}[p]
-\caption{\textbf{Five local model families across clinical feature levels in Split~2 (2018--19).} Each row compares predictions on the same children with a recorded outcome and a valid response from GPT-6.1-Sol at that level. Bold identifies the highest AUROC or survival C-index within a row. $\mathcal{F}_4$ is a Day-1 branch of $\mathcal{F}_3$.}
+\caption{\textbf{Five local model families across clinical feature levels in Split~2 (2018--19).} Each row compares predictions on the same children with a recorded outcome and a valid response from GPT-6.1-Sol at that level. Bold marks the highest classification AUROC or Harrell's C-index for EFS or OS within a row. $\mathcal{F}_4$ is a Day-1 branch of $\mathcal{F}_3$.}
 \label{tab:ml_levels_s2}
 \centering
 \footnotesize
@@ -203,7 +203,7 @@ $\mathcal{F}_6$ & 0.508 & 0.599 & 0.624 & \textbf{0.672} & 0.573 \\
 
 \clearpage
 \begin{table}[p]
-\caption{\textbf{Five local model families across clinical feature levels in Split~1 (2017--19).} Each row compares predictions on the same children with a recorded outcome and a valid response from GPT-6.1-Sol at that level. Bold identifies the highest AUROC or survival C-index within a row. $\mathcal{F}_4$ is a Day-1 branch of $\mathcal{F}_3$.}
+\caption{\textbf{Five local model families across clinical feature levels in Split~1 (2017--19).} Each row compares predictions on the same children with a recorded outcome and a valid response from GPT-6.1-Sol at that level. Bold marks the highest classification AUROC or Harrell's C-index for EFS or OS within a row. $\mathcal{F}_4$ is a Day-1 branch of $\mathcal{F}_3$.}
 \label{tab:ml_levels_s1}
 \centering
 \footnotesize
@@ -266,7 +266,7 @@ $\mathcal{F}_6$ & 0.562 & 0.615 & 0.674 & \textbf{0.679} & 0.631 \\
 
 \clearpage
 \begin{table}[p]
-\caption{\textbf{Five local model families across clinical feature levels in Split~3 (2019).} Each row compares predictions on the same children with a recorded outcome and a valid response from GPT-6.1-Sol at that level. Bold identifies the highest AUROC or survival C-index within a row. OS was unevaluable because no death occurred in 2019.}
+\caption{\textbf{Five local model families across clinical feature levels in Split~3 (2019).} Each row compares predictions on the same children with a recorded outcome and a valid response from GPT-6.1-Sol at that level. Bold marks the highest classification AUROC or Harrell's C-index for EFS or OS within a row. OS was unevaluable because no death occurred in 2019.}
 \label{tab:ml_levels_s3}
 \centering
 \footnotesize
