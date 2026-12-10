@@ -277,7 +277,7 @@ Each model returned one label per classification target and one event probabilit
 
 To assess prediction as local cases accumulated, we trained each of the five local model families on earlier enrolments and tested it on later ones (Fig.~\ref{fig:overview}b).
 The training and test years were 2015--16 and 2017--19 (Split~1), 2015--17 and 2018--19 (Split~2), and 2015--18 and 2019 (Split~3).
-At each clinical feature level we fitted single trees, random forests, L2 regression, RBF-SVM and XGBoost. For classification we evaluated the continuous model scores by AUROC. For EFS and OS we evaluated their survival counterparts by Harrell's C-index.
+At each clinical feature level we fitted decision tree, random forests, L2 regression, RBF-SVM and XGBoost. For classification we evaluated the continuous model scores by AUROC. For EFS and OS we evaluated their survival counterparts by Harrell's C-index.
 Split~2 comprised 186 training patients from 2015--17 (51 EFS events) and 114 test patients from 2018--19 (28 EFS events). For each endpoint and feature level, we compared GPT-6.1-Sol and the five local families on the same eligible children. For the RF we also report balanced accuracy at the training-prevalence threshold so its binary decisions can be compared directly with GPT's.
 We summarised each local family's clinical $\mathcal{F}_6$ performance by giving the four AUROCs and two C-indices equal weight. We report the individual endpoints alongside this mean.
 
