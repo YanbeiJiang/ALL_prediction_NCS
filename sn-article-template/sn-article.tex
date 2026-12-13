@@ -67,135 +67,17 @@ external validation}
 \section{Introduction}\label{sec:intro}
 %%==============================================================%%
 
-Acute lymphoblastic leukaemia (ALL) is the most common childhood
-cancer and accounts for about 25\% of paediatric
-cancers~\cite{[CITE:Hunger2015]}.
-Risk-adapted chemotherapy has raised five-year event-free survival
-(EFS) above 90\% in high-income settings, but the 15--20\% of patients
-who relapse do much worse, with long-term survival of 30--50\% after
-re-induction~\cite{[CITE:Bhojwani2013],[CITE:Pui2008]}.
-Most relapses occur after apparent remission, so identifying high-risk
-patients early enough to change their therapy is still an open problem
-in paediatric oncology.
+Acute lymphoblastic leukaemia (ALL) is the most common childhood malignancy, accounting for approximately 25\% of paediatric cancers~\cite{[CITE:Hunger2015]}. Advances in risk-adapted chemotherapy have substantially improved clinical outcomes, with five-year event-free survival (EFS) approaching 85--90\% or higher in many high-income settings. Nevertheless, relapse remains a major cause of treatment failure, with substantially poorer survival following recurrence~\cite{[CITE:Bhojwani2013],[CITE:Pui2008]}. Accurate and timely prognostic assessment is therefore essential for identifying patients who may benefit from treatment intensification while avoiding unnecessary toxicity in those with favourable prognoses. Current risk stratification integrates clinical characteristics, immunophenotype, cytogenetic and molecular abnormalities, and measurable residual disease (MRD), progressively refining initial risk classification as diagnostic and treatment-response information becomes available~\cite{[CITE:Schultz2007],[CITE:Borowitz2008],[CITE:Conter2010]}. Although these protocol-defined criteria guide treatment allocation, they do not directly provide individualised estimates of relapse risk or long-term survival. The increasing availability of high-dimensional, multimodal clinical data has consequently motivated the development of statistical and machine-learning approaches to individualised prognostic prediction, incorporating routine clinical characteristics, treatment-response indicators and molecular profiles~\cite{[CITE:Mao2020],[CITE:He2022],[CITE:Pan2017],[CITE:Good2018],[CITE:Zhai2026]}. More recent artificial intelligence (AI) approaches, including PREPARE-ALL and clinTALL, have further demonstrated the potential of AI for relapse prediction and multi-outcome prognostic modelling~\cite{[CITE:Saravanan2026],[CITE:Stoiber2026]}. However, accurate prediction of relapse and long-term survival before treatment-response information becomes available remains challenging.
 
-Current risk stratification assigns Initial Risk at diagnosis and
-Final Risk after the Day~46 induction assessment.
-It relies on fixed cut-offs for age, white blood cell count,
-cytogenetics, immunophenotype and minimal residual disease (MRD) that
-were established in large cooperative-group
-studies~\cite{[CITE:Schultz2007],[CITE:Borowitz2008],[CITE:Conter2010]}.
-These rules do not give individual probabilities of relapse or
-survival, and many studies have tried to provide them.
-They include Cox-regression
-nomograms~\cite{[CITE:Mao2020],[CITE:Zhang2020],[CITE:He2022],[CITE:Sang2026]},
-risk scores and association studies built on the day-19 and day-46 MRD
-time points of the CCCG-ALL-2015
-protocol~\cite{[CITE:Liu2022TALL],[CITE:Chen2025FrontPediatr]},
-machine-learning models on routine clinical
-variables~\cite{[CITE:Pan2017],[CITE:Mehrbakhsh2024],[CITE:Song2025],[CITE:Cui2025Transformer],[CITE:Saravanan2026]},
-and models built on gene-expression, single-cell, exome, methylation
-or RNA-sequencing
-profiles~\cite{[CITE:Kang2010],[CITE:Fitter2021],[CITE:Good2018],[CITE:Bohannan2022],[CITE:Mosquera2024],[CITE:Zhai2026]}.
-Relapse has been the hardest target.
-Computational flow cytometry at diagnosis did not predict
-it~\cite{[CITE:Martinez2025]}, and the largest machine-learning relapse
-model reached 68.5\% sensitivity at 50.3\%
-specificity~\cite{[CITE:Saravanan2026]}.
+A fundamental challenge in translating prognostic models into clinical practice is that prediction in paediatric ALL is governed by three interrelated temporal dimensions. First, diagnostic information becomes available sequentially, progressing from routine clinical measurements at hospital admission to immunophenotyping, cytogenetic and molecular assessments, and subsequently to measures of treatment response. Second, prognostic assessment encompasses multiple clinical outcomes occurring at different stages of the treatment pathway, ranging from early treatment response and protocol-defined risk classification to relapse and long-term survival. Third, the historical patient records available for model development accumulate over calendar time, influencing both the feasibility and performance of data-driven prediction. These dimensions constitute the \emph{feature-acquisition}, \emph{prediction-target} and \emph{data-accumulation} timelines, respectively. Clinically applicable prognostic modelling must therefore consider not only which outcomes can be predicted, but also how early they can be predicted, which information is available at the intended prediction point, and how much historical data is available for model development.
 
-Most of these models simplify the clinical setting in ways that matter
-at the bedside (Table~\ref{tab:related}).
-They usually predict one endpoint at one decision point and are
-validated by random split or cross-validation.
-A systematic review found external validation in only 5 of 20
-machine-learning models for paediatric haematological
-malignancies~\cite{[CITE:Gurumurthy2025]}, a meta-analysis of
-childhood-cancer prognosis models found no study that had assessed
-AI-based models in haematological malignancies~\cite{[CITE:Varga2024]},
-and none of the paediatric ALL studies we identified split patients by
-enrolment year.
-The closest work to ours, clinTALL~\cite{[CITE:Stoiber2026]}, predicts
-T-ALL subtypes, competing events and EFS jointly with a multi-task
-network restricted to pre-induction variables.
-It does not order features along the acquisition timeline and did not
-evaluate outcome prediction quantitatively on its external cohorts.
+Despite advances in AI-based prognostic prediction, these temporal dimensions have rarely been investigated jointly in paediatric ALL. Existing studies predominantly focus on individual outcomes using predefined feature sets, providing limited insight into how predictive performance evolves as additional diagnostic information becomes available. Although recent multi-task approaches have extended prediction to multiple clinical outcomes~\cite{[CITE:Stoiber2026]}, the incremental prognostic value of sequentially acquired information across different outcomes remains insufficiently characterised. Furthermore, model evaluation has largely relied on random data partitioning or cross-validation, with limited independent external validation. A recent systematic review identified external validation in only five of 20 machine-learning models developed for paediatric haematological malignancies~\cite{[CITE:Gurumurthy2025]}. Conventional random partitioning also fails to reflect the chronological accumulation of clinical records and may not adequately represent prospective deployment conditions. Systematically evaluating prognostic prediction across these three timelines could establish when clinically informative predictions become possible, which additional diagnostic investigations contribute to predictive performance, and whether these predictions remain robust across temporal and institutional settings.
 
-In practice, clinical prediction is shaped by three timelines, and
-existing paediatric ALL models address them only in part.
-The first is the \emph{feature-acquisition timeline}.
-A patient's data arrive in a fixed clinical order, with white blood
-cell count and age at admission (Day~0), immunophenotype on Day~1, and
-fusion genes, karyotype and FISH by Day~7--10, after which treatment
-response is measured as MRD on Days~19 and 46.
-A model trained on features pooled across all time points uses
-information that is not yet available when the decision is made, and
-its estimates are optimistic~\cite{[CITE:Steyerberg2019]}.
-The second is the \emph{prediction-target timeline}.
-Clinicians make a sequence of decisions, from early response (D19 MRD)
-and end-of-induction response (D46 MRD) to Final Risk assignment and
-long-term outcomes (relapse, EFS and overall survival, OS).
-Studying one target at a time hides the fact that one
-data-acquisition workflow has to support all six decisions.
-The third is the \emph{data-accumulation timeline}.
-A hospital's case database grows year by year, so a model deployed in
-a given year can only have learned from patients enrolled before it.
-Random train--test splits ignore this and cannot show how a model
-behaves as the database grows.
+The data-accumulation timeline has particularly important implications for model selection in centres with limited historical records or those adopting new treatment protocols. Conventional supervised learning approaches require representative patient records for model development, whereas pretrained large language models (LLMs) offer an alternative by enabling prognostic inference without task-specific local training. Recent studies have demonstrated the potential of language models for clinical outcome prediction using clinical documentation and longitudinal patient records~\cite{[CITE:Phaterpekar2026],[CITE:Jiang2023NYUTron],[CITE:Renc2024ETHOS]}. However, the relative performance of prompted LLMs and conventional supervised models appears to depend substantially on the availability of training data, with LLMs showing potential advantages in extremely data-limited settings but not consistently matching adequately trained supervised models~\cite{[CITE:Zhu2026ClinicRealm],[CITE:ClinicalBench2026],[CITE:Brown2025JAMIA]}. As historical records accumulate, retrieval-based approaches provide a further opportunity to incorporate evidence from clinically similar patients into individualised predictions and their interpretation~\cite{[CITE:ChenPSB2026],[CITE:Datta2026],[CITE:Xu2024RAMEHR],[CITE:Zhu2024EMERGE]}. Nevertheless, it remains unclear under which clinical and data-availability conditions pretrained LLMs provide useful prognostic information in paediatric ALL, how their relative utility changes as local patient records accumulate, and whether retrieval of similar historical cases can further refine model predictions.
 
-The third timeline raises a practical problem.
-A hospital that adopts a new protocol, or a centre that starts to
-collect structured data, has no local cases to learn from.
-Large language models (LLMs) have been used to predict cancer survival
-from initial oncology consultation
-documents~\cite{[CITE:Phaterpekar2026]}.
-On adult hospital data, language models have predicted readmission,
-mortality and other outcomes after domain pretraining, with temporal
-and prospective validation~\cite{[CITE:Jiang2023NYUTron]}, or from
-tokenised patient timelines~\cite{[CITE:Renc2024ETHOS]}, and features
-extracted by LLMs from clinical notes have improved survival models in
-adult cancer~\cite{[CITE:Kiermeyer2026]}.
-With serialised structured data, the value of prompted LLMs depends on
-the comparator.
-They have often outperformed conventional models trained on ten
-examples~\cite{[CITE:Zhu2026ClinicRealm]} but fallen well short of
-fully trained ones~\cite{[CITE:ClinicalBench2026],[CITE:Brown2025JAMIA]}.
-Retrieval of similar patients or of external knowledge can
-help~\cite{[CITE:ChenPSB2026],[CITE:Datta2026],[CITE:Xu2024RAMEHR],[CITE:Zhu2024EMERGE],[CITE:Chen2025JMIR]},
-but none of these studies concerns paediatric oncology.
+Beyond conventional structured clinical variables, routinely acquired diagnostic images represent a potentially valuable but underutilised source of prognostic information. Bone marrow morphology has historically played an important role in the characterisation of ALL, with morphological features such as blast size, cytoplasmic abundance and nuclear characteristics forming the basis of earlier morphological classification systems~\cite{[CITE:Bennett1976]}. Although bone marrow morphology remains integral to diagnostic assessment, its quantitative characteristics are rarely incorporated into contemporary prognostic models. Automated image analysis offers an opportunity to transform routinely acquired bone marrow images into structured, interpretable patient-level morphological profiles that can be integrated into both conventional supervised models and language-based prediction frameworks. Evaluating the incremental prognostic value of these profiles alongside clinical information available at corresponding diagnostic stages could establish whether bone marrow images provide complementary information beyond routinely recorded clinical variables.
 
-A second source of information is examined in every patient but rarely
-reaches a prediction model.
-The diagnostic bone marrow smear is read on Day~1, and the size of the
-blasts, the amount of cytoplasm, the nucleoli and the presence of
-vacuoles once defined the FAB subtypes of ALL~\cite{[CITE:Bennett1976]}.
-In current risk stratification the smear is used for diagnosis and
-does not enter prediction as quantitative variables.
-If the smear were turned into a few quantitative, interpretable
-measures, both kinds of model could use it, a trained model as
-variables and an LLM as a short report read alongside the clinical
-data, without any image.
-
-It is therefore unclear how much local data an LLM is worth, for which
-decisions it is enough, whether it stays useful once a case database
-has accrued or when a model is moved to another hospital, and whether
-information missing from the structured record, such as marrow
-morphology, adds to it.
-We study these questions on a dataset in which six temporally ordered
-clinical feature sets (five strictly nested, with $\mathcal{F}_4$ a
-Day-1 branch of $\mathcal{F}_3$) cover the feature-acquisition timeline
-up to the end of diagnostic work-up, six prediction targets cover the
-target timeline, and enrolment year defines the data-accumulation
-timeline.
-Every target is predicted before the first MRD assessment, so MRD is
-always an outcome and never an input.
-In Phase~1, we evaluated five pretrained LLMs independently. In Phase~2, we compared five locally trained model families comprising single decision trees, random forests, L2-regularised regression, radial-basis support vector machines (RBF-SVM) and gradient-boosted trees (XGBoost). Each family had a classification model and a survival counterpart that accounted for censoring.
-We compared the five families at the same clinical decision level, examined what an automated Day-1 marrow profile added, and evaluated clinical predictions at two further hospitals, one a routine series and the other a series in which every patient relapsed.
-For the learning curves and case retrieval, we used the random forest (RF) for classification and the random survival forest (RSF) for survival. Retrieved cases informed revisions of forest predictions and supplied evidence for narratives for physician review.
-
-We make four contributions.
-(\textit{i})~We evaluate six outcomes along the diagnostic timeline. At the clinical decision level, the forest family ranked first on average in the primary temporal test and led on four outcomes. Initial Risk accounted for much of Final Risk, while relapse remained difficult to predict at diagnosis.
-(\textit{ii})~We quantify what an automated marrow report adds to the clinical variables available on the same day and compare the three numerical morphology profiles across the five local methods.
-(\textit{iii})~We use learning curves to quantify how forest performance changes with the number of local training patients for each outcome.
-(\textit{iv})~We extend retrieval-based revision to censored survival outcomes and use the retrieved cases to generate clinical explanations of forest predictions.
+In this study, we developed a temporally structured, multimodal framework to systematically evaluate prognostic prediction in paediatric ALL across the feature-acquisition, prediction-target and data-accumulation timelines. Clinical measurements were organised into six temporally structured feature sets spanning hospital admission to the completion of the diagnostic work-up, and six clinically relevant outcomes were evaluated: final protocol-defined risk classification, Day~19 and Day~46 MRD, relapse, EFS and overall survival (OS). All predictions were generated before the first MRD assessment, thereby investigating the potential for early prognostic prediction without relying on treatment-response information. We evaluated pretrained LLMs and conventional supervised models, characterised the evolution of predictive performance as historical patient records accumulated, quantified the incremental prognostic value of automated bone marrow morphology, and investigated retrieval-based prediction refinement and interpretation using clinically similar historical cases. Model performance was assessed through chronological data partitioning and independent external validation. Through these complementary analyses, we sought to establish how early clinically relevant outcomes can be predicted, which diagnostic information contributes to prediction, and how the relative utility of different modelling approaches evolves with increasing availability of historical patient data.
 
 \begin{table}[t]
 \caption{\textbf{How this study differs from prior outcome-prediction
@@ -248,9 +130,9 @@ Retrieval-augmented clinical prediction~\cite{[CITE:ChenPSB2026],[CITE:Datta2026
 \subsection{Prediction across the diagnostic timeline in the internal cohort}
 \label{sec:cohort}\label{sec:when}
 
-The internal cohort comprised 301 children treated for ALL at [HOSPITAL NAME] between 2015 and 2019. During follow-up, 80 children experienced relapse, induction failure or death, the composite endpoint for event-free survival (EFS). There were 44 relapses and 24 deaths (Table~\ref{tab:cohort}). To assess prediction in newly enrolled children, we used earlier years to train the local models and later years to test them. Of the 300 children with a usable enrolment date, 186 entered in 2015--17 (51 EFS events) and 114 in 2018--19 (28 EFS events). These groups formed the training and test cohorts for the primary comparison (Split~2).
+The study cohort comprised 301 children treated for ALL in China between 2015 and 2019. During follow-up, 80 children experienced relapse, induction failure or death, the composite endpoint for event-free survival (EFS). There were 44 relapses and 24 deaths (Table~\ref{tab:cohort}). To assess prediction in newly enrolled children, we used earlier years to train the local models and later years to test them. Of the 300 children with a usable enrollment date, 186 entered in 2015--17 (51 EFS events) and 114 in 2018--19 (28 EFS events). These groups formed the training and test cohorts for the primary comparison.
 
-For each child, predictions started with age and white blood cell count at admission ($\mathcal{F}_1$). By Day~7--10, the available data included immunophenotype, Initial Risk and cytogenetic findings ($\mathcal{F}_6$), before the first MRD measurement (Fig.~\ref{fig:overview}, Supplementary Table~\ref{tab:featurelist}). Five LLMs made independent predictions at all six clinical feature levels (Fig.~\ref{fig:overview}a), and five locally trained model families used the same inputs (Fig.~\ref{fig:overview}b). For each endpoint, GPT-6.1-Sol (GPT) and the five local families were compared on the same eligible children. We report the area under the receiver operating characteristic curve (AUROC) for Final Risk, day-19 and day-46 MRD positivity, and relapse. For EFS and overall survival (OS) we report Harrell's C-index. Individual results for all five LLMs are in Supplementary Tables~\ref{tab:llm_holdout_levels}, \ref{tab:phase1_full} and~\ref{tab:phase1_ext}.
+Our predictive modelling was based on age and white blood cell count at admission ($\mathcal{F}_1$). By Day~7--10, the available data included immunophenotype, Initial Risk and cytogenetic findings ($\mathcal{F}_6$), before the first MRD measurement (Fig.~\ref{fig:overview}, Supplementary Table~\ref{tab:featurelist}). Five LLMs made independent predictions at all six clinical feature levels (Fig.~\ref{fig:overview}a), and five locally trained model families used the same inputs (Fig.~\ref{fig:overview}b). For each endpoint, GPT-6.1-Sol (GPT) and the five local families were compared on the same eligible children. We report the area under the receiver operating characteristic curve (AUROC) for Final Risk, day-19 and day-46 MRD positivity, and relapse. For EFS and overall survival (OS) we report Harrell's C-index. Individual results for all five LLMs are in Supplementary Tables~\ref{tab:llm_holdout_levels}, \ref{tab:phase1_full} and~\ref{tab:phase1_ext}.
 
 \begin{table}[ht]
 \caption{Cohort characteristics and prediction target distributions.
@@ -308,7 +190,7 @@ path and the retrieved cases to write a clinical narrative.}
 \label{fig:overview}
 \end{figure}
 
-At the prespecified decision point ($\mathcal{F}_6$), the random forest family ranked first among the five local methods when the six outcomes were weighted equally (mean 0.720, 95\% CI 0.649--0.787). XGBoost ranked second (0.646), with a paired difference of 0.073 in favour of the forest (95\% CI 0.025--0.124). The forest led for Final Risk, day-46 MRD, relapse and EFS. XGBoost had the highest AUROC for day-19 MRD (0.864), and the survival SVM had the highest C-index for OS (0.672). Figure~\ref{fig:when}g and Supplementary Table~\ref{tab:ml_primary} give the scores for all five families.
+To determine the optimal predictive algorithm, we examine the predictive performance at the prespecified decision point ($\mathcal{F}_6$), the random forest family ranked first among the five local methods when the six outcomes were weighted equally (mean 0.720, 95\% CI 0.649--0.787). XGBoost ranked second (0.646), with a paired difference of 0.073 in favour of the forest (95\% CI 0.025--0.124). The forest led for Final Risk, day-46 MRD, relapse and EFS. XGBoost had the highest AUROC for day-19 MRD (0.864), and the survival SVM had the highest C-index for OS (0.672). Figure~\ref{fig:when}g and Supplementary Table~\ref{tab:ml_primary} give the scores for all five families.
 
 Of the four classification outcomes, Final Risk (low versus intermediate or high) was the easiest to predict for both GPT and the random forest (RF). With age and white blood cell count alone, AUROC was 0.802 for GPT and 0.872 for the RF. Once the clinical inputs included Initial Risk at Day~5 ($\mathcal{F}_5$), these values rose to 0.891 and 0.950, reaching 0.909 and 0.951 at $\mathcal{F}_6$ (Fig.~\ref{fig:when}a,d). Initial Risk already agreed with Final Risk in 90.7\% of the 301 children. Of the 28 children initially classified as low risk and subsequently upgraded, 26 were MRD-positive. Applying the two later protocol MRD thresholds alongside Initial Risk reproduced Final Risk in 299 of 301 children.
 
