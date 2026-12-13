@@ -289,7 +289,47 @@ OS events & 24 (8.0\%) & 1 (5.0\%) & 6 (28.6\%) \\
 \end{table}
 
 The six clinical feature levels ran from age and white blood cell count at admission ($\mathcal{F}_1$) to the data available by Day~7--10 ($\mathcal{F}_6$), including immunophenotype, Initial Risk and cytogenetic findings, before the first MRD measurement (Fig.~\ref{fig:overview}, Supplementary Table~\ref{tab:featurelist}).
-Five LLMs made independent predictions at each level (Fig.~\ref{fig:overview}a). At the prespecified decision point ($\mathcal{F}_6$) in the 2018--19 test cohort, all five discriminated Final Risk more accurately than relapse. Among children with valid predictions from all five LLMs for each endpoint, the area under the receiver operating characteristic curve (AUROC) ranged from 0.849 to 0.907 for Final Risk ($n=112$) and from 0.519 to 0.639 for relapse ($n=113$). GPT-6.1-Sol (GPT) had the highest observed AUROC for Final Risk and for both day-19 and day-46 MRD positivity. InternVL had the highest AUROC for relapse (0.639) and the highest C-index for overall survival (OS, 0.742), whereas Gemma had the highest C-index for EFS (0.703). Both survival endpoints were evaluated with Harrell's C-index (Fig.~\ref{fig:when}g, Supplementary Table~\ref{tab:llm_selection}).
+Five LLMs made independent predictions at each level (Fig.~\ref{fig:overview}a). Table~\ref{tab:primary_ten_models} gives the scores for all ten models at the prespecified decision point ($\mathcal{F}_6$) in the 2018--19 test cohort. All five LLMs discriminated Final Risk more accurately than relapse. Among children with valid predictions from all five LLMs for each endpoint, the area under the receiver operating characteristic curve (AUROC) ranged from 0.849 to 0.907 for Final Risk ($n=112$) and from 0.519 to 0.639 for relapse ($n=113$). GPT-6.1-Sol (GPT) had the highest observed AUROC for Final Risk and for both day-19 and day-46 MRD positivity. InternVL had the highest AUROC for relapse (0.639) and the highest C-index for overall survival (OS, 0.742), whereas Gemma had the highest C-index for EFS (0.703). Both survival endpoints were evaluated with Harrell's C-index (Fig.~\ref{fig:when}g, Supplementary Table~\ref{tab:llm_selection}).
+
+\begin{table}[!htb]
+\caption{\textbf{Performance of five LLMs and five locally trained models in the 2018--19 test cohort.}
+All predictions used clinical features available by Day~7--10 ($\mathcal{F}_6$) in Split~2.}
+\label{tab:primary_ten_models}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{4}{c}{Classification (AUROC)} & \multicolumn{2}{c}{Survival (Harrell's C)} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+Model & Final Risk & D19 MRD & D46 MRD & Relapse & EFS & OS \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Large language models}} \\
+GPT-6.1-Sol & \textbf{0.907} & \textbf{0.763} & \textbf{0.628} & 0.562 & 0.672 & 0.731 \\
+Gemini-4-Argon & 0.890 & 0.734 & 0.592 & 0.560 & 0.684 & 0.706 \\
+Gemma-4-31B-it & 0.904 & 0.733 & 0.603 & 0.519 & \textbf{0.703} & 0.638 \\
+InternVL3.5-30B-A3B & 0.849 & 0.657 & 0.500 & \textbf{0.639} & 0.657 & \textbf{0.742} \\
+Qwen3.6-35B-A3B & 0.875 & 0.626 & 0.563 & 0.571 & 0.591 & 0.662 \\
+Eligible children ($n$) & 112 & 113 & 113 & 113 & 114 & 114 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Locally trained models}} \\
+Random forest & \textbf{0.951} & 0.834 & \textbf{0.697} & \textbf{0.623} & \textbf{0.615} & 0.599 \\
+XGBoost & 0.925 & \textbf{0.864} & 0.517 & 0.475 & 0.524 & 0.573 \\
+L2 regression & 0.942 & 0.686 & 0.601 & 0.503 & 0.486 & 0.624 \\
+RBF-SVM & 0.922 & 0.555 & 0.400 & 0.528 & 0.504 & \textbf{0.672} \\
+Single tree & 0.907 & 0.686 & 0.549 & 0.407 & 0.444 & 0.508 \\
+Eligible children ($n$) & 113 & 113 & 113 & 113 & 114 & 114 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize
+Bold marks the highest point estimate for each outcome within each model group.
+Each column includes children with a recorded outcome and valid predictions from all five LLMs (upper block) or from GPT (lower block).
+AUROC uses binary labels for the LLMs and continuous scores for the locally trained models.
+\end{minipage}
+\end{table}
 
 \begin{figure}[t]
 \centering
@@ -309,7 +349,7 @@ path and the retrieved cases to write a clinical narrative.}
 \label{fig:overview}
 \end{figure}
 
-The five locally trained model families used the same clinical inputs (Fig.~\ref{fig:overview}b). At $\mathcal{F}_6$, the random forest family ranked first among the five local methods when the six outcomes were weighted equally (mean 0.720, 95\% CI 0.649--0.787). XGBoost ranked second (0.646), with a paired difference of 0.073 in favour of the forest (95\% CI 0.025--0.124). The forest led for Final Risk, day-46 MRD, relapse and EFS. XGBoost had the highest AUROC for day-19 MRD (0.864), and the survival SVM had the highest C-index for OS (0.672). Figure~\ref{fig:when}h and Supplementary Table~\ref{tab:ml_primary} give the scores for all five families.
+The five locally trained model families used the same clinical inputs (Fig.~\ref{fig:overview}b). At $\mathcal{F}_6$, the random forest family ranked first among the five local methods when the six outcomes were weighted equally (mean 0.720, 95\% CI 0.649--0.787). XGBoost ranked second (0.646), with a paired difference of 0.073 in favour of the forest (95\% CI 0.025--0.124). The forest led for Final Risk, day-46 MRD, relapse and EFS. XGBoost had the highest AUROC for day-19 MRD (0.864), and the survival SVM had the highest C-index for OS (0.672). Table~\ref{tab:primary_ten_models} gives the scores for all five local families alongside the LLM results. Figure~\ref{fig:when}h and Supplementary Table~\ref{tab:ml_primary} show the local model rankings and paired comparisons, respectively.
 
 \begin{figure}[!tbp]
 \centering
@@ -379,7 +419,7 @@ Vertical lines mark the first interpolated training size at which the mean fores
 
 \begin{table}[t]
 \caption{\textbf{GPT-6.1-Sol and locally trained forests with and without marrow morphology.}
-The five-family decision-level comparison is in Fig.~\ref{fig:when}h. This table compares GPT with the forest family. Clinical-only predictions use $\mathcal{F}_6$. For the exploratory $+$M columns, each method uses its best observed combination of clinical level and morphology version in that cohort (Supplementary Tables~\ref{tab:morph_config} and~\ref{tab:morph_config_ext}).
+Table~\ref{tab:primary_ten_models} gives the clinical-only scores for all ten models in the primary internal test cohort. This table compares GPT with the forest family. Clinical-only predictions use $\mathcal{F}_6$. For the exploratory $+$M columns, each method uses its best observed combination of clinical level and morphology version in that cohort (Supplementary Tables~\ref{tab:morph_config} and~\ref{tab:morph_config_ext}).
 Classification AUROC uses GPT's binary labels and the RF's continuous scores. EFS and OS use Harrell's C-index.
 $\Delta$, GPT$+$M minus Forest$+$M with paired 95\% bootstrap CI. $^{*}p<0.05$ (unadjusted).
 Equiv.\ $n$ is the estimated forest training size at the first crossing of the clinical-only GPT score. NR indicates that the curve did not reach the score at any tested size (Fig.~\ref{fig:worth}).
