@@ -248,7 +248,9 @@ Retrieval-augmented clinical prediction~\cite{[CITE:ChenPSB2026],[CITE:Datta2026
 \subsection{Prediction across the diagnostic timeline in the internal cohort}
 \label{sec:cohort}\label{sec:when}
 
-The internal cohort comprised 301 children treated for ALL at [HOSPITAL NAME] between 2015 and 2019. During follow-up, 80 children experienced relapse, induction failure or death, the composite endpoint for event-free survival (EFS). There were 44 relapses and 24 deaths (Table~\ref{tab:cohort}). To assess prediction in newly enrolled children, we used earlier years to train the local models and later years to test them. Of the 300 children with a usable enrolment date, 186 entered in 2015--17 (51 EFS events) and 114 in 2018--19 (28 EFS events). These groups formed the training and test cohorts for the primary comparison (Split~2).
+The internal cohort comprised 301 children treated for ALL at [HOSPITAL NAME] between 2015 and 2019 (Table~\ref{tab:cohort}). During follow-up, 80 children experienced relapse, induction failure or death, the composite endpoint for event-free survival (EFS). There were 44 relapses and 24 deaths.
+To reflect how a hospital uses its growing case history to predict outcomes for newly enrolled children, we divided the 300 children with a recorded enrolment date at three successive year-end cutoffs. In Split~1, the local models trained on 99 children enrolled in 2015--16 and were tested on 201 children enrolled in 2017--19. Split~2 used 2015--17 for training and 2018--19 for testing (186 and 114 children, respectively). Split~3 used 2015--18 for training and 2019 for testing (283 and 17 children). These splits show how prediction varied as more historical cases became available and the test population moved forward in time.
+For each child, six clinical feature levels spanned admission, when only age and white blood cell count were available ($\mathcal{F}_1$), to Day~7--10, when immunophenotype, Initial Risk and cytogenetic findings were also available ($\mathcal{F}_6$), before the first MRD measurement (Fig.~\ref{fig:overview}, Supplementary Table~\ref{tab:featurelist}). For both the LLMs and the locally trained models, we report AUROC (area under the receiver operating characteristic curve) for Final Risk, day-19 MRD positivity, day-46 MRD positivity and relapse, and Harrell's C-index for EFS and overall survival (OS).
 
 \begin{table}[ht]
 \caption{Cohort characteristics and prediction target distributions.
@@ -288,8 +290,8 @@ OS events & 24 (8.0\%) & 1 (5.0\%) & 6 (28.6\%) \\
 \end{tabular}
 \end{table}
 
-The six clinical feature levels ran from age and white blood cell count at admission ($\mathcal{F}_1$) to the data available by Day~7--10 ($\mathcal{F}_6$), including immunophenotype, Initial Risk and cytogenetic findings, before the first MRD measurement (Fig.~\ref{fig:overview}, Supplementary Table~\ref{tab:featurelist}).
-Five LLMs made independent predictions at each level (Fig.~\ref{fig:overview}a). Table~\ref{tab:primary_ten_models} gives the scores for all ten models at the prespecified decision point ($\mathcal{F}_6$) in the 2018--19 test cohort. All five LLMs discriminated Final Risk more accurately than relapse. Among children with valid predictions from all five LLMs for each endpoint, the area under the receiver operating characteristic curve (AUROC) ranged from 0.849 to 0.907 for Final Risk ($n=112$) and from 0.519 to 0.639 for relapse ($n=113$). GPT-6.1-Sol (GPT) had the highest observed AUROC for Final Risk and for both day-19 and day-46 MRD positivity. InternVL had the highest AUROC for relapse (0.639) and the highest C-index for overall survival (OS, 0.742), whereas Gemma had the highest C-index for EFS (0.703). Both survival endpoints were evaluated with Harrell's C-index (Fig.~\ref{fig:when}g, Supplementary Table~\ref{tab:llm_selection}).
+We focus on Split~2, which provided 186 historical cases for local training (51 EFS events) and 114 later children for testing both approaches (28 EFS events). Table~\ref{tab:primary_ten_models} gives the six outcomes for all ten models at $\mathcal{F}_6$. Each of the five LLMs assessed each child independently. All five discriminated Final Risk more accurately than relapse. Among children with valid predictions from all five LLMs for each endpoint, AUROC ranged from 0.849 to 0.907 for Final Risk ($n=112$) and from 0.519 to 0.639 for relapse ($n=113$). GPT-6.1-Sol (GPT) had the highest observed AUROC for Final Risk and both MRD outcomes. InternVL scored highest for relapse (AUROC 0.639) and OS (C-index 0.742), and Gemma scored highest for EFS (C-index 0.703).
+Among the five locally trained model families using the same clinical inputs, the random forest had the highest equally weighted mean across the six outcomes (0.720, 95\% CI 0.649--0.787), followed by XGBoost (0.646, paired difference in favour of the forest 0.073, 95\% CI 0.025--0.124). The forest led for Final Risk, day-46 MRD, relapse and EFS. XGBoost had the highest AUROC for day-19 MRD (0.864), and the survival SVM had the highest C-index for OS (0.672) (Fig.~\ref{fig:when}g,h). Supplementary Tables~\ref{tab:llm_selection}, \ref{tab:llm_secondary}, \ref{tab:ml_primary} and~\ref{tab:ml_other} report the $\mathcal{F}_6$ results for all three splits.
 
 \begin{table}[!htb]
 \caption{\textbf{Performance of five LLMs and five locally trained models in the 2018--19 test cohort.}
@@ -349,8 +351,6 @@ path and the retrieved cases to write a clinical narrative.}
 \label{fig:overview}
 \end{figure}
 
-The five locally trained model families used the same clinical inputs (Fig.~\ref{fig:overview}b). At $\mathcal{F}_6$, the random forest family ranked first among the five local methods when the six outcomes were weighted equally (mean 0.720, 95\% CI 0.649--0.787). XGBoost ranked second (0.646), with a paired difference of 0.073 in favour of the forest (95\% CI 0.025--0.124). The forest led for Final Risk, day-46 MRD, relapse and EFS. XGBoost had the highest AUROC for day-19 MRD (0.864), and the survival SVM had the highest C-index for OS (0.672). Table~\ref{tab:primary_ten_models} gives the scores for all five local families alongside the LLM results. Figure~\ref{fig:when}h and Supplementary Table~\ref{tab:ml_primary} show the local model rankings and paired comparisons, respectively.
-
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=\textwidth]{fig2_when_predictable}
@@ -368,44 +368,30 @@ The two MRD assessments differed in how well they could be predicted. For day-19
 
 For the two survival outcomes, GPT had higher C-index point estimates at $\mathcal{F}_6$ than the random survival forest (RSF). For EFS the C-indices were 0.672 for GPT and 0.615 for the RSF (paired difference $+0.057$, 95\% CI $-0.051$ to $+0.152$). For OS they were 0.731 and 0.599 ($+0.132$, 95\% CI $-0.029$ to $+0.292$). Both intervals included zero. At admission, the ordering for EFS was reversed, with a C-index of 0.579 for GPT and 0.648 for the RSF.
 
-Changing the enrolment-year cutoff changed which local model ranked first at $\mathcal{F}_6$. With training in 2015--16 and testing in 2017--19 (Split~1), L2 regression had the highest six-outcome mean (0.678, versus 0.651 for the forest). With training in 2015--18 and testing in 2019 (Split~3), L2 regression also ranked first (0.722, versus 0.596 for the forest). This last comparison covered five outcomes because none of the 17 test patients died. Supplementary Tables~\ref{tab:ml_other}, \ref{tab:ml_levels_s2}, \ref{tab:ml_levels_s1} and~\ref{tab:ml_levels_s3} give the full comparisons.
+The local model with the highest mean score differed across the three temporal splits. At $\mathcal{F}_6$, L2 regression led in Split~1 (0.678, versus 0.651 for the forest) and in Split~3 (0.722, versus 0.596). The Split~3 mean covered five outcomes because none of the 17 test children died. For clinical-only EFS, the paired confidence interval for the difference between GPT and the random survival forest included zero in all three splits. In Split~3 the C-indices were 0.643 and 0.636, based on six events (Supplementary Table~\ref{tab:supp_decision}). Supplementary Tables~\ref{tab:ml_levels_s2}--\ref{tab:ml_levels_s3} give all six clinical levels for the five local model families in each split.
 
 %%--------------------------------------------------------------%%
 \subsection{Incremental value of automated marrow morphology}
 \label{sec:morph_results}
 %%--------------------------------------------------------------%%
 
-From $\mathcal{F}_3$ onward, each level can be combined with the
-morphology of the Day-1 marrow smear ($+$M, Methods).
-An automated pipeline segmented the nucleated cells on the smear
-images, measured their size, cytoplasm, chromatin, nucleoli and
-vacuoles, and summarised them as a morphology profile for each patient.
-The M3 profile was available for 293 of the 300 internal patients in the temporal splits and for 40 of the 41 external patients. Coverage depended on the morphology version (Methods).
-The LLMs received a short text report alongside the clinical features. The five local families used the numerical descriptors for the corresponding version. We compared M1, M2 and M3 at fixed clinical $\mathcal{F}_6$ in all three temporal splits. For GPT and the forest we also examined all twelve combinations of clinical level and morphology version.
-Predictions with morphology also use only data available by
-Day~7--10.
-The same pipeline was applied to the external smears (Methods).
+We evaluated three automated profiles of the Day-1 marrow smear (M1--M3). The profiles captured different aspects of nucleated cell morphology, including cell size, chromatin texture and the fraction of vacuolated cells. The LLMs received a short report and the local models received numerical descriptors. Coverage varied by profile. M3 was available for 293 of the 300 dated internal cases and 40 of the 41 external cases. For the five local model families we compared the profiles at fixed $\mathcal{F}_6$ across all three temporal splits. For GPT and the forest we also compared all twelve combinations of $\mathcal{F}_3$--$\mathcal{F}_6$ and M1--M3 in Split~2 and in each external hospital. All combinations used information available by Day~7--10.
 
-In the internal test cohort, the best observed morphology configuration gave GPT the same Final Risk AUROC as clinical data alone (0.909). At the same clinical level, day-19 MRD changed from 0.763 to 0.758, and day-46 MRD from 0.628 to 0.633 (Supplementary Table~\ref{tab:morph_config}).
-For relapse the selected $\mathcal{F}_4$+M2 configuration scored 0.578, compared with 0.562 for clinical $\mathcal{F}_6$. Clinical $\mathcal{F}_4$ alone also scored 0.578. The difference from $\mathcal{F}_6$ therefore did not represent an incremental morphology gain.
+In Split~2, none of GPT's six selected configurations showed a gain over clinical data at the same feature level whose paired 95\% interval excluded zero (Supplementary Table~\ref{tab:morph_config}). Final Risk AUROC stayed at 0.909, day-19 MRD changed from 0.763 to 0.758 and day-46 MRD from 0.628 to 0.633. For relapse, $\mathcal{F}_4$+M2 and clinical $\mathcal{F}_4$ alone both scored 0.578, compared with 0.562 at clinical $\mathcal{F}_6$. For both survival outcomes GPT's selected configuration was $\mathcal{F}_6$+M2. EFS changed from 0.672 to 0.677 (paired difference $+0.005$, 95\% CI $-0.016$ to $+0.028$), and OS from 0.731 to 0.710 ($-0.022$, 95\% CI $-0.050$ to $-0.001$). These intervals condition on choosing the best of twelve configurations in this test cohort.
 
-For EFS and OS, GPT's selected configuration was $\mathcal{F}_6$+M2. The EFS C-index changed from 0.672 to 0.677 (paired difference $+0.005$, 95\% CI $-0.016$ to $+0.028$). The OS C-index fell from 0.731 to 0.710 ($-0.022$, 95\% CI $-0.050$ to $-0.001$). The intervals condition on choosing the best of twelve configurations in this test cohort. None of the six matched-level comparisons showed a positive gain whose interval excluded zero.
+Among the 86 children in Split~2 with all three profiles, including 17 EFS events and five deaths, the forest led the five local families on clinical $\mathcal{F}_6$ alone (six-endpoint mean 0.639). With M1, L2 regression rose from 0.594 to 0.674 and led the five families (forest 0.647). The single tree led with M2 (0.643, forest 0.630) and M3 (0.666, forest 0.659). Supplementary Table~\ref{tab:ml_morph} gives the endpoint scores on these same 86 children. Supplementary Data~1 gives results by split and by profile on the corresponding eligible cohorts.
 
-Among the 86 children in Split~2 with all three morphology profiles, the forest had the highest six-endpoint mean with clinical $\mathcal{F}_6$ alone (0.639). With M1, L2 regression rose from 0.594 to 0.674 and led the five families (forest 0.647). The single tree led with M2 (0.643, forest 0.630) and M3 (0.666, forest 0.659). Each comparison uses the same 86 children, including 17 EFS events and five deaths. Supplementary Table~\ref{tab:ml_morph} gives all endpoint scores. Supplementary Data~1 also reports each profile on its own eligible cohort.
-
-In the separate comparison with GPT, forest point estimates changed by less than 0.01 for Final Risk, day-19 MRD and OS. The larger decrease for day-46 MRD (0.697 to 0.635) also involved a switch from clinical $\mathcal{F}_6$ to $\mathcal{F}_3$+M1. Table~\ref{tab:main} gives absolute scores for GPT and its forest comparator, and Supplementary Table~\ref{tab:morph_config} separates the change of clinical level from the contribution of morphology.
+In the GPT--forest comparison, the forest's selected morphology configuration changed its scores by less than 0.01 for Final Risk, day-19 MRD and OS. Its larger decrease in day-46 MRD AUROC (0.697 to 0.635) coincided with a change from $\mathcal{F}_6$ to $\mathcal{F}_3$+M1. With each method's selected configuration, Final Risk AUROC was 0.909 for GPT and 0.953 for the forest. EFS C-indices were 0.677 and 0.593 (paired difference $+0.084$, 95\% CI $-0.043$ to $+0.214$), and OS C-indices were 0.710 and 0.607 (Table~\ref{tab:main}). Supplementary Tables~\ref{tab:morph_config} and~\ref{tab:morph_config_ext} give the clinical-only comparators at the matched feature levels, and Supplementary Table~\ref{tab:all_morph_configs} gives scores for all twelve configurations in each cohort.
 
 %%--------------------------------------------------------------%%
+
 \subsection{How many local patients is an LLM worth?}
 \label{sec:worth}
 %%--------------------------------------------------------------%%
 
-For the learning-curve analysis we compared GPT's clinical-only $\mathcal{F}_6$ score with forests trained on increasing numbers of 2015--17 patients and evaluated on the same 2018--19 cases (Fig.~\ref{fig:worth}).
-The mean RF learning curve first reached GPT's score at approximately 29 training patients for Final Risk and 78 for day-19 MRD. The corresponding crossings were 166 for day-46 MRD and 106 for relapse. For these last two outcomes both methods had modest discrimination, so the crossings describe a lower performance target.
-The RSF curve remained below GPT for EFS and OS at every evaluable training size, including the full 186 patients. These are point-estimate crossings on one temporal split.
+Across the three temporal splits, both the number of historical cases and the test population changed. To examine training size while holding the test population fixed, we fitted forests to progressively larger subsets of the 2015--17 cohort and evaluated each fit on the same eligible 2018--19 children. We compared the resulting learning curves with GPT's clinical-only $\mathcal{F}_6$ score on those children (Fig.~\ref{fig:worth}).
 
-With morphology, Final Risk AUROC was 0.909 for GPT and 0.953 for the RF. For EFS, GPT's selected configuration scored 0.677 and the RSF's scored 0.593 (paired difference $+0.084$, 95\% CI $-0.043$ to $+0.214$). For OS, the corresponding values were 0.710 and 0.607 (Table~\ref{tab:main}).
-Across the three internal temporal splits, all paired confidence intervals for the clinical-only EFS difference included zero. In the small 2019 test cohort the C-indices were 0.643 and 0.636, based on six events among 17 children (Supplementary Table~\ref{tab:supp_decision}).
+The mean forest curve reached GPT's score for all four classification outcomes. The first crossings occurred at approximately 29 training children for Final Risk, 78 for day-19 MRD, 166 for day-46 MRD and 106 for relapse. Both approaches had modest discrimination for day-46 MRD and relapse, so these crossings correspond to lower absolute scores. For EFS and OS, the random survival forest remained below GPT at every evaluable training size, including the full 186 children. Supplementary Table~\ref{tab:all_learning_sizes} gives the mean and spread at each training size in Split~2.
 
 \begin{figure}[t]
 \centering
@@ -464,19 +450,15 @@ OS & Internal & 0.731 & 0.710 & 0.599 & 0.607 & +0.103 [$-$0.039, +0.230] & NR \
 \label{sec:external}
 %%--------------------------------------------------------------%%
 
-We trained all five local families on eligible internal patients and compared them at clinical $\mathcal{F}_6$ in each external hospital (Supplementary Table~\ref{tab:ml_other}). In Lianyungang, the single tree and RF tied for Final Risk (AUROC 0.939). XGBoost had the highest EFS C-index (0.738), based on three events. In Fudan, L2 regression led for Final Risk (0.967) and OS (0.686), and XGBoost had the highest C-index for time to relapse (0.522). The mix of evaluable endpoints differed between hospitals.
+We evaluated transport to two hospitals with different referral patterns. Lianyungang contributed a routine series of 20 children, two of whom relapsed. Fudan contributed 21 referred children, all of whom relapsed. Each hospital was assessed separately. The five local model families were fitted on all eligible internal cases, and both the LLMs and the local models were evaluated wherever the external cohort supported the endpoint.
 
-In the routine Lianyungang cohort ($n=20$), clinical-only Final Risk AUROC was 0.843 for GPT and 0.939 for the RF (Table~\ref{tab:main}, Fig.~\ref{fig:external}a). GPT's EFS C-index was 0.595 and the RSF's 0.619, with only three events. GPT flagged one of the two relapses and two of the 18 children who did not relapse. The RF flagged both relapses and 16 of the other 18 children.
+In Lianyungang, clinical $\mathcal{F}_6$ Final Risk AUROC was 0.843 for GPT and 0.939 for the random forest, which tied with the single tree for the highest local score (Table~\ref{tab:main}, Fig.~\ref{fig:external}a). EFS C-indices were 0.595 for GPT and 0.619 for the random survival forest. XGBoost led the local families at 0.738, based on three events. GPT flagged one of the two relapses and two of the 18 children who did not relapse. The random forest flagged both relapses and 16 of the other 18 children.
 
-All 21 children in the Fudan referral cohort relapsed. With $\mathcal{F}_6$ clinical data, GPT flagged 2/21 (10\%) and the RF 8/21 (38\%). The methods disagreed in eight children (exact paired McNemar $p=0.070$).
-In the internal test cohort, the corresponding relapse sensitivities were 3/17 (18\%) and 7/17 (41\%), with specificities of 91/96 (95\%) and 63/96 (66\%) (Supplementary Table~\ref{tab:relapse_detection}).
-Fudan does not provide a specificity estimate because every child relapsed. Only four children were positive for day-19 MRD. At clinical $\mathcal{F}_6$, the AUROC for this endpoint was 0.449 for GPT and 0.478 for the RF.
+In Fudan, relapse predictions could be assessed for sensitivity only. GPT flagged 2/21 children (10\%) and the forest 8/21 (38\%) at clinical $\mathcal{F}_6$. They disagreed in eight children (exact paired McNemar $p=0.070$). In Split~2 the corresponding sensitivities were 3/17 (18\%) and 7/17 (41\%), with specificities of 91/96 (95\%) and 63/96 (66\%) (Supplementary Table~\ref{tab:relapse_detection}). For day-19 MRD, four Fudan children were positive and AUROC was 0.449 for GPT and 0.478 for the forest. L2 regression had the highest local Final Risk AUROC (0.967).
 
-In Fudan, GPT's clinical-only C-index for time to relapse was 0.648 and the RSF's was 0.399 (paired difference $+0.249$, 95\% CI $+0.085$ to $+0.414$). For overall survival from diagnosis the C-indices were 0.829 and 0.571 ($+0.257$, 95\% CI $+0.048$ to $+0.505$), based on six deaths.
-When patients were divided at the median risk, the log-rank $p$-values for time to relapse were 0.128 for GPT and 0.078 for the RSF (Fig.~\ref{fig:external}c,e).
+For time to relapse in Fudan, GPT's clinical-only C-index was 0.648 and the random survival forest's was 0.399 (paired difference $+0.249$, 95\% CI $+0.085$ to $+0.414$). XGBoost led the local families at 0.522. When patients were divided at the median predicted risk, the log-rank $p$-values were 0.128 for GPT and 0.078 for the forest (Fig.~\ref{fig:external}c,e). For OS from diagnosis, the C-indices were 0.829 for GPT and 0.571 for the forest ($+0.257$, 95\% CI $+0.048$ to $+0.505$), based on six deaths. L2 regression had the highest local OS C-index (0.686).
 
-M3 morphology profiles were available for 40 of the 41 external patients. In Fudan, the exploratory EFS configurations scored 0.704 for GPT ($\mathcal{F}_4$+M3) and 0.665 for the RSF ($\mathcal{F}_4$+M2). GPT's clinical-only $\mathcal{F}_4$ score was already 0.697, giving a matched-level difference of $+0.007$ (95\% CI $-0.049$ to $+0.070$). Only four Fudan patients had M2.
-With morphology the RF flagged 15 of the 21 relapses and GPT flagged two. Supplementary Table~\ref{tab:morph_config_ext} gives the clinical levels, profile coverage and paired differences for both hospitals.
+Adding morphology in Fudan gave a time-to-relapse C-index of 0.704 for GPT ($\mathcal{F}_4$+M3) and 0.665 for the forest ($\mathcal{F}_4$+M2). GPT already scored 0.697 with clinical $\mathcal{F}_4$ alone (matched-level difference $+0.007$, 95\% CI $-0.049$ to $+0.070$). Only four Fudan children had M2. With morphology the forest flagged 15 of the 21 relapses and GPT flagged two. Supplementary Tables~\ref{tab:phase1_ext}, \ref{tab:phase2_ext} and~\ref{tab:ml_other} give the external clinical results, and Tables~\ref{tab:morph_config_ext} and~\ref{tab:all_morph_configs} give the morphology comparisons by hospital.
 
 \begin{figure}[t]
 \centering
@@ -508,21 +490,11 @@ $n$, patients per group (lower and higher predicted risk).}
 \label{sec:rag}
 %%--------------------------------------------------------------%%
 
-The retrieval analysis followed the forest branch in Fig.~\ref{fig:overview}c. Revising RF probabilities towards the outcomes of the five most similar
-training cases (Methods) changed the classification AUROC in both
-directions, by at most about 0.07 in all test sets except the
-17-patient 2019 test set (Supplementary Table~\ref{tab:belief_revision}).
-For EFS, revision using the 24-month event probability estimated from
-the five neighbours increased the C-index in 17 of 30 comparisons across
-feature levels and test cohorts. The mean change was $-0.003$
-(Wilcoxon $p=0.805$). Across all 48 evaluable EFS and OS comparisons,
-the mean change was $+0.003$ ($p=0.141$).
-For each of the 17 patients in the 2019 test set and each
-classification target, an LLM (Gemini-4-Argon) then wrote a short
-narrative from the prediction, the decision-tree path and the
-retrieved cases.
-A structured physician evaluation of these narratives is under way
-(Supplementary Table~\ref{tab:narrative_eval}).
+Across the three temporal splits and two external hospitals, we examined whether revising forest predictions using the outcomes of the five most similar historical cases improved discrimination (Fig.~\ref{fig:overview}c). Averaged over 48 evaluable survival comparisons across the six clinical levels, the change in C-index was $+0.003$ (Wilcoxon $p=0.141$). For EFS, revision used the neighbours' estimated 24-month event probability. The C-index increased in 17 of 30 comparisons, with a mean change of $-0.003$ ($p=0.805$). Supplementary Table~\ref{tab:all_survival_revision} gives all 48 before-and-after comparisons.
+
+For classification, the direction depended on the endpoint. In Split~2, day-19 MRD AUROC changed from 0.791 to 0.787 and day-46 MRD from 0.527 to 0.600. The largest increase occurred for day-46 MRD in Split~3 (0.655 to 0.881), where only three of 17 test children were positive. Supplementary Table~\ref{tab:belief_revision} gives the classification results for each test cohort and identifies outcomes with too few cases to evaluate.
+
+For each of the 17 children in the 2019 test cohort, Gemini-4-Argon wrote a clinical narrative for each of the four classification targets using the prediction, the decision-tree path and the retrieved cases. A structured physician evaluation of these narratives is under way (Supplementary Table~\ref{tab:narrative_eval}).
 
 %%==============================================================%%
 \section{Discussion}\label{sec:discussion}
@@ -986,7 +958,7 @@ The authors declare no competing interests.
 Tables~\ref{tab:related_full}--\ref{tab:morph_features} describe the prior studies, clinical feature levels and marrow profile.
 Tables~\ref{tab:supp_decision}--\ref{tab:morph_config_ext} give the clinical and morphology comparisons for GPT and the reference forests, and Tables~\ref{tab:llm_selection}--\ref{tab:phase1_ext} give the individual LLM results.
 Tables~\ref{tab:phase2_int_full}--\ref{tab:narrative_eval} cover the original tree and forest analyses, case retrieval and physician review.
-The five-family results are in Tables~\ref{tab:ml_primary}--\ref{tab:ml_levels_s3}. Table~\ref{tab:ml_primary} gives the primary scores and paired intervals, Table~\ref{tab:ml_other} gives the secondary and external comparisons, and Table~\ref{tab:ml_morph} compares the three morphology profiles. The final three tables give all six clinical levels for each temporal split. In Supplementary Data~1, AUROC denotes classification discrimination, C-index denotes Harrell's C-index for EFS and OS, and NE denotes an unevaluable endpoint.
+The five-family results are in Tables~\ref{tab:ml_primary}--\ref{tab:ml_levels_s3}. Table~\ref{tab:ml_primary} gives the primary scores and paired intervals, Table~\ref{tab:ml_other} gives the secondary and external comparisons, and Table~\ref{tab:ml_morph} compares the three morphology profiles. Tables~\ref{tab:ml_levels_s2}--\ref{tab:ml_levels_s3} give all six clinical levels for each temporal split. Tables~\ref{tab:all_morph_configs}--\ref{tab:all_survival_revision} give the twelve morphology configurations, the fixed-test-cohort learning curves and the survival results before and after retrieval. In Supplementary Data~1, AUROC denotes classification discrimination, C-index denotes Harrell's C-index for EFS and OS, and NE denotes an unevaluable endpoint.
 
 \begin{sidewaystable}
 \caption{\textbf{Characteristics of individual prior outcome-prediction
@@ -1788,6 +1760,123 @@ Inter-rater $\kappa$ & & & & & \\
 \end{table}
 
 \input{five-family-supplement}
+\clearpage
+\begin{sidewaystable}[p]
+\caption{\textbf{Performance across all twelve combinations of clinical level and marrow profile.} For each clinical level, columns show M1, M2 and M3. Each row uses a common set of eligible children ($n$). Missing morphology predictions use the same method's clinical-only prediction at that level when available. Values are classification AUROC or Harrell's C-index. In Fudan, relapse is the fraction of children flagged and EFS measures discrimination for time to relapse. Only evaluable outcomes are shown. Tables~\ref{tab:morph_config} and~\ref{tab:morph_config_ext} give matched clinical-only scores for the selected configurations.}
+\label{tab:all_morph_configs}
+\centering
+\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}llr*{12}{c}@{}}
+\toprule
+Outcome & Method & $n$ & \multicolumn{3}{c}{$\mathcal{F}_{3}$} & \multicolumn{3}{c}{$\mathcal{F}_{4}$} & \multicolumn{3}{c}{$\mathcal{F}_{5}$} & \multicolumn{3}{c}{$\mathcal{F}_{6}$} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(l){13-15}
+&  &  & M1 & M2 & M3 & M1 & M2 & M3 & M1 & M2 & M3 & M1 & M2 & M3 \\
+\midrule
+\multicolumn{15}{@{}l}{\textit{Split 2}} \\
+Final Risk & GPT & 113 & 0.826 & 0.833 & 0.823 & 0.823 & 0.823 & 0.823 & 0.891 & 0.883 & 0.899 & 0.899 & 0.909 & 0.899 \\
+& Forest & 113 & 0.867 & 0.887 & 0.867 & 0.856 & 0.863 & 0.845 & 0.944 & 0.953 & 0.936 & 0.945 & 0.953 & 0.942 \\
+Day-19 MRD & GPT & 113 & 0.681 & 0.642 & 0.691 & 0.637 & 0.686 & 0.686 & 0.753 & 0.758 & 0.724 & 0.748 & 0.719 & 0.758 \\
+& Forest & 113 & 0.734 & 0.784 & 0.832 & 0.797 & 0.822 & 0.797 & 0.759 & 0.747 & 0.778 & 0.801 & 0.753 & 0.842 \\
+Day-46 MRD & GPT & 113 & 0.587 & 0.542 & 0.542 & 0.587 & 0.542 & 0.587 & 0.592 & 0.597 & 0.597 & 0.628 & 0.628 & 0.633 \\
+& Forest & 113 & 0.635 & 0.496 & 0.515 & 0.581 & 0.593 & 0.549 & 0.573 & 0.502 & 0.570 & 0.490 & 0.576 & 0.568 \\
+Relapse & GPT & 113 & 0.519 & 0.490 & 0.519 & 0.519 & 0.578 & 0.548 & 0.519 & 0.519 & 0.519 & 0.567 & 0.573 & 0.567 \\
+& Forest & 113 & 0.591 & 0.572 & 0.543 & 0.524 & 0.520 & 0.501 & 0.558 & 0.579 & 0.565 & 0.581 & 0.609 & 0.613 \\
+EFS & GPT & 114 & 0.600 & 0.595 & 0.624 & 0.603 & 0.582 & 0.588 & 0.639 & 0.628 & 0.641 & 0.671 & 0.677 & 0.663 \\
+& Forest & 114 & 0.542 & 0.531 & 0.543 & 0.543 & 0.532 & 0.547 & 0.577 & 0.591 & 0.564 & 0.593 & 0.570 & 0.593 \\
+OS & GPT & 114 & 0.568 & 0.564 & 0.578 & 0.559 & 0.658 & 0.591 & 0.638 & 0.659 & 0.657 & 0.702 & 0.710 & 0.660 \\
+& Forest & 114 & 0.442 & 0.453 & 0.605 & 0.404 & 0.517 & 0.553 & 0.420 & 0.504 & 0.594 & 0.507 & 0.502 & 0.607 \\
+\midrule
+\multicolumn{15}{@{}l}{\textit{Lianyungang}} \\
+Final Risk & GPT & 20 & 0.833 & 0.833 & 0.833 & 0.833 & 0.833 & 0.889 & 0.889 & 0.889 & 0.889 & 0.843 & 0.843 & 0.843 \\
+& Forest & 20 & 0.793 & 0.778 & 0.742 & 0.737 & 0.783 & 0.712 & 0.808 & 0.828 & 0.889 & 0.838 & 0.823 & 0.838 \\
+Relapse & GPT & 20 & 0.500 & 0.500 & 0.500 & 0.500 & 0.500 & 0.500 & 0.500 & 0.500 & 0.500 & 0.694 & 0.694 & 0.722 \\
+& Forest & 20 & 0.403 & 0.778 & 0.625 & 0.514 & 0.778 & 0.764 & 0.667 & 0.806 & 0.597 & 0.639 & 0.708 & 0.875 \\
+EFS & GPT & 20 & 0.607 & 0.619 & 0.607 & 0.714 & 0.643 & 0.643 & 0.619 & 0.595 & 0.571 & 0.536 & 0.583 & 0.619 \\
+& Forest & 20 & 0.619 & 0.643 & 0.619 & 0.524 & 0.643 & 0.643 & 0.595 & 0.667 & 0.643 & 0.571 & 0.643 & 0.619 \\
+\midrule
+\multicolumn{15}{@{}l}{\textit{Fudan}} \\
+Final Risk & GPT & 21 & 0.783 & 0.783 & 0.783 & 0.783 & 0.783 & 0.783 & 0.800 & 0.800 & 0.883 & 0.883 & 0.883 & 0.883 \\
+& Forest & 21 & 0.822 & 0.911 & 0.878 & 0.894 & 0.844 & 0.850 & 0.950 & 0.939 & 0.944 & 0.978 & 0.961 & 0.956 \\
+Day-19 MRD & GPT & 21 & 0.382 & 0.382 & 0.412 & 0.382 & 0.382 & 0.382 & 0.478 & 0.478 & 0.537 & 0.478 & 0.449 & 0.507 \\
+& Forest & 21 & 0.331 & 0.397 & 0.551 & 0.434 & 0.515 & 0.500 & 0.537 & 0.522 & 0.397 & 0.434 & 0.471 & 0.346 \\
+Relapse & GPT & 21 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.095 & 0.095 & 0.048 \\
+& Forest & 21 & 0.524 & 0.571 & 0.333 & 0.381 & 0.476 & 0.238 & 0.524 & 0.619 & 0.381 & 0.571 & 0.714 & 0.333 \\
+EFS & GPT & 21 & 0.697 & 0.670 & 0.682 & 0.672 & 0.685 & 0.704 & 0.648 & 0.638 & 0.650 & 0.675 & 0.653 & 0.653 \\
+& Forest & 21 & 0.567 & 0.542 & 0.596 & 0.517 & 0.665 & 0.601 & 0.537 & 0.473 & 0.552 & 0.532 & 0.537 & 0.552 \\
+OS & GPT & 21 & 0.657 & 0.705 & 0.633 & 0.667 & 0.629 & 0.686 & 0.600 & 0.590 & 0.614 & 0.814 & 0.819 & 0.790 \\
+& Forest & 21 & 0.676 & 0.619 & 0.762 & 0.771 & 0.676 & 0.771 & 0.733 & 0.695 & 0.752 & 0.752 & 0.648 & 0.752 \\
+\bottomrule
+\end{tabular}
+\end{sidewaystable}
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Forest learning curves on the fixed Split~2 test cohort.} Each cell gives the mean and, when at least two fits were evaluable, the 10th and 90th percentiles in brackets. Each subset size had 20 draws from the 2015--17 cohort, with one fit on the full eligible cohort. A dash indicates that no draw met the fitting criteria. Full-cohort training sizes were 185 for day-19 MRD, 184 for day-46 MRD and 186 otherwise. All predictions use clinical $\mathcal{F}_6$ and the same eligible 2018--19 children at every size for a given endpoint. The four classification columns give AUROC and EFS and OS give Harrell's C-index.}
+\label{tab:all_learning_sizes}
+\centering
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Training cases & Final Risk & Day-19 MRD & Day-46 MRD \\
+\midrule
+10 & 0.839 [0.744, 0.916] & 0.673 [0.541, 0.822] & 0.561 [0.417, 0.649] \\
+20 & 0.894 [0.811, 0.934] & 0.668 [0.470, 0.845] & 0.559 [0.469, 0.647] \\
+40 & 0.928 [0.910, 0.948] & 0.748 [0.640, 0.831] & 0.558 [0.426, 0.681] \\
+60 & 0.938 [0.916, 0.954] & 0.738 [0.608, 0.831] & 0.578 [0.415, 0.670] \\
+80 & 0.942 [0.933, 0.953] & 0.765 [0.712, 0.830] & 0.553 [0.397, 0.667] \\
+120 & 0.940 [0.931, 0.953] & 0.798 [0.742, 0.853] & 0.567 [0.469, 0.637] \\
+160 & 0.949 [0.940, 0.959] & 0.798 [0.770, 0.830] & 0.606 [0.539, 0.696] \\
+Full & 0.951 & 0.834 & 0.697 \\
+GPT reference & 0.909 & 0.763 & 0.628 \\
+\midrule
+Training cases & Relapse & EFS & OS \\
+\midrule
+10 & 0.549 [0.492, 0.625] & 0.533 [0.473, 0.571] & -- \\
+20 & 0.561 [0.487, 0.640] & 0.548 [0.472, 0.615] & 0.613 [0.608, 0.618] \\
+40 & 0.553 [0.494, 0.615] & 0.560 [0.501, 0.605] & 0.561 [0.494, 0.644] \\
+60 & 0.544 [0.463, 0.619] & 0.581 [0.511, 0.626] & 0.572 [0.519, 0.632] \\
+80 & 0.547 [0.476, 0.623] & 0.592 [0.533, 0.654] & 0.575 [0.464, 0.650] \\
+120 & 0.570 [0.519, 0.617] & 0.600 [0.554, 0.666] & 0.614 [0.525, 0.696] \\
+160 & 0.583 [0.537, 0.628] & 0.636 [0.582, 0.701] & 0.598 [0.519, 0.662] \\
+Full & 0.623 & 0.615 & 0.599 \\
+GPT reference & 0.562 & 0.672 & 0.731 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Survival discrimination before and after retrieval in all evaluable cohorts and clinical levels.} Values are Harrell's C-index. The reference was the random survival forest (RSF). Revision incorporated the 24-month event probability estimated from the five retrieved cases. Each pair of rows uses the same test children. Fudan EFS measures time to relapse. OS was unevaluable in Split~3 (no deaths) and Lianyungang (one death).}
+\label{tab:all_survival_revision}
+\centering
+\footnotesize\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llr*{6}{c}@{}}
+\toprule
+\multicolumn{9}{@{}l}{\textit{EFS}} \\
+Test cohort & Prediction & Events/$n$ & $\mathcal{F}_1$ & $\mathcal{F}_2$ & $\mathcal{F}_3$ & $\mathcal{F}_4$ & $\mathcal{F}_5$ & $\mathcal{F}_6$ \\
+\midrule
+Split 1 & RSF & 48/201 & 0.527 & 0.506 & 0.539 & 0.517 & 0.527 & 0.559 \\
+& After retrieval &  & 0.542 & 0.507 & 0.534 & 0.528 & 0.533 & 0.567 \\
+Split 2 & RSF & 28/114 & 0.648 & 0.606 & 0.614 & 0.552 & 0.627 & 0.615 \\
+& After retrieval &  & 0.664 & 0.607 & 0.605 & 0.554 & 0.621 & 0.619 \\
+Split 3 & RSF & 6/17 & 0.740 & 0.753 & 0.493 & 0.468 & 0.506 & 0.636 \\
+& After retrieval &  & 0.753 & 0.766 & 0.480 & 0.493 & 0.519 & 0.597 \\
+Lianyungang & RSF & 3/20 & 0.786 & 0.762 & 0.786 & 0.643 & 0.714 & 0.619 \\
+& After retrieval &  & 0.833 & 0.738 & 0.714 & 0.619 & 0.667 & 0.595 \\
+Fudan & RSF & 21/21 & 0.537 & 0.601 & 0.502 & 0.497 & 0.468 & 0.399 \\
+& After retrieval &  & 0.522 & 0.621 & 0.512 & 0.483 & 0.463 & 0.404 \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{OS}} \\
+Test cohort & Prediction & Events/$n$ & $\mathcal{F}_1$ & $\mathcal{F}_2$ & $\mathcal{F}_3$ & $\mathcal{F}_4$ & $\mathcal{F}_5$ & $\mathcal{F}_6$ \\
+\midrule
+Split 1 & RSF & 15/201 & 0.688 & 0.651 & 0.556 & 0.590 & 0.592 & 0.616 \\
+& After retrieval &  & 0.686 & 0.649 & 0.553 & 0.598 & 0.596 & 0.632 \\
+Split 2 & RSF & 10/114 & 0.497 & 0.540 & 0.515 & 0.529 & 0.645 & 0.599 \\
+& After retrieval &  & 0.498 & 0.529 & 0.525 & 0.528 & 0.658 & 0.600 \\
+Fudan & RSF & 6/21 & 0.686 & 0.610 & 0.562 & 0.619 & 0.552 & 0.571 \\
+& After retrieval &  & 0.705 & 0.676 & 0.591 & 0.648 & 0.581 & 0.610 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \clearpage
 
 \end{appendices}
