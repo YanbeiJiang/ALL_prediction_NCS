@@ -248,50 +248,63 @@ Retrieval-augmented clinical prediction~\cite{[CITE:ChenPSB2026],[CITE:Datta2026
 \subsection{Prediction across the diagnostic timeline in the internal cohort}
 \label{sec:cohort}\label{sec:when}
 
-The internal cohort comprised 301 children treated for ALL at [HOSPITAL NAME] between 2015 and 2019 (Table~\ref{tab:cohort}). During follow-up, 80 children experienced relapse, induction failure or death, the composite endpoint for event-free survival (EFS). There were 44 relapses and 24 deaths.
-To reflect how a hospital uses its growing case history to predict outcomes for newly enrolled children, we divided the 300 children with a recorded enrolment date at three successive year-end cutoffs. In Split~1, the local models trained on 99 children enrolled in 2015--16 and were tested on 201 children enrolled in 2017--19. Split~2 used 2015--17 for training and 2018--19 for testing (186 and 114 children, respectively). Split~3 used 2015--18 for training and 2019 for testing (283 and 17 children). These splits show how prediction varied as more historical cases became available and the test population moved forward in time.
-For each child, six clinical feature levels spanned admission, when only age and white blood cell count were available ($\mathcal{F}_1$), to Day~7--10, when immunophenotype, Initial Risk and cytogenetic findings were also available ($\mathcal{F}_6$), before the first MRD measurement (Fig.~\ref{fig:overview}, Supplementary Table~\ref{tab:featurelist}). For both the LLMs and the locally trained models, we report AUROC (area under the receiver operating characteristic curve) for Final Risk, day-19 MRD positivity, day-46 MRD positivity and relapse, and Harrell's C-index for EFS and overall survival (OS).
+The internal cohort comprised 301 children with ALL. To reflect how hospitals accumulate cases over time, we used three temporal splits, as shown in Table~\ref{tab:cohort}.
+In each split, we trained the local models on children enrolled in earlier years and evaluated both the local models and the LLMs on children enrolled later.
+The six clinical feature levels ranged from age and white blood cell count at admission ($\mathcal{F}_1$) to the information available by Day~7--10 ($\mathcal{F}_6$), including immunophenotype, Initial Risk and cytogenetic findings, before the first MRD assessment (Fig.~\ref{fig:overview}, Supplementary Table~\ref{tab:featurelist}).
+For both approaches, we report the area under the receiver operating characteristic curve (AUROC) for Final Risk, day-19 MRD positivity, day-46 MRD positivity and relapse, and Harrell's C-index for event-free survival (EFS) and overall survival (OS).
 
-\begin{table}[ht]
-\caption{Cohort characteristics and prediction target distributions.
-The two external cohorts come from different hospitals and are
-analysed separately (Methods).
-$\dagger$~Patients with complete labels for all four classification
-targets.
-MRD percentages are of patients with a recorded value (internal
-D19MRD $n=299$ and D46MRD $n=298$, Lianyungang $n=8$ and $n=10$, Fudan
-$n=21$ and $n=21$).}
+\begin{table}[!htb]
+\caption{\textbf{Cohort characteristics, outcomes and temporal splits.}}
 \label{tab:cohort}
 \centering
 \small
-\begin{tabular}{lccc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
 \toprule
-\textbf{Characteristic}
-  & \textbf{Internal}
-  & \textbf{Lianyungang}
-  & \textbf{Fudan relapse} \\
+\textbf{Characteristic} & \textbf{Internal} & \textbf{Lianyungang} & \textbf{Fudan relapse} \\
  & ($n=301$) & ($n=20$) & ($n=21$) \\
 \midrule
 Enrolment years & 2015--2019 & 2019--2023 & 2017--2021 \\
 B-ALL & 263 (87.4\%) & 20 (100\%) & 18 (85.7\%) \\
-Patients with complete labels$^\dagger$ & 298 & 8 & 21 \\
+Complete classification labels$^{\dagger}$ & 298 & 8 & 21 \\
 \midrule
-\multicolumn{4}{l}{\textit{Classification targets}} \\
-Final Risk: LR & 159 (52.8\%) & 11 (55.0\%) & 6 (28.6\%) \\
-Final Risk: IR/HR & 142 (47.2\%) & 9 (45.0\%) & 15 (71.4\%) \\
-Relapse: Yes & 44 (14.6\%) & 2 (10.0\%) & 21 (100\%) \\
-D19MRD $\geq 1\%$ & 42 (14.0\%) & 0 & 4 (19.0\%) \\
-D46MRD $\geq 0.01\%$ & 29 (9.7\%) & 1 & 0 \\
+\multicolumn{4}{@{}l}{\textit{Classification outcomes}} \\
+Final Risk, low & 159 (52.8\%) & 11 (55.0\%) & 6 (28.6\%) \\
+Final Risk, intermediate/high & 142 (47.2\%) & 9 (45.0\%) & 15 (71.4\%) \\
+Relapse & 44 (14.6\%) & 2 (10.0\%) & 21 (100\%) \\
+Day-19 MRD $\geq 1\%$ & 42 (14.0\%) & 0 & 4 (19.0\%) \\
+Day-46 MRD $\geq 0.01\%$ & 29 (9.7\%) & 1 & 0 \\
 \midrule
-\multicolumn{4}{l}{\textit{Survival endpoints}} \\
+\multicolumn{4}{@{}l}{\textit{Survival outcomes}} \\
 EFS events & 80 (26.6\%) & 3 (15.0\%) & 21 (100\%) \\
-OS events & 24 (8.0\%) & 1 (5.0\%) & 6 (28.6\%) \\
+Deaths & 24 (8.0\%) & 1 (5.0\%) & 6 (28.6\%) \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
+\par\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrrcrr@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textit{Temporal splits of the internal cohort ($n=300$)}} \\
+& \multicolumn{3}{c}{\textbf{Training cohort}} & \multicolumn{3}{c}{\textbf{Test cohort}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Split & Years & Children & EFS events & Years & Children & EFS events \\
+\midrule
+1 & 2015--16 & 99 & 31 & 2017--19 & 201 & 48 \\
+2 & 2015--17 & 186 & 51 & 2018--19 & 114 & 28 \\
+3 & 2015--18 & 283 & 73 & 2019 & 17 & 6 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize
+EFS events included relapse, induction failure or death. The diagnostic smear date could not be parsed for one child with an EFS event, leaving 300 children and 79 events for the temporal splits. The two external hospitals were analysed separately.\\
+$^{\dagger}$All four classification outcomes were recorded. MRD percentages use the number of children with recorded results. The respective denominators for days 19 and 46 were 299 and 298 internally, 8 and 10 in Lianyungang, and 21 for both in Fudan.
+\end{minipage}
 \end{table}
 
-We focus on Split~2, which provided 186 historical cases for local training (51 EFS events) and 114 later children for testing both approaches (28 EFS events). Table~\ref{tab:primary_ten_models} gives the six outcomes for all ten models at $\mathcal{F}_6$. Each of the five LLMs assessed each child independently. All five discriminated Final Risk more accurately than relapse. Among children with valid predictions from all five LLMs for each endpoint, AUROC ranged from 0.849 to 0.907 for Final Risk ($n=112$) and from 0.519 to 0.639 for relapse ($n=113$). GPT-6.1-Sol (GPT) had the highest observed AUROC for Final Risk and both MRD outcomes. InternVL scored highest for relapse (AUROC 0.639) and OS (C-index 0.742), and Gemma scored highest for EFS (C-index 0.703).
-Among the five locally trained model families using the same clinical inputs, the random forest had the highest equally weighted mean across the six outcomes (0.720, 95\% CI 0.649--0.787), followed by XGBoost (0.646, paired difference in favour of the forest 0.073, 95\% CI 0.025--0.124). The forest led for Final Risk, day-46 MRD, relapse and EFS. XGBoost had the highest AUROC for day-19 MRD (0.864), and the survival SVM had the highest C-index for OS (0.672) (Fig.~\ref{fig:when}g,h). Supplementary Tables~\ref{tab:llm_selection}, \ref{tab:llm_secondary}, \ref{tab:ml_primary} and~\ref{tab:ml_other} report the $\mathcal{F}_6$ results for all three splits.
+Because the training and test cohorts were closest in size in Split~2, we focus on this split when comparing all ten models across the six outcomes at $\mathcal{F}_6$ (Table~\ref{tab:primary_ten_models}).
+Supplementary Tables~\ref{tab:llm_selection}, \ref{tab:llm_secondary}, \ref{tab:ml_primary} and~\ref{tab:ml_other} give the corresponding results for all three splits.
+Each of the five LLMs assessed each child independently. All five discriminated Final Risk more accurately than relapse. Among children with valid predictions from all five LLMs for each endpoint, AUROC ranged from 0.849 to 0.907 for Final Risk ($n=112$) and from 0.519 to 0.639 for relapse ($n=113$). GPT-6.1-Sol (GPT) had the highest observed AUROC for Final Risk and both MRD outcomes. InternVL scored highest for relapse (AUROC 0.639) and OS (C-index 0.742), and Gemma scored highest for EFS (C-index 0.703).
+Among the five locally trained model families using the same clinical inputs, the random forest had the highest equally weighted mean across the six outcomes (0.720, 95\% CI 0.649--0.787), followed by XGBoost (0.646, paired difference in favour of the forest 0.073, 95\% CI 0.025--0.124). The forest led for Final Risk, day-46 MRD, relapse and EFS. XGBoost had the highest AUROC for day-19 MRD (0.864), and the survival SVM had the highest C-index for OS (0.672) (Fig.~\ref{fig:when}g,h).
 
 \begin{table}[!htb]
 \caption{\textbf{Performance of five LLMs and five locally trained models in the 2018--19 test cohort.}
