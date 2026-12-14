@@ -293,16 +293,9 @@ Split & Years & Children & EFS events & Years & Children & EFS events \\
 3 & 2015--18 & 283 & 73 & 2019 & 17 & 6 \\
 \bottomrule
 \end{tabular*}
-\par\smallskip
-\begin{minipage}{\linewidth}
-\footnotesize
-EFS events included relapse, induction failure or death. The diagnostic smear date could not be parsed for one child with an EFS event, leaving 300 children and 79 events for the temporal splits. The two external hospitals were analysed separately.\\
-$^{\dagger}$All four classification outcomes were recorded. MRD percentages use the number of children with recorded results. The respective denominators for days 19 and 46 were 299 and 298 internally, 8 and 10 in Lianyungang, and 21 for both in Fudan.
-\end{minipage}
 \end{table}
 
-Because the training and test cohorts were closest in size in Split~2, we focus on this split when comparing all ten models across the six outcomes at $\mathcal{F}_6$ (Table~\ref{tab:primary_ten_models}).
-Supplementary Tables~\ref{tab:llm_selection}, \ref{tab:llm_secondary}, \ref{tab:ml_primary} and~\ref{tab:ml_other} give the corresponding results for all three splits.
+Because the training and test cohorts were balanced in size in Split~2, we focus on this split when comparing all ten models across the six outcomes at $\mathcal{F}_6$ (Table~\ref{tab:primary_ten_models}) (Supplementary Tables~\ref{tab:llm_selection}, \ref{tab:llm_secondary}, \ref{tab:ml_primary} and~\ref{tab:ml_other} give the corresponding results for all three splits).
 Each of the five LLMs assessed each child independently. All five discriminated Final Risk more accurately than relapse. Among children with valid predictions from all five LLMs for each endpoint, AUROC ranged from 0.849 to 0.907 for Final Risk ($n=112$) and from 0.519 to 0.639 for relapse ($n=113$). GPT-6.1-Sol (GPT) had the highest observed AUROC for Final Risk and both MRD outcomes. InternVL scored highest for relapse (AUROC 0.639) and OS (C-index 0.742), and Gemma scored highest for EFS (C-index 0.703).
 Among the five locally trained model families using the same clinical inputs, the random forest had the highest equally weighted mean across the six outcomes (0.720, 95\% CI 0.649--0.787), followed by XGBoost (0.646, paired difference in favour of the forest 0.073, 95\% CI 0.025--0.124). The forest led for Final Risk, day-46 MRD, relapse and EFS. XGBoost had the highest AUROC for day-19 MRD (0.864), and the survival SVM had the highest C-index for OS (0.672) (Fig.~\ref{fig:when}g,h).
 
