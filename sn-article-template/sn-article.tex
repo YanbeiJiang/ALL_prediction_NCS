@@ -266,7 +266,7 @@ For both approaches, we report the area under the receiver operating characteris
 \midrule
 Enrolment years & 2015--2019 & 2019--2023 & 2017--2021 \\
 B-ALL & 263 (87.4\%) & 20 (100\%) & 18 (85.7\%) \\
-Complete classification labels$^{\dagger}$ & 298 & 8 & 21 \\
+Complete classification labels & 298 & 8 & 21 \\
 \midrule
 \multicolumn{4}{@{}l}{\textit{Classification outcomes}} \\
 Final Risk, low & 159 (52.8\%) & 11 (55.0\%) & 6 (28.6\%) \\
@@ -295,8 +295,12 @@ Split & Years & Children & EFS events & Years & Children & EFS events \\
 \end{tabular*}
 \end{table}
 
-Because the training and test cohorts were balanced in size in Split~2, we focus on this split when comparing all ten models across the six outcomes at $\mathcal{F}_6$ (Table~\ref{tab:primary_ten_models}) (Supplementary Tables~\ref{tab:llm_selection}, \ref{tab:llm_secondary}, \ref{tab:ml_primary} and~\ref{tab:ml_other} give the corresponding results for all three splits).
-Each of the five LLMs assessed each child independently. All five discriminated Final Risk more accurately than relapse. Among children with valid predictions from all five LLMs for each endpoint, AUROC ranged from 0.849 to 0.907 for Final Risk ($n=112$) and from 0.519 to 0.639 for relapse ($n=113$). GPT-6.1-Sol (GPT) had the highest observed AUROC for Final Risk and both MRD outcomes. InternVL scored highest for relapse (AUROC 0.639) and OS (C-index 0.742), and Gemma scored highest for EFS (C-index 0.703).
+Five LLMs (GPT-6.1-Sol, Gemini-4-Argon, Gemma-4-31B-it, InternVL3.5-30B-A3B and Qwen3.6-35B-A3B) assessed each child independently.
+We compared them with five locally trained model families (random forests, XGBoost, L2-regularised regression, radial-basis support vector machines and single decision trees).
+We focus on Split~2 because it divided the cohort most evenly between training (62\%) and testing (38\%).
+Table~\ref{tab:primary_ten_models} shows how all ten models performed across the six outcomes at $\mathcal{F}_6$.
+Supplementary Tables~\ref{tab:llm_selection}, \ref{tab:llm_secondary}, \ref{tab:ml_primary} and~\ref{tab:ml_other} give the corresponding results for all three splits.
+All five LLMs discriminated Final Risk more accurately than relapse. Among children with valid predictions from all five LLMs for each endpoint, AUROC ranged from 0.849 to 0.907 for Final Risk ($n=112$) and from 0.519 to 0.639 for relapse ($n=113$). GPT-6.1-Sol (GPT) had the highest observed AUROC for Final Risk and both MRD outcomes. InternVL scored highest for relapse (AUROC 0.639) and OS (C-index 0.742), and Gemma scored highest for EFS (C-index 0.703).
 Among the five locally trained model families using the same clinical inputs, the random forest had the highest equally weighted mean across the six outcomes (0.720, 95\% CI 0.649--0.787), followed by XGBoost (0.646, paired difference in favour of the forest 0.073, 95\% CI 0.025--0.124). The forest led for Final Risk, day-46 MRD, relapse and EFS. XGBoost had the highest AUROC for day-19 MRD (0.864), and the survival SVM had the highest C-index for OS (0.672) (Fig.~\ref{fig:when}g,h).
 
 \begin{table}[!htb]
