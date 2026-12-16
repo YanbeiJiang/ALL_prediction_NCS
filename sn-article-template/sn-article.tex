@@ -287,7 +287,7 @@ Split & Years & Children & EFS events & Years & Children & EFS events \\
 
 Five LLMs (GPT-6.1-Sol, Gemini-4-Argon, Gemma-4-31B-it, InternVL3.5-30B-A3B and Qwen3.6-35B-A3B) assessed each child independently.
 We compared them with five locally trained model families (random forests, XGBoost, L2-regularised regression, radial-basis support vector machines and single decision trees).
-We focus on Split~2 because it divided the cohort most evenly between training (62\%) and testing (38\%).
+In the folloing analysis, we will focus on Split~2 because it divided the cohort most evenly between training (62\%) and testing (38\%).
 Table~\ref{tab:primary_ten_models} shows how all ten models performed across the six outcomes at $\mathcal{F}_6$.
 Supplementary Tables~\ref{tab:llm_selection}, \ref{tab:llm_secondary}, \ref{tab:ml_primary} and~\ref{tab:ml_other} give the corresponding results for all three splits.
 All five LLMs discriminated Final Risk more accurately than relapse. Among children with valid predictions from all five LLMs for each endpoint, AUROC ranged from 0.849 to 0.907 for Final Risk ($n=112$) and from 0.519 to 0.639 for relapse ($n=113$). GPT-6.1-Sol (GPT) had the highest observed AUROC for Final Risk and both MRD outcomes. InternVL scored highest for relapse (AUROC 0.639) and OS (C-index 0.742), and Gemma scored highest for EFS (C-index 0.703).
@@ -315,7 +315,6 @@ Gemini-4-Argon & 0.890 & 0.734 & 0.592 & 0.560 & 0.684 & 0.706 \\
 Gemma-4-31B-it & 0.904 & 0.733 & 0.603 & 0.519 & \textbf{0.703} & 0.638 \\
 InternVL3.5-30B-A3B & 0.849 & 0.657 & 0.500 & \textbf{0.639} & 0.657 & \textbf{0.742} \\
 Qwen3.6-35B-A3B & 0.875 & 0.626 & 0.563 & 0.571 & 0.591 & 0.662 \\
-Eligible children ($n$) & 112 & 113 & 113 & 113 & 114 & 114 \\
 \midrule
 \multicolumn{7}{@{}l}{\textit{Locally trained models}} \\
 Random forest & \textbf{0.951} & 0.834 & \textbf{0.697} & \textbf{0.623} & \textbf{0.615} & 0.599 \\
@@ -323,7 +322,6 @@ XGBoost & 0.925 & \textbf{0.864} & 0.517 & 0.475 & 0.524 & 0.573 \\
 L2 regression & 0.942 & 0.686 & 0.601 & 0.503 & 0.486 & 0.624 \\
 RBF-SVM & 0.922 & 0.555 & 0.400 & 0.528 & 0.504 & \textbf{0.672} \\
 Single tree & 0.907 & 0.686 & 0.549 & 0.407 & 0.444 & 0.508 \\
-Eligible children ($n$) & 113 & 113 & 113 & 113 & 114 & 114 \\
 \bottomrule
 \end{tabular}
 \par\smallskip
@@ -369,7 +367,7 @@ In Fudan, italic percentages give the proportion of relapsed children flagged at
 \label{sec:morph_results}
 %%--------------------------------------------------------------%%
 
-Drawing on earlier studies of lymphoblast morphology~\cite{[CITE:Bennett1981],[CITE:Jukema1992],[CITE:Lilleyman1992]}, we quantified 17 features of the diagnostic marrow smear. Complete measurements were available for 219 of the 300 children in the temporal splits, including 90 of 114 in Split~2. We held clinical information at $\mathcal{F}_6$ and compared predictions with and without the smear measurements (Table~\ref{tab:main}).
+Drawing on earlier studies of lymphoblast morphology~\cite{[CITE:Bennett1981],[CITE:Jukema1992],[CITE:Lilleyman1992]}, we quantified 17 features of the diagnostic marrow smear. We held clinical information at $\mathcal{F}_6$ and compared predictions with and without the smear measurements (Table~\ref{tab:main}).
 
 In the full Split~2 comparison, adding the report changed GPT's AUROC by at most 0.015 across the four classification tasks. Its EFS C-index increased from 0.672 to 0.680 (paired difference $+0.008$, 95\% CI $-0.008$ to $+0.024$), whereas its OS C-index fell from 0.731 to 0.702 ($-0.030$, 95\% CI $-0.061$ to $-0.007$). For the forests, the largest change was a drop in day-46 MRD AUROC from 0.697 to 0.490 ($-0.207$, 95\% CI $-0.428$ to $-0.006$, 11 positive cases). Supplementary Table~\ref{tab:morph_config} gives the paired estimates for all six outcomes.
 
