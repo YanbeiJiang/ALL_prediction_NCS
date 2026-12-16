@@ -51,7 +51,7 @@ We evaluated five pretrained large language models (LLMs) individually and five 
 In the 2018--19 test cohort (114 children), random forests had the highest mean discrimination among local methods at the clinical decision level, averaging 0.720 across four classification AUROCs and two survival C-indices, versus 0.646 for XGBoost, 0.640 for L2 regression, 0.597 for support vector machines and 0.584 for single trees.
 Forests led on four outcomes. XGBoost led for day-19 MRD and the survival support vector machine for overall survival.
 Forest learning curves first reached the performance of GPT-6.1-Sol at approximately 29 training patients for Final Risk and 78 for day-19 MRD.
-GPT and survival forest C-indices were 0.672 and 0.615 for event-free survival (EFS), and 0.731 and 0.599 for overall survival. Adding a report of 17 marrow descriptors when available changed GPT's EFS C-index by $+0.008$ (95\% CI $-0.008$ to $+0.024$).
+GPT and survival forest C-indices were 0.672 and 0.615 for event-free survival (EFS), and 0.731 and 0.599 for overall survival. In an exploratory analysis, adding marrow morphology changed GPT's EFS C-index by $+0.008$ (simultaneous 95\% CI $-0.022$ to $+0.038$).
 In the external referral cohort GPT flagged two of 21 subsequent relapses and the random forest flagged eight.
 L2 regression led in the earlier temporal split.
 }
@@ -162,7 +162,7 @@ Retrieval of similar patients or of external knowledge can
 help~\cite{[CITE:ChenPSB2026],[CITE:Datta2026],[CITE:Xu2024RAMEHR],[CITE:Zhu2024EMERGE],[CITE:Chen2025JMIR]},
 but none of these studies concerns paediatric oncology.
 
-The diagnostic marrow smear provides information that is difficult to capture in a structured record. The French--American--British (FAB) classification of ALL drew on cell size, the relative areas of nucleus and cytoplasm and the appearance of nucleoli~\cite{[CITE:Bennett1976],[CITE:Bennett1981]}. Studies in children also examined blast morphology, including cytoplasmic vacuoles and hand-mirror cells~\cite{[CITE:Jukema1992],[CITE:Lilleyman1992]}. We used these observations to design 17 quantitative descriptors of the Day-1 smear. The same measurements can be supplied to a language model in a short report and to a locally trained model as numerical variables.
+The diagnostic marrow smear provides information that is difficult to capture in a structured record. The French--American--British (FAB) classification of ALL drew on cell size, the relative areas of nucleus and cytoplasm and the appearance of nucleoli~\cite{[CITE:Bennett1976],[CITE:Bennett1981]}. Studies in children also examined blast morphology, including cytoplasmic vacuoles and hand-mirror cells~\cite{[CITE:Jukema1992],[CITE:Lilleyman1992]}. These observations guided our choice of measurements from the Day-1 smear. We asked whether automated assessment of cell morphology could improve prediction beyond the clinical record. We supplied a short text report to the language models and numerical measurements to the locally trained models.
 
 It is therefore unclear how much local data an LLM is worth, for which
 decisions it is enough, whether it stays useful once a case database
@@ -183,7 +183,7 @@ For the learning curves and case retrieval, we used the random forest (RF) for c
 
 We make four contributions.
 (\textit{i})~We evaluate six outcomes along the diagnostic timeline. At the clinical decision level, the forest family ranked first on average in the primary temporal test and led on four outcomes. Initial Risk accounted for much of Final Risk, while relapse remained difficult to predict at diagnosis.
-(\textit{ii})~We test how prediction changes as four groups of marrow descriptors are added to the same clinical information.
+(\textit{ii})~We assess the additional predictive value of diagnostic marrow morphology at a fixed level of clinical information.
 (\textit{iii})~We use learning curves to quantify how forest performance changes with the number of local training patients for each outcome.
 (\textit{iv})~We extend retrieval-based revision to censored survival outcomes and use the retrieved cases to generate clinical explanations of forest predictions.
 
@@ -367,11 +367,11 @@ In Fudan, italic percentages give the proportion of relapsed children flagged at
 \label{sec:morph_results}
 %%--------------------------------------------------------------%%
 
-Drawing on earlier studies of lymphoblast morphology~\cite{[CITE:Bennett1981],[CITE:Jukema1992],[CITE:Lilleyman1992]}, we quantified 17 features of the diagnostic marrow smear. We held clinical information at $\mathcal{F}_6$ and compared predictions with and without the smear measurements (Table~\ref{tab:main}).
+Guided by earlier studies of lymphoblast morphology~\cite{[CITE:Bennett1981],[CITE:Jukema1992],[CITE:Lilleyman1992]}, we quantified cell size and shape, nuclear and cytoplasmic features, chromatin texture and other appearances on the diagnostic smear. We compared predictions with and without morphology while holding clinical information at $\mathcal{F}_6$ (Table~\ref{tab:main}).
 
-In the full Split~2 comparison, adding the report changed GPT's AUROC by at most 0.015 across the four classification tasks. Its EFS C-index increased from 0.672 to 0.680 (paired difference $+0.008$, 95\% CI $-0.008$ to $+0.024$), whereas its OS C-index fell from 0.731 to 0.702 ($-0.030$, 95\% CI $-0.061$ to $-0.007$). For the forests, the largest change was a drop in day-46 MRD AUROC from 0.697 to 0.490 ($-0.207$, 95\% CI $-0.428$ to $-0.006$, 11 positive cases). Supplementary Table~\ref{tab:morph_config} gives the paired estimates for all six outcomes.
+In Split~2, the largest increase in GPT's classification AUROC was 0.010 for relapse (0.562 to 0.573). Its EFS C-index rose from 0.672 to 0.680 (paired difference $+0.008$, simultaneous 95\% CI $-0.022$ to $+0.038$), and its OS C-index fell from 0.731 to 0.710. For the forests, the largest change was a decrease in day-46 MRD AUROC from 0.697 to 0.576 ($-0.120$, 95\% CI $-0.337$ to $+0.097$). For both GPT and the forests, the intervals for the paired changes included zero for all six outcomes.
 
-We then compared progressively longer reports in the same 90 children with complete measurements (19 EFS events and five deaths). With clinical features alone, the forest had the highest six-outcome mean among the five local families (0.655). With all 17 descriptors, L2 regression led (0.654, up from 0.607), followed by the forest (0.646). The forest's mean reached 0.669 with 14 descriptors. GPT's mean was 0.662 with clinical data alone and ranged from 0.645 to 0.650 with the four report lengths. Supplementary Tables~\ref{tab:ml_morph} and~\ref{tab:all_morph_configs} give the endpoint scores and Supplementary Data~3 gives the paired differences.
+The clearest increases among the other local models were for day-19 MRD. AUROC rose from 0.686 to 0.879 for L2 regression and from 0.555 to 0.821 for the RBF-SVM. Only 13 children were positive. The EFS results also varied with smear availability. Across the full test cohort, the survival forest's C-index fell from 0.615 to 0.593. Among the 86 children with complete morphology data, it rose from 0.514 to 0.616, and the EFS point estimates increased for all five local families (Supplementary Table~\ref{tab:ml_morph}).
 
 %%--------------------------------------------------------------%%
 
@@ -394,9 +394,9 @@ Vertical lines mark the first interpolated training size at which the mean fores
 \end{figure}
 
 \begin{table}[t]
-\caption{\textbf{GPT-6.1-Sol and forests with and without diagnostic marrow measurements.}
-Both methods use $\mathcal{F}_6$ alone or with 17 smear descriptors ($+$smear). Supplementary Tables~\ref{tab:morph_features}, \ref{tab:morph_config} and~\ref{tab:morph_config_ext} specify the inputs, coverage and paired changes. Classification uses AUROC and survival uses Harrell's C-index.
-$\Delta$ compares GPT with the forest after adding morphology (paired 95\% bootstrap CI). $^{*}p<0.05$ (unadjusted).
+\caption{\textbf{GPT-6.1-Sol and forests with and without marrow morphology.}
+Clinical inputs are fixed at $\mathcal{F}_6$. Each $+$smear entry is the highest observed morphology score for that model, outcome and test cohort. Differences use unrounded scores. These comparisons are exploratory. Appendix~\ref{sec:marrow_appendix} gives the full results, configurations and coverage.
+$\Delta$ is GPT minus forest with morphology, with a simultaneous 95\% bootstrap interval for each outcome and cohort. Classification uses AUROC and survival uses Harrell's C-index.
 Equiv.\ $n$ is the forest training size at the first crossing of the clinical-only GPT score (Fig.~\ref{fig:worth}). NR indicates no crossing.
 $^{\S}$All Fudan patients relapsed. Entries are detection percentages and $\Delta$ is in percentage points.}
 \label{tab:main}
@@ -409,29 +409,29 @@ $^{\S}$All Fudan patients relapsed. Entries are detection percentages and $\Delt
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}
 \textbf{Target} & \textbf{Cohort} & F6 & $+$smear & F6 & $+$smear & \textbf{$\Delta$ [95\% CI]} & \textbf{Equiv.\ $n$} \\
 \midrule
-Final Risk & Internal & 0.909 & 0.899 & 0.951 & 0.945 & $-$0.046 [$-$0.089, $-$0.007]$^{*}$ & $\approx$29 \\
- & Lianyungang & 0.843 & 0.843 & 0.939 & 0.838 & +0.005 [$-$0.115, +0.145] &  \\
- & Fudan & 0.883 & 0.883 & 0.944 & 0.978 & $-$0.094 [$-$0.250, 0.000] &  \\
+Final Risk & Internal & 0.909 & 0.909 & 0.951 & 0.953 & $-$0.044 [$-$0.093, +0.004] & $\approx$29 \\
+ & Lianyungang & 0.843 & 0.843 & 0.939 & 0.838 & +0.005 [$-$0.146, +0.156] &  \\
+ & Fudan & 0.883 & 0.883 & 0.944 & 0.978 & $-$0.094 [$-$0.250, +0.061] &  \\
 \addlinespace[2pt]
-D19 MRD & Internal & 0.763 & 0.748 & 0.834 & 0.801 & $-$0.053 [$-$0.205, +0.097] & $\approx$78 \\
+D19 MRD & Internal & 0.763 & 0.758 & 0.834 & 0.842 & $-$0.084 [$-$0.270, +0.102] & $\approx$78 \\
  & Lianyungang & \multicolumn{5}{l}{Not evaluable (no positive patient)} &  \\
- & Fudan & 0.449 & 0.419 & 0.478 & 0.434 & $-$0.015 [$-$0.394, +0.424] &  \\
+ & Fudan & 0.449 & 0.507 & 0.478 & 0.471 & +0.037 [$-$0.435, +0.509] &  \\
 \addlinespace[2pt]
-D46 MRD & Internal & 0.628 & 0.628 & 0.697 & 0.490 & +0.138 [$-$0.112, +0.410] & $\approx$166 \\
+D46 MRD & Internal & 0.628 & 0.633 & 0.697 & 0.576 & +0.057 [$-$0.237, +0.350] & $\approx$166 \\
  & Lianyungang & \multicolumn{5}{l}{Not evaluable (one positive patient)} &  \\
  & Fudan & \multicolumn{5}{l}{Not evaluable (no positive patient)} &  \\
 \addlinespace[2pt]
-Relapse & Internal & 0.562 & 0.567 & 0.623 & 0.581 & $-$0.014 [$-$0.169, +0.150] & $\approx$106 \\
- & Lianyungang & 0.694 & 0.694 & 0.514 & 0.639 & +0.056 [$-$0.184, +0.294] &  \\
- & Fudan$^{\S}$ & 10\% & 10\% & 38\% & 57\% & $-$48 [$-$71, $-$24]$^{*}$ &  \\
+Relapse & Internal & 0.562 & 0.573 & 0.623 & 0.613 & $-$0.040 [$-$0.248, +0.168] & $\approx$106 \\
+ & Lianyungang & 0.694 & 0.722 & 0.514 & 0.875 & $-$0.153 [$-$0.640, +0.335] &  \\
+ & Fudan$^{\S}$ & 10\% & 10\% & 38\% & 71\% & $-$62 [$-$90, $-$33] &  \\
 \addlinespace[2pt]
-EFS & Internal & 0.672 & 0.680 & 0.615 & 0.593 & +0.086 [$-$0.036, +0.213] & NR \\
- & Lianyungang & 0.595 & 0.560 & 0.619 & 0.571 & $-$0.012 [$-$0.237, +0.214] &  \\
- & Fudan & 0.648 & 0.653 & 0.399 & 0.532 & +0.121 [$-$0.069, +0.312] &  \\
+EFS & Internal & 0.672 & 0.680 & 0.615 & 0.593 & +0.086 [$-$0.070, +0.243] & NR \\
+ & Lianyungang & 0.595 & 0.619 & 0.619 & 0.643 & $-$0.024 [$-$0.266, +0.219] &  \\
+ & Fudan & 0.648 & 0.653 & 0.399 & 0.552 & +0.101 [$-$0.122, +0.324] &  \\
 \addlinespace[2pt]
-OS & Internal & 0.731 & 0.702 & 0.599 & 0.507 & +0.195 [+0.048, +0.355]$^{*}$ & NR \\
+OS & Internal & 0.731 & 0.710 & 0.599 & 0.607 & +0.103 [$-$0.109, +0.315] & NR \\
  & Lianyungang & \multicolumn{5}{l}{Not evaluable (one death)} &  \\
- & Fudan & 0.829 & 0.819 & 0.571 & 0.752 & +0.067 [$-$0.185, +0.288] &  \\
+ & Fudan & 0.829 & 0.819 & 0.571 & 0.752 & +0.067 [$-$0.266, +0.400] &  \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -449,7 +449,7 @@ In Fudan, relapse predictions could be assessed for sensitivity only. GPT flagge
 
 For time to relapse in Fudan, GPT's clinical-only C-index was 0.648 and the random survival forest's was 0.399 (paired difference $+0.249$, 95\% CI $+0.085$ to $+0.414$). XGBoost led the local families at 0.522. When patients were divided at the median predicted risk, the log-rank $p$-values were 0.128 for GPT and 0.078 for the forest (Fig.~\ref{fig:external}c,e). For OS from diagnosis, the C-indices were 0.829 for GPT and 0.571 for the forest ($+0.257$, 95\% CI $+0.048$ to $+0.505$), based on six deaths. L2 regression had the highest local OS C-index (0.686).
 
-Complete smear measurements were available for eight children in Lianyungang and five in Fudan. In Fudan, adding the measurements changed the time-to-relapse C-index from 0.648 to 0.653 for GPT and from 0.399 to 0.532 for the forest. The forest flagged 12 of 21 relapses and GPT flagged two. The low coverage limits interpretation of the hospital-level differences. Supplementary Tables~\ref{tab:phase1_ext}, \ref{tab:phase2_ext} and~\ref{tab:ml_other} give the clinical results and Supplementary Table~\ref{tab:morph_config_ext} gives the paired morphology comparisons.
+With marrow morphology, relapse AUROC in Lianyungang was 0.722 for GPT and 0.875 for the forest, based on only two relapses. In Fudan, GPT flagged two of 21 relapses and the forest flagged 15, compared with two and eight, respectively, using clinical data alone. For time to relapse in Fudan, the C-index changed from 0.648 to 0.653 for GPT and from 0.399 to 0.552 for the forest. These estimates are sensitive to the small numbers of evaluable smears and events. Supplementary Tables~\ref{tab:phase1_ext}, \ref{tab:phase2_ext} and~\ref{tab:ml_other} give the clinical results, and Table~\ref{tab:morph_config_ext} gives the paired morphology comparisons.
 
 \begin{figure}[t]
 \centering
@@ -499,9 +499,9 @@ Prompted LLMs have performed well against conventional models trained on ten exa
 Here the apparent training-data equivalent depended on what each model returned. For Final Risk, the fully trained RF could rank patients by a continuous score, with an AUROC of 0.951. In the secondary comparison of binary decisions, balanced accuracy was 0.899 for the RF at the training-prevalence threshold, 0.909 for GPT and 0.906 for Initial Risk alone.
 These training-size estimates are specific to GPT-6.1-Sol and the 2018--19 test cohort.
 
-The amount of morphological detail that helped prediction depended on the outcome. Among the 90 children with complete reports, adding all 17 descriptors changed only seven of GPT's 360 classification decisions. Two changed from incorrect to correct and five from correct to incorrect. For EFS, the C-index rose from 0.588 with clinical data alone to 0.618 with the seven size and shape measures, then varied between 0.590 and 0.602 as we added nuclear, nucleolar and other features. The difference between seven and 17 descriptors was $+0.016$ (95\% CI $-0.019$ to $+0.051$). These data leave open whether a shorter report would preserve performance in another cohort.
+Marrow morphology added little to GPT's discrimination in the full internal test cohort. For local models the changes depended on the outcome and the children included. The higher day-19 MRD AUROCs for L2 regression and the RBF-SVM warrant evaluation in a larger cohort. The reversal in the survival forest's EFS comparison after restriction to children with complete smear measurements illustrates why results from analysable slides alone may differ from those seen in routine use.
 
-The same question arose for local models. L2 regression's day-19 MRD AUROC rose from 0.700 to 0.901 with the seven size and shape measures and reached 0.909 with the complete set. For the forest, relapse AUROC rose from 0.516 with seven descriptors to 0.599 with 17, while day-46 MRD AUROC fell from 0.516 to 0.452. Each step added a particular group to those already present. Its effect depends on both the content and the order of the groups. Alternative orders and independent assessment by haematologists would help distinguish reproducible morphological findings from image-processing artefacts.
+Longer reports did not consistently improve predictions. In a separate analysis of 90 children, GPT's EFS C-index was 0.588 with clinical data alone, 0.618 after adding cell size and shape, and 0.602 with all four descriptor groups. The difference between the shorter and longer reports was $+0.016$ (95\% CI $-0.019$ to $+0.051$). L2 regression's day-19 MRD AUROC similarly rose from 0.700 to 0.901 with size and shape alone and reached 0.909 with all four groups. Because the groups entered in a fixed order, these changes reflect both the content and the order of the measurements (Supplementary Table~\ref{tab:all_morph_configs}).
 
 All six outcomes were predicted before MRD measurement. The internal RSF C-indices stayed below 0.65 across clinical levels, consistent with the prognostic role of post-treatment MRD~\cite{[CITE:Borowitz2008],[CITE:Conter2010]}. Capturing early relapse risk remained difficult. The small number of positive relapse predictions by GPT in the internal test set came with high specificity and low sensitivity. The Fudan series provided a second estimate of sensitivity, but its case mix precludes estimation of specificity. Other work has reported limited relapse discrimination from diagnostic flow cytometry~\cite{[CITE:Martinez2025]} and clinical variables~\cite{[CITE:Saravanan2026]}. Single-cell and molecular profiles provide a distinct source of prognostic information~\cite{[CITE:Good2018],[CITE:Mosquera2024]}.
 
@@ -529,7 +529,7 @@ The confidence intervals of the external differences are wide, and
 larger, prospectively collected external cohorts are needed.
 In all three temporal splits the clinical-only EFS difference between GPT and the RSF had a confidence interval spanning zero.
 Giving each endpoint equal weight makes the six-outcome mean sensitive to the mix of classification and survival targets. The ranking of the local methods was assessed retrospectively, and the smaller splits and external hospitals provide limited evidence on its transportability. The learning curves and retrieval results apply specifically to the forest family. Model rankings may change with the task mix or at another centre. The three temporal splits have overlapping test years and provide sensitivity analyses.
-The automated measurements have several limitations. Cell crops were resized, so area and axis lengths depend on crop boundaries and cannot be read as physical dimensions. Staining differences and the number of cells retained may also affect the measurements. Segmentation pooled nucleated cells, including potential non-leukaemic cells. Only 13 of the 41 external children had complete measurements. The effect of adding morphology therefore needs evaluation on independently acquired smears with expert review of the detected cell features.
+Staining, image resolution and the number of cells retained can affect automated morphology measurements. Segmentation pooled nucleated cells, including possible non-leukaemic cells. Selecting the highest observed morphology scores on the evaluation cohorts may overstate their generalisability. A prospective assessment should fix the input and decision rule in advance and include expert review of the cell features.
 Learning curves were estimated on one temporal split, the 2019 test
 set contains only 17 patients, and no correction was made for multiple
 comparisons.
@@ -611,19 +611,9 @@ with missing values imputed by training-split medians.
 
 \subsection{Bone marrow morphology features}\label{sec:morph}
 
-The marrow morphology profile comprised 17 handcrafted descriptors informed by the French--American--British (FAB) morphological classification of ALL~\cite{[CITE:Bennett1976],[CITE:Bennett1981]}, previous studies of lymphoblast morphology in childhood ALL~\cite{[CITE:Jukema1992],[CITE:Lilleyman1992]} and established image analysis techniques~\cite{[CITE:Haralick1973],[CITE:Otsu1979]}. These descriptors quantified cell size and shape, nuclear-to-cytoplasmic relationships, chromatin texture, nucleolar characteristics, morphological uniformity and the proportions of hand-mirror and vacuolated cells. The literature guided the choice of morphological characteristics. We defined the numerical measures and their aggregation for this study (Supplementary Table~\ref{tab:morph_features}).
+The choice of morphological measurements was informed by the French--American--British (FAB) classification of ALL~\cite{[CITE:Bennett1976],[CITE:Bennett1981]}, studies of lymphoblast morphology in childhood ALL~\cite{[CITE:Jukema1992],[CITE:Lilleyman1992]} and established image analysis techniques~\cite{[CITE:Haralick1973],[CITE:Otsu1979]}. We used SAM~3~\cite{[CITE:SAM]} to identify candidate cells on Day-1 marrow smears. We summarised cell geometry, nuclear and cytoplasmic characteristics, chromatin texture, nucleoli, uniformity and the proportions of cells with a hand-mirror appearance or vacuoles at the patient level.
 
-\textbf{Image processing.}
-We segmented cells on diagnostic smears with SAM~3~\cite{[CITE:SAM]} using the prompt \textit{dark stained nucleated cell} and a mask score threshold of 0.5. Colour and brightness filters removed poorly stained objects and debris. We padded each cell crop to a square and resized it to $224\times224$ pixels. We identified the nucleus by colour thresholding in hue, saturation and value space, with Otsu thresholding of greyscale intensity as a fallback~\cite{[CITE:Otsu1979]}. We measured chromatin texture from high-frequency intensity variation and grey-level co-occurrence contrast~\cite{[CITE:Haralick1973]}.
-
-\textbf{Patient-level measurements.}
-For each child we averaged 14 measurements over cells with valid values. We calculated a uniformity index from the dispersion of cell area, nuclear-to-cytoplasmic ratio and chromatin fineness. We also estimated the fractions of cells with a displaced nucleus and elongated outline (hand-mirror appearance) and with bright cytoplasmic regions consistent with vacuoles. These fractions are automated proxies for the appearances assessed by microscopy~\cite{[CITE:Lilleyman1992]}.
-
-\textbf{Model inputs and paired comparisons.}
-We held the clinical input at $\mathcal{F}_6$. GPT-6.1-Sol received a text report listing the measurements, and the local models received the corresponding numerical variables. In the full-cohort comparison, children without a complete report retained their clinical-only GPT prediction. For the forests we imputed missing values using training-set medians. We compared the five local families separately among children with all 17 measurements.
-
-\textbf{Cumulative addition of descriptor groups.}
-We compared report lengths in the 90 children in Split~2 with complete measurements and follow-up. Starting with clinical data alone, we added cell size and shape (seven descriptors), nuclear proportions and chromatin (five), nucleoli (two), then uniformity and special cell forms (three). We used the same report order for every endpoint, giving 0, 7, 12, 14 and 17 descriptors. We retained the clinical prompt and task instructions across conditions and refitted each local model at every step. We compared each step with clinical data alone and with the preceding step by paired patient-level bootstrap. This exploratory analysis followed the original report layout without ranking descriptors by test performance.
+We added morphology to the same clinical information ($\mathcal{F}_6$) as a text report for each LLM and as numerical variables for local models. We kept each child's clinical-only LLM prediction when a usable report or response was unavailable. For local models we imputed missing measurements using training-set medians. We compared the two predictions within each child and repeated the comparison in children with complete measurements. The morphology analysis was exploratory. Appendix~\ref{sec:marrow_appendix} describes image processing, report construction, score selection and the analysis of report length.
 
 \subsection{Phase~1: LLM inference}\label{sec:llm_inference}
 
@@ -638,7 +628,7 @@ The three open-weight models were served with vLLM~\cite{[CITE:vLLM]} at tempera
 
 Figure~\ref{fig:when}g reports all five LLMs individually at clinical $\mathcal{F}_6$ in the primary test cohort. For comparisons with the locally trained models across feature levels and cohorts, the main text follows GPT-6.1-Sol. Full results for individual LLMs are available in Supplementary Tables~\ref{tab:llm_selection}--\ref{tab:phase1_ext}.
 We based this retrospective reporting choice solely on the clinical $\mathcal{F}_6$ results from 2015--17. For each endpoint, we scored all five models on the same patients with valid responses from all five. GPT-6.1-Sol had the highest mean (0.656) when the four classification AUROCs and two Harrell C-indices were weighted equally. The primary test cohort comprised later enrolments (2018--19). The secondary Split~1 test set included 2017 patients from the earlier cohort.
-Individual outputs were cached for all six clinical levels and targets. For the cumulative analysis we reused the clinical predictions and the classification predictions with complete reports. On 16 December 2026 we queried GPT-6.1-Sol with the three shorter reports for all six outcomes and the full report for both survival endpoints using the same decoding settings. Each comparison used cases with the required outcome and valid model output.
+We cached individual model outputs for all six clinical levels and targets. Each comparison used cases with the required outcome and valid model output. Appendix~\ref{sec:marrow_appendix} details the additional GPT queries for morphology.
 
 \subsection{Phase~2 local model families and temporal validation}\label{sec:dt}
 
@@ -656,7 +646,7 @@ Patients with a missing label for a task are excluded from that task's
 training and test sets.
 The primary classification metric was AUROC of the continuous score, including the decision function for the SVM. As a secondary measure, we report RF balanced accuracy at the training-prevalence threshold. The original tree and forest runs included macro-F1 as a secondary metric.
 
-Tree and forest settings were fixed. For the other three families, we chose hyperparameters by forward validation inside the outer training set, fitting on earlier years and scoring the next year. To reproduce the five-family morphology experiment, validation used children with all 17 measurements available for every candidate input, including clinical-only inputs. Unevaluable validation years were omitted. We selected the largest mean validation AUROC or C-index across evaluable years, then refitted on all eligible training children. Outcome labels from the outer test sets were excluded from tuning.
+Tree and forest settings were fixed. For the other three families, we chose hyperparameters by forward validation inside the outer training set, fitting on earlier years and scoring the next year. We used the same validation children for clinical and morphology inputs, with eligibility defined in Appendix~\ref{sec:marrow_appendix}. Unevaluable validation years were omitted. We selected the largest mean validation AUROC or C-index across evaluable years, then refitted on all eligible training children. Outcome labels from the outer test sets were excluded from hyperparameter tuning.
 
 For L2 logistic regression, $C\in\{0.01,0.1,1\}$. For the RBF classifier, $C\in\{0.1,1,10\}$ and we set the kernel coefficient to $\gamma=a/(p\,\mathrm{Var}(X))$, where $p$ is the feature count, $\mathrm{Var}(X)$ is the pooled training variance and $a\in\{0.5,1\}$. XGBoost used the histogram algorithm, learning rate 0.05, depth 2 or 3, and 40 or 80 boosting rounds. Its minimum child weight was 2 and its L2 penalty was 2.
 
@@ -694,7 +684,7 @@ The LLM flagged relapse when its own response was positive. The RF threshold was
 The same rules applied to the internal 2018--19 test set give the
 reference sensitivity and specificity.
 In Fudan the C-indices evaluate ordering of diagnosis-to-relapse time (EFS) and diagnosis-to-death time (OS) among children who all relapsed.
-We applied the same 17-descriptor definitions to the external diagnostic smears. We evaluated the complete report at $\mathcal{F}_6$ in each hospital and restricted the comparison of intermediate report lengths to the internal cohort.
+We applied the diagnostic smear analysis to both external hospitals at $\mathcal{F}_6$. The analysis of intermediate report lengths was restricted to the internal cohort.
 
 \subsection{Decision levels, learning curves and protocol baseline}\label{sec:comparison}
 
@@ -803,9 +793,8 @@ Kaplan--Meier censoring estimator~\cite{[CITE:Uno2011]}.
 Classification AUROC and secondary balanced accuracy were computed with
 \texttt{scikit-learn}~\cite{[CITE:sklearn]}, and Harrell's C-index and IPCW AUC
 with \texttt{scikit-survival}~\cite{[CITE:sksurv]}.
-Confidence intervals are percentile intervals from 2,000 patient-level
-bootstrap resamples.
-For the five-family clinical mean in Split~2, each bootstrap draw resampled the same child across all models and all six endpoints, retained endpoint-specific eligibility, and recomputed all endpoint scores before averaging. Paired intervals for the difference between the forest and each other family used those same draws and treat the fitted models as fixed. We resampled patients jointly for GPT and the forest and for each model with and without morphology. Each two-sided $p$-value was twice the smaller tail probability of the paired bootstrap difference, capped at one. Replicates without an evaluable pair or both classes were omitted from the corresponding interval. For the cumulative comparisons, we resampled the same children at each report length and treated fitted models and GPT responses as fixed.
+We used 2,000 patient-level bootstrap resamples to construct 95\% intervals. We used percentile intervals except for the simultaneous morphology intervals described in Appendix~\ref{sec:marrow_appendix}.
+For the five-family clinical mean in Split~2, each bootstrap draw resampled the same child across all models and all six endpoints, retained endpoint-specific eligibility, and recomputed all endpoint scores before averaging. Paired intervals for the difference between the forest and each other family used those same draws and treat the fitted models as fixed. We resampled patients jointly for GPT and the forest and for each model with and without morphology. Each two-sided $p$-value was twice the smaller tail probability of the paired bootstrap difference, capped at one. Replicates without an evaluable pair or both classes were omitted from the corresponding interval. For the exploratory morphology comparisons, the intervals account for selection within each outcome and cohort. They do not correct for testing multiple outcomes or for differences in patient mix.
 Kaplan--Meier curves were compared by the log-rank test after splitting
 patients at the median predicted risk within each cohort.
 For retrieval, we summarised the paired change in C-index across
@@ -832,7 +821,7 @@ Requests should be sent to the corresponding author.
 \section*{Code availability}
 %%==============================================================%%
 
-Supplementary Data~1 (\texttt{supplementary-data-1.csv}) contains the five-family aggregate scores, cohort sizes and event counts, with endpoint-specific 95\% intervals for the primary clinical comparison.
+Supplementary Data~1 contains aggregate scores and cohort sizes for the five local model families. Supplementary Data~2 archives the original exploratory analyses across clinical levels. Supplementary Data~3 contains the cumulative group analysis. Supplementary Data~4 contains the morphology results at fixed $\mathcal{F}_6$, including paired differences and uncertainty intervals. Supplementary Data~5 contains the GPT--forest comparisons in Table~\ref{tab:main}.
 Analysis code, LLM prompts and the bone marrow morphology pipeline
 will be made available at
 \url{https://github.com/YanbeiJiang/ALL_prediction_NCS}
@@ -867,10 +856,9 @@ The authors declare no competing interests.
 \renewcommand{\theHtable}{S\arabic{table}}
 \setcounter{table}{0}
 
-Tables~\ref{tab:related_full}--\ref{tab:morph_features} describe the prior studies, clinical feature levels and marrow profile.
-Tables~\ref{tab:supp_decision}--\ref{tab:morph_config_ext} give the clinical and morphology comparisons for GPT and the reference forests, and Tables~\ref{tab:llm_selection}--\ref{tab:phase1_ext} give the individual LLM results.
-Tables~\ref{tab:phase2_int_full}--\ref{tab:narrative_eval} cover the original tree and forest analyses, case retrieval and physician review.
-The five-family results are in Tables~\ref{tab:ml_primary}--\ref{tab:ml_levels_s3}. Table~\ref{tab:ml_primary} gives the primary scores and paired intervals, Table~\ref{tab:ml_other} gives the secondary and external comparisons, and Table~\ref{tab:ml_morph} gives the paired comparison of local models with and without the 17 descriptors. Tables~\ref{tab:ml_levels_s2}--\ref{tab:ml_levels_s3} give all six clinical levels for each temporal split. Tables~\ref{tab:all_morph_configs}--\ref{tab:all_survival_revision} give the cumulative descriptor results, the fixed-test-cohort learning curves and the survival results before and after retrieval. In Supplementary Data~1, AUROC denotes classification discrimination, C-index denotes Harrell's C-index for EFS and OS, and NE denotes an unevaluable endpoint.
+Tables~\ref{tab:related_full}--\ref{tab:featurelist} describe prior studies and the clinical feature levels. Tables~\ref{tab:supp_decision} and~\ref{tab:relapse_detection} give the clinical comparisons for GPT and the reference forests. Tables~\ref{tab:llm_selection}--\ref{tab:phase1_ext} report individual LLM results. Tables~\ref{tab:phase2_int_full}--\ref{tab:narrative_eval} cover tree and forest analyses, case retrieval and physician review.
+
+Tables~\ref{tab:ml_primary}--\ref{tab:ml_levels_s3} compare the five local families. Tables~\ref{tab:all_learning_sizes} and~\ref{tab:all_survival_revision} give the learning curves and survival estimates before and after retrieval. Appendix~\ref{sec:marrow_appendix} contains the morphology analyses.
 
 \begin{sidewaystable}
 \caption{\textbf{Characteristics of individual prior outcome-prediction
@@ -963,7 +951,7 @@ $\mathcal{F}_3$     & Day 1     & + Immunophenotype + 51 flow cytometry markers 
 $\mathcal{F}_4$     & Day 1     & $\mathcal{F}_3$ + non-risk clinical factors \\
 $\mathcal{F}_5$     & Day 5     & $\mathcal{F}_3$ + CNS status + Day~5 blast\% + Initial Risk \\
 $\mathcal{F}_6$     & Day 7--10 & $\mathcal{F}_5$ + Fusion gene + Karyotype + FISH \\
-$\mathcal{F}_6$ + smear & Day 1 smear & $\mathcal{F}_6$ plus 17 marrow descriptors \\
+$\mathcal{F}_6$ + smear & Day 1 smear & $\mathcal{F}_6$ plus diagnostic marrow morphology \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -991,7 +979,7 @@ $\mathcal{F}_3$ & $+$ Immunophenotype (B/T lineage), 42 CD markers (CD1a, CD2, C
 $\mathcal{F}_4$ & (base $\mathcal{F}_3$) $+$ non-risk clinical factors: chief-complaint category, pregnancy number, birth order, term/preterm status, delivery mode, birth weight, feeding type, admission weight, liver span, spleen span, haemoglobin, platelet count \\
 $\mathcal{F}_5$ & (base $\mathcal{F}_3$) $+$ CNS status (CNSL), Day-5 peripheral blast\%, Initial Risk \\
 $\mathcal{F}_6$ & (base $\mathcal{F}_5$) $+$ Fusion gene, Karyotype, FISH \\
-$\mathcal{F}_6$ + smear & Clinical $\mathcal{F}_6$ and 17 Day-1 marrow descriptors (Supplementary Table~\ref{tab:morph_features}) \\
+$\mathcal{F}_6$ + smear & Clinical $\mathcal{F}_6$ and diagnostic marrow morphology (Appendix~\ref{sec:marrow_appendix}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -999,33 +987,7 @@ $\mathcal{F}_6$ + smear & Clinical $\mathcal{F}_6$ and 17 Day-1 marrow descripto
 
 \clearpage
 
-\begin{table}[ht]
-\caption{\textbf{The 17 descriptors derived from diagnostic marrow smears.}
-The first 14 are patient means of cell-level measurements. The remaining three summarise variation or the fraction of cells meeting an image criterion. The four groups enter the cumulative analysis in the order shown.}
-\label{tab:morph_features}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\linewidth}{@{}l c >{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Group} & \textbf{Count} & \textbf{Measurements} \\
-\midrule
-Cell size and shape & 7 & Cell area, major and minor axis lengths, aspect ratio, eccentricity, circularity and extent (fraction of bounding box occupied).\\
-\addlinespace[3pt]
-Nucleus and chromatin & 5 & Nuclear area relative to cytoplasm and to the whole cell, mean and standard deviation of the high-frequency component of nuclear intensity, and grey-level co-occurrence contrast.\\
-\addlinespace[3pt]
-Nucleoli & 2 & Number of nucleoli per cell and mean nucleolar area.\\
-\addlinespace[3pt]
-Uniformity and special forms & 3 & Morphological uniformity, hand-mirror cell fraction and vacuolated cell fraction.\\
-\bottomrule
-\end{tabularx}
-\par\smallskip
-\begin{minipage}{\linewidth}\footnotesize
-Uniformity was $1/(1+\overline{\mathrm{CV}})$, where $\overline{\mathrm{CV}}$ is the mean of the available coefficients of variation for cell area, nuclear-to-cytoplasmic ratio and chromatin fineness. The hand-mirror score was cell eccentricity times the distance between nuclear and cell centroids divided by equivalent cell diameter (threshold $>0.1$). The vacuole criterion was a grey value above 200 on an 8-bit scale in more than 1\% of the cytoplasm. Co-occurrence contrast was averaged over offsets of one and two pixels in four directions.
-\end{minipage}
-\end{table}
 
-\clearpage
 
 \begin{sidewaystable}
 \caption{\textbf{Clinical-only performance of GPT-6.1-Sol and forests at $\mathcal{F}_6$.}
@@ -1115,94 +1077,14 @@ Qwen3.6-35B-A3B & 4/17 (24\%) & 87/96 (91\%) & 1/2 & 15/18 (83\%) & 4/21 (19\%) 
 
 \clearpage
 
-\noindent\textbf{Morphology configurations.}
-The main analysis used the 17 descriptors in Supplementary Table~\ref{tab:morph_features} (M1, 219 of 300 internal children and 13 of 41 external children). Two exploratory analyses of the same smears used different measurements. M2 used ten within-batch percentiles of size, shape, nuclear proportions, colour and size heterogeneity (221 internal and 11 external children). M3 used 16 descriptors including size relative to red cells, cytoplasmic appearance and chromatin texture, with a minimum of 20 cells per child (293 internal and 40 external children). Both used shorter text summaries. Supplementary Data~1 retains the local model comparisons on each eligible cohort and their intersection. Supplementary Data~2 archives the original exploratory scores at $\mathcal{F}_3$--$\mathcal{F}_6$, including the earlier abbreviated survival prompts. The highest scores in that archive were selected using test outcomes. The main comparison holds the clinical level at $\mathcal{F}_6$ for every endpoint.
 
-\begin{table}[htbp]
-\caption{\textbf{Added value of 17 marrow descriptors in the 2018--19 test cohort.}
-Both columns use the same clinical data ($\mathcal{F}_6$). The report column counts children with all 17 measurements among the $n$ evaluated. GPT retained its clinical prediction for children without a complete report. Forests used training medians for missing values. The change is the paired difference after adding morphology, with 95\% bootstrap CI. Values are classification AUROC or Harrell's C-index for EFS and OS. $^{*}p<0.05$ (unadjusted).}
-\label{tab:morph_config}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llccccc@{}}
-\toprule
-Outcome & Model & $n$ & Report & F6 & F6 $+$ smear & Change [95\% CI] \\
-\midrule
-\multicolumn{7}{@{}l}{\textit{Split 2}} \\
-Final Risk & GPT & 113 & 90 & 0.909 & 0.899 & $-$0.010 [$-$0.034, 0.000] \\
- & RF & 113 & 90 & 0.951 & 0.945 & $-$0.006 [$-$0.034, +0.016] \\
-\addlinespace[2pt]
-D19 MRD & GPT & 113 & 90 & 0.763 & 0.748 & $-$0.015 [$-$0.034, 0.000] \\
- & RF & 113 & 90 & 0.834 & 0.801 & $-$0.033 [$-$0.146, +0.054] \\
-\addlinespace[2pt]
-D46 MRD & GPT & 113 & 90 & 0.628 & 0.628 & 0.000 [0.000, 0.000] \\
- & RF & 113 & 90 & 0.697 & 0.490 & $-$0.207 [$-$0.428, $-$0.006]$^{*}$ \\
-\addlinespace[2pt]
-Relapse & GPT & 113 & 90 & 0.562 & 0.567 & +0.005 [$-$0.011, +0.025] \\
- & RF & 113 & 90 & 0.623 & 0.581 & $-$0.041 [$-$0.207, +0.127] \\
-\addlinespace[2pt]
-EFS & GPT & 114 & 90 & 0.672 & 0.680 & +0.008 [$-$0.008, +0.024] \\
- & RSF & 114 & 90 & 0.615 & 0.593 & $-$0.022 [$-$0.140, +0.097] \\
-\addlinespace[2pt]
-OS & GPT & 114 & 90 & 0.731 & 0.702 & $-$0.030 [$-$0.061, $-$0.007]$^{*}$ \\
- & RSF & 114 & 90 & 0.599 & 0.507 & $-$0.093 [$-$0.260, +0.066] \\
-\addlinespace[2pt]
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-\caption{\textbf{Added value of 17 marrow descriptors in the external cohorts.}
-Both columns use the same clinical data ($\mathcal{F}_6$). The report column counts children with all 17 measurements among the $n$ evaluated. GPT retained its clinical prediction for children without a complete report. Forests used training medians for missing values. The change is the paired difference after adding morphology, with 95\% bootstrap CI. Values are classification AUROC or Harrell's C-index for EFS and OS. In Fudan, relapse is the detection percentage, the change is in percentage points and EFS measures time to relapse. $^{*}p<0.05$ (unadjusted).}
-\label{tab:morph_config_ext}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llccccc@{}}
-\toprule
-Outcome & Model & $n$ & Report & F6 & F6 $+$ smear & Change [95\% CI] \\
-\midrule
-\multicolumn{7}{@{}l}{\textit{Lianyungang}} \\
-Final Risk & GPT & 20 & 8 & 0.843 & 0.843 & 0.000 [0.000, 0.000] \\
- & RF & 20 & 8 & 0.939 & 0.838 & $-$0.101 [$-$0.293, 0.000] \\
-\addlinespace[2pt]
-Relapse & GPT & 20 & 8 & 0.694 & 0.694 & 0.000 [0.000, 0.000] \\
- & RF & 20 & 8 & 0.514 & 0.639 & +0.125 [$-$0.452, +0.697] \\
-\addlinespace[2pt]
-EFS & GPT & 20 & 8 & 0.595 & 0.560 & $-$0.036 [$-$0.132, 0.000] \\
- & RSF & 20 & 8 & 0.619 & 0.571 & $-$0.048 [$-$0.216, +0.095] \\
-\addlinespace[2pt]
-\midrule
-\multicolumn{7}{@{}l}{\textit{Fudan}} \\
-Final Risk & GPT & 21 & 5 & 0.883 & 0.883 & 0.000 [0.000, 0.000] \\
- & RF & 21 & 5 & 0.944 & 0.978 & +0.033 [0.000, +0.132] \\
-\addlinespace[2pt]
-D19 MRD & GPT & 21 & 5 & 0.449 & 0.419 & $-$0.029 [$-$0.094, 0.000] \\
- & RF & 21 & 5 & 0.478 & 0.434 & $-$0.044 [$-$0.379, +0.225] \\
-\addlinespace[2pt]
-Relapse & GPT & 21 & 5 & 10\% & 10\% & 0 [0, 0] \\
- & RF & 21 & 5 & 38\% & 57\% & +19 [+5, +38]$^{*}$ \\
-\addlinespace[2pt]
-EFS & GPT & 21 & 5 & 0.648 & 0.653 & +0.005 [$-$0.010, +0.024] \\
- & RSF & 21 & 5 & 0.399 & 0.532 & +0.133 [$-$0.021, +0.319] \\
-\addlinespace[2pt]
-OS & GPT & 21 & 5 & 0.829 & 0.819 & $-$0.010 [$-$0.108, +0.068] \\
- & RSF & 21 & 5 & 0.571 & 0.752 & +0.181 [+0.036, +0.421]$^{*}$ \\
-\addlinespace[2pt]
-\bottomrule
-\end{tabular}
-\end{table}
-
-
-\clearpage
 
 \begin{table}[p]
 \caption{\textbf{Performance of five individual LLMs in the 2015--17 and 2018--19 cohorts.}
 Each cell gives one LLM's binary-label AUROC for classification or Harrell's C-index for EFS or OS.
 \textbf{Bold} marks the highest displayed score in each block and column. The mean in the first block weights the four classification and two survival endpoints equally.
 Within each block and endpoint all five models are evaluated on the same patients with valid responses from all five. Primary GPT--forest comparisons use all valid GPT responses.
-The last block adds marrow measurements to $\mathcal{F}_6$. All classification reports and both GPT survival reports use the 17 descriptors. The other LLMs' survival reports use cell count, area, nuclear-to-cytoplasmic ratio, co-occurrence contrast, nucleolar count and vacuolated fraction. The survival inputs therefore differ across models.
+Marrow results appear in Appendix~\ref{sec:marrow_appendix}.
 GPT, GPT-6.1-Sol. Argon, Gemini-4-Argon. Gemma, Gemma-4-31B-it. InternVL, InternVL3.5-30B-A3B. Qwen, Qwen3.6-35B-A3B.}
 \label{tab:llm_selection}
 \centering
@@ -1228,14 +1110,7 @@ InternVL & 0.849 & 0.657 & 0.500 & \textbf{0.639} & 0.657 & \textbf{0.742} & -- 
 Qwen & 0.875 & 0.626 & 0.563 & 0.571 & 0.591 & 0.662 & -- \\
 Patients & 112 & 113 & 113 & 113 & 114 & 114 &  \\
 \addlinespace[3pt]
-\multicolumn{8}{@{}l}{\textit{2018--19 test cohort, clinical F6 plus smear}} \\
-GPT & 0.899 & 0.748 & 0.628 & 0.567 & 0.680 & 0.702 & -- \\
-Argon & 0.889 & \textbf{0.801} & \textbf{0.734} & 0.569 & \textbf{0.688} & \textbf{0.704} & -- \\
-Gemma & \textbf{0.901} & 0.751 & 0.634 & 0.553 & 0.663 & 0.661 & -- \\
-InternVL & 0.845 & 0.597 & 0.496 & \textbf{0.644} & 0.686 & 0.701 & -- \\
-Qwen & 0.880 & 0.631 & 0.574 & 0.585 & 0.653 & 0.655 & -- \\
-Patients & 113 & 113 & 113 & 113 & 114 & 114 &  \\
-\addlinespace[3pt]
+
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1284,9 +1159,8 @@ F6 & 0.628 & 0.592 & 0.603 & 0.500 & 0.563 & F6 & 0.731 & 0.706 & 0.638 & 0.742 
 \clearpage
 
 \begin{table}[p]
-\caption{\textbf{Individual LLM results in the secondary temporal splits and external morphology comparisons.}
-The internal rows use clinical $\mathcal F_6$. External rows add diagnostic smear measurements to the same clinical level. Classification and GPT survival reports contain all 17 descriptors. The other LLMs' external survival reports contain cell count, area, nuclear-to-cytoplasmic ratio, co-occurrence contrast and nucleolar count.
-Each endpoint uses children with valid predictions from all five. Values are binary-label AUROC for classification and Harrell's C-index for EFS and OS. Fudan relapse is reported as the percentage flagged.
+\caption{\textbf{Individual LLM results in the secondary temporal splits.}
+All rows use clinical $\mathcal F_6$. Each endpoint uses children with valid predictions from all five models. Values are binary-label AUROC for classification and Harrell's C-index for EFS and OS.
 Bold marks the highest displayed score within each block and endpoint. A dash indicates insufficient outcomes. The Split~1 test cohort spans 2017--19 and the Split~3 test cohort comprises the 2019 subset of Split~2.}
 \label{tab:llm_secondary}
 \centering
@@ -1312,22 +1186,7 @@ InternVL & 0.764 & 0.548 & \textbf{0.583} & \textbf{0.821} & 0.468 & -- \\
 Qwen & 0.812 & 0.393 & 0.429 & 0.631 & 0.487 & -- \\
 Patients & 17 & 17 & 17 & 17 & 17 & -- \\
 \addlinespace[3pt]
-\multicolumn{7}{@{}l}{\textit{Lianyungang, clinical F6 plus smear}} \\
-GPT & \textbf{0.843} & -- & -- & \textbf{0.694} & 0.560 & -- \\
-Argon & \textbf{0.843} & -- & -- & 0.583 & 0.726 & -- \\
-Gemma & 0.798 & -- & -- & 0.611 & 0.750 & -- \\
-InternVL & 0.798 & -- & -- & 0.444 & \textbf{0.774} & -- \\
-Qwen & 0.798 & -- & -- & 0.667 & 0.690 & -- \\
-Patients & 20 & -- & -- & 20 & 20 & -- \\
-\addlinespace[3pt]
-\multicolumn{7}{@{}l}{\textit{Fudan, clinical F6 plus smear}} \\
-GPT & \textbf{0.883} & 0.419 & -- & 10\% & \textbf{0.653} & \textbf{0.819} \\
-Argon & 0.850 & \textbf{0.596} & -- & 29\% & 0.594 & 0.786 \\
-Gemma & 0.850 & 0.360 & -- & 48\% & 0.628 & 0.576 \\
-InternVL & 0.683 & 0.463 & -- & \textbf{76\%} & 0.643 & 0.724 \\
-Qwen & 0.817 & 0.478 & -- & 29\% & 0.589 & 0.752 \\
-Patients & 21 & 21 & -- & 21 & 21 & 21 \\
-\addlinespace[3pt]
+
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1664,59 +1523,7 @@ Inter-rater $\kappa$ & & & & & \\
 
 \input{five-family-supplement}
 \clearpage
-\begin{table}[p]
-\caption{\textbf{Cumulative addition of the four marrow descriptor groups in Split~2.}
-Every row uses the same 90 children and the same clinical input ($\mathcal{F}_6$). The number of descriptors ($k$) increases from zero to seven (cell size and shape), twelve (adding nucleus and chromatin), fourteen (adding nucleoli) and seventeen (adding uniformity and special forms). Entries are classification AUROCs or Harrell's C-indices. Mean gives the unweighted average of six scores. Supplementary Data~3 gives paired differences with 95\% bootstrap intervals relative to the clinical baseline, the preceding step and the full report.}
-\label{tab:all_morph_configs}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.02}
-\begin{tabular}{@{}lcccccccc@{}}
-\toprule
-& & \multicolumn{4}{c}{AUROC} & \multicolumn{2}{c}{Harrell's C} & \\
-\cmidrule(lr){3-6}\cmidrule(lr){7-8}
-Model & $k$ & Final Risk & D19 MRD & D46 MRD & Relapse & EFS & OS & Mean \\
-\midrule
-GPT-6.1-Sol & 0 & 0.910 & 0.787 & 0.623 & 0.475 & 0.588 & 0.590 & 0.662 \\
- & 7 & 0.897 & 0.780 & 0.623 & 0.475 & 0.618 & 0.475 & 0.645 \\
- & 12 & 0.897 & 0.768 & 0.630 & 0.468 & 0.590 & 0.529 & 0.647 \\
- & 14 & 0.897 & 0.774 & 0.623 & 0.468 & 0.600 & 0.510 & 0.646 \\
- & 17 & 0.897 & 0.768 & 0.623 & 0.481 & 0.602 & 0.528 & 0.650 \\
-\midrule
-Tree & 0 & 0.891 & 0.696 & 0.527 & 0.404 & 0.404 & 0.621 & 0.591 \\
- & 7 & 0.895 & 0.740 & 0.644 & 0.522 & 0.502 & 0.554 & 0.643 \\
- & 12 & 0.891 & 0.770 & 0.521 & 0.478 & 0.519 & 0.554 & 0.622 \\
- & 14 & 0.891 & 0.738 & 0.521 & 0.478 & 0.508 & 0.554 & 0.615 \\
- & 17 & 0.891 & 0.746 & 0.521 & 0.478 & 0.442 & 0.391 & 0.578 \\
-\midrule
-Forest & 0 & 0.943 & 0.858 & 0.653 & 0.535 & 0.544 & 0.395 & 0.655 \\
- & 7 & 0.946 & 0.848 & 0.516 & 0.516 & 0.592 & 0.377 & 0.633 \\
- & 12 & 0.931 & 0.843 & 0.612 & 0.552 & 0.576 & 0.366 & 0.646 \\
- & 14 & 0.947 & 0.867 & 0.547 & 0.575 & 0.573 & 0.508 & 0.669 \\
- & 17 & 0.942 & 0.839 & 0.452 & 0.599 & 0.614 & 0.430 & 0.646 \\
-\midrule
-L2 & 0 & 0.930 & 0.700 & 0.499 & 0.537 & 0.439 & 0.538 & 0.607 \\
- & 7 & 0.941 & 0.901 & 0.476 & 0.542 & 0.520 & 0.538 & 0.653 \\
- & 12 & 0.950 & 0.892 & 0.503 & 0.498 & 0.529 & 0.543 & 0.652 \\
- & 14 & 0.952 & 0.883 & 0.514 & 0.526 & 0.531 & 0.494 & 0.650 \\
- & 17 & 0.950 & 0.909 & 0.501 & 0.529 & 0.548 & 0.485 & 0.654 \\
-\midrule
-RBF-SVM & 0 & 0.905 & 0.512 & 0.307 & 0.532 & 0.456 & 0.618 & 0.555 \\
- & 7 & 0.896 & 0.567 & 0.320 & 0.541 & 0.475 & 0.517 & 0.553 \\
- & 12 & 0.905 & 0.845 & 0.394 & 0.507 & 0.457 & 0.524 & 0.605 \\
- & 14 & 0.905 & 0.612 & 0.383 & 0.573 & 0.507 & 0.632 & 0.602 \\
- & 17 & 0.901 & 0.843 & 0.429 & 0.520 & 0.524 & 0.545 & 0.627 \\
-\midrule
-XGBoost & 0 & 0.909 & 0.897 & 0.494 & 0.451 & 0.452 & 0.441 & 0.607 \\
- & 7 & 0.932 & 0.739 & 0.597 & 0.566 & 0.568 & 0.437 & 0.640 \\
- & 12 & 0.922 & 0.839 & 0.572 & 0.480 & 0.531 & 0.437 & 0.630 \\
- & 14 & 0.923 & 0.818 & 0.579 & 0.512 & 0.552 & 0.418 & 0.634 \\
- & 17 & 0.923 & 0.870 & 0.588 & 0.521 & 0.525 & 0.418 & 0.641 \\
-\bottomrule
-\end{tabular}
-\end{table}
-\clearpage
+
 \begin{table}[p]
 \caption{\textbf{Forest learning curves on the fixed Split~2 test cohort.} Each cell gives the mean and, when at least two fits were evaluable, the 10th and 90th percentiles in brackets. Each subset size had 20 draws from the 2015--17 cohort, with one fit on the full eligible cohort. A dash indicates that no draw met the fitting criteria. Full-cohort training sizes were 185 for day-19 MRD, 184 for day-46 MRD and 186 otherwise. All predictions use clinical $\mathcal{F}_6$ and the same eligible 2018--19 children at every size for a given endpoint. The four classification columns give AUROC and EFS and OS give Harrell's C-index.}
 \label{tab:all_learning_sizes}
@@ -1787,6 +1594,7 @@ Fudan & RSF & 6/21 & 0.686 & 0.610 & 0.562 & 0.619 & 0.552 & 0.571 \\
 
 \clearpage
 
+\input{appendix-morphology}
 \end{appendices}
 
 %%==============================================================%%

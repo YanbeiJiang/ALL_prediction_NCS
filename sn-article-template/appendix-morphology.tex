@@ -1,0 +1,456 @@
+\clearpage
+\section{Bone marrow morphology}\label{sec:marrow_appendix}
+
+\subsection{Image measurements and model inputs}\label{sec:profile_defs}
+
+All comparisons in Table~\ref{tab:main} used the same clinical variables ($\mathcal{F}_6$). We evaluated three ways of measuring and reporting morphology on the same diagnostic smears. They differed in cell selection, image scale and the information supplied to each model. They are separate profiles. Only the cumulative experiment in Section~\ref{sec:profile_groups} uses successively larger subsets of a single profile.
+
+\textbf{M1. Handcrafted cell measurements.}
+We segmented cells on diagnostic smears with SAM~3~\cite{[CITE:SAM]} using the prompt \textit{dark stained nucleated cell} and a mask score threshold of 0.5. Colour and brightness filters removed poorly stained objects and debris. We padded each cell crop to a square and resized it to $224\times224$ pixels. We identified the nucleus by colour thresholding in hue, saturation and value space, with Otsu thresholding of greyscale intensity as a fallback~\cite{[CITE:Otsu1979]}. We measured chromatin texture from high-frequency intensity variation and grey-level co-occurrence contrast~\cite{[CITE:Haralick1973]}.
+For each child we averaged 14 measurements over cells with valid values. We calculated a uniformity index from the dispersion of cell area, nuclear-to-cytoplasmic ratio and chromatin fineness. We also estimated the fractions of cells with a displaced nucleus and elongated outline (hand-mirror appearance) and with bright cytoplasmic regions consistent with vacuoles. These fractions are automated proxies for the appearances assessed by microscopy~\cite{[CITE:Lilleyman1992]}. We appended the 17 numerical descriptors in Table~\ref{tab:morph_features} to each local model. The classification prompts and the updated GPT survival prompts included all 17. For the other LLMs, the original internal survival reports included the cell count, area, nuclear-to-cytoplasmic ratio, co-occurrence contrast, nucleolar count and vacuolated fraction. The external survival reports for these LLMs omitted the vacuolated fraction.
+
+\textbf{M2. Within-batch percentiles.}
+We measured cells at native resolution after excluding incomplete and duplicate masks, poorly stained candidates and size outliers. At least five cells were required. We shrank patient medians towards their batch reference using the weight $n/(n+10)$ for a patient with $n$ cells. The ten numerical features summarised equivalent diameter, circularity, aspect ratio, solidity, nuclear-to-cytoplasmic ratio, nuclear solidity, nuclear brightness, cytoplasmic saturation, large-cell fraction and size heterogeneity. The text report summarised size, size variation, the large-cell fraction, the nuclear-to-cytoplasmic ratio, cytoplasmic staining and nuclear outline. A rule combining size, heterogeneity and relative nuclear area gave an approximate FAB-style impression.
+
+\textbf{M3. Red-cell-referenced measurements.}
+We filtered nucleated cells by colour relative to local background, excluded small and irregular masks and used red-cell diameter in the same image as a size reference. We required at least 20 cells. Sixteen numerical features described relative size and its spread, large- and small-cell fractions, cytoplasmic area, visibility and colour, chromatin contrast and variation, nuclear lightness, nuclear and cell solidity, circularity, aspect ratio and the fractions of cells with nucleolus-like structures or vacuoles. The report summarised typical diameter and the proportions of large cells, cells with visible cytoplasm and vacuolated cells.
+
+\clearpage
+\begin{table}[!ht]
+\caption{\textbf{The 17 descriptors in M1.}
+The first 14 are patient means of cell-level measurements. The remaining three summarise variation or the fraction of cells meeting an image criterion. The four groups enter the cumulative analysis in the order shown.}
+\label{tab:morph_features}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}l c >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Group} & \textbf{Count} & \textbf{Measurements} \\
+\midrule
+Cell size and shape & 7 & Cell area, major and minor axis lengths, aspect ratio, eccentricity, circularity and extent (fraction of bounding box occupied).\\
+\addlinespace[3pt]
+Nucleus and chromatin & 5 & Nuclear area relative to cytoplasm and to the whole cell, mean and standard deviation of the high-frequency component of nuclear intensity, and grey-level co-occurrence contrast.\\
+\addlinespace[3pt]
+Nucleoli & 2 & Number of nucleoli per cell and mean nucleolar area.\\
+\addlinespace[3pt]
+Uniformity and special forms & 3 & Morphological uniformity, hand-mirror cell fraction and vacuolated cell fraction.\\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Uniformity was $1/(1+\overline{\mathrm{CV}})$, where $\overline{\mathrm{CV}}$ is the mean of the available coefficients of variation for cell area, nuclear-to-cytoplasmic ratio and chromatin fineness. The hand-mirror score was cell eccentricity times the distance between nuclear and cell centroids divided by equivalent cell diameter (threshold $>0.1$). The vacuole criterion was a grey value above 200 on an 8-bit scale in more than 1\% of the cytoplasm. Co-occurrence contrast was averaged over offsets of one and two pixels in four directions.
+\end{minipage}
+\end{table}
+
+Both percentile profiles included cell counts and reliability information in text and an indicator for missing measurements in the local models. Within-batch reference distributions were computed without outcome labels but could include later enrolments. For external images we used each hospital as its own reference batch and aligned image scale by red-cell diameter before extracting M2 and M3. The internal and external coverages were 219/300 and 13/41 for M1, 221/300 and 11/41 for M2, and 293/300 and 40/41 for M3. These counts concern patients with a profile, irrespective of outcome eligibility.
+
+\textbf{Model fitting and missing data.}
+For internal validation of local-model hyperparameters, we held the validation set fixed across inputs by requiring complete M1 measurements in the validation year. We fitted each final model on all eligible training children. Test eligibility for the main comparison depended on the clinical data and outcome, irrespective of smear availability. We used the clinical-only LLM prediction when a profile or valid reply was missing. This included two unparseable day-19 MRD responses for Qwen with M1 in Split~2. For local models, training-set medians replaced missing numerical values. Thus the full-cohort results reflect both coverage and the contribution of the available measurements.
+
+\clearpage
+\subsection{Selection and paired comparisons}\label{sec:marrow_select}
+
+For each model, endpoint and cohort we compared M1, M2 and M3 on the same eligible children. We report the maximum observed morphology score, even if it fell below the clinical-only score. The clinical baseline was never a candidate. We used AUROC for binary outcomes, Harrell's C-index for EFS and OS, and the proportion of relapses flagged in Fudan. For relapse detection, we used zero as the cut-off for the SVM decision function and the internal training prevalence for predicted probabilities from the other local models. Ties to 12 decimal places were resolved in the order M3, M2, M1. The tables mark all ties at the maximum. We calculated differences before rounding. This retrospective choice used test outcomes, so the reported maxima are optimistic estimates of performance on new patients.
+
+For a fixed model, endpoint and cohort, we computed the three paired differences from the clinical baseline. In each of 2,000 patient bootstrap samples we recalculated the differences and took the largest absolute deviation from their observed values. The 95th percentile of these maxima gave a common half-width for approximate simultaneous intervals. For Table~\ref{tab:main} we applied the same procedure to the nine possible GPT--forest contrasts. We restricted intervals to the feasible range of the difference. This accounts for the search across profiles within each comparison, without removing optimism from the point estimates. Comparisons across models, endpoints and cohorts remain exploratory.
+
+\begin{table}[!ht]
+\caption{\textbf{Clinical and morphology scores for GPT and forests in Split~2.}
+F6 is clinical only. M1--M3 add morphology at the same clinical level. Bold marks the highest morphology score before rounding. Pick identifies the configuration used in Table~\ref{tab:main}. Change is the selected score minus F6 with a simultaneous 95\% interval. Classification used 113 children (90, 90 and 110 with M1, M2 and M3). Survival used 114 children (90, 90 and 111 with M1, M2 and M3).}
+\label{tab:morph_config}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Outcome & Model & F6 & M1 & M2 & M3 & Pick & Change [95\% CI]\\
+\midrule
+Final Risk & GPT & 0.909 & 0.899 & \textbf{0.909} & 0.899 & M2 & 0.000 [$-$0.020, +0.020] \\
+ & RF & 0.951 & 0.945 & \textbf{0.953} & 0.942 & M2 & +0.003 [$-$0.024, +0.030] \\
+\addlinespace[2pt]
+D19 MRD & GPT & 0.763 & 0.748 & 0.719 & \textbf{0.758} & M3 & $-$0.005 [$-$0.077, +0.067] \\
+ & RF & 0.834 & 0.801 & 0.753 & \textbf{0.842} & M3 & +0.007 [$-$0.122, +0.137] \\
+\addlinespace[2pt]
+D46 MRD & GPT & 0.628 & 0.628 & 0.628 & \textbf{0.633} & M3 & +0.005 [$-$0.005, +0.015] \\
+ & RF & 0.697 & 0.490 & \textbf{0.576} & 0.568 & M2 & $-$0.120 [$-$0.337, +0.097] \\
+\addlinespace[2pt]
+Relapse & GPT & 0.562 & 0.567 & \textbf{0.573} & 0.567 & M2 & +0.010 [$-$0.007, +0.027] \\
+ & RF & 0.623 & 0.581 & 0.609 & \textbf{0.613} & M3 & $-$0.010 [$-$0.194, +0.174] \\
+\addlinespace[2pt]
+EFS & GPT & 0.672 & \textbf{0.680} & 0.677 & 0.663 & M1 & +0.008 [$-$0.022, +0.038] \\
+ & RSF & 0.615 & \textbf{0.593} & 0.570 & 0.593 & M1 & $-$0.022 [$-$0.158, +0.115] \\
+\addlinespace[2pt]
+OS & GPT & 0.731 & 0.702 & \textbf{0.710} & 0.660 & M2 & $-$0.022 [$-$0.068, +0.025] \\
+ & RSF & 0.599 & 0.507 & 0.502 & \textbf{0.607} & M3 & +0.008 [$-$0.188, +0.203] \\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Clinical and morphology scores for GPT and forests in the external cohorts.}
+F6 is clinical only. M1--M3 add morphology at the same clinical level. Bold marks the highest morphology score before rounding. Pick identifies the configuration used in Table~\ref{tab:main}. Change is the selected score minus F6 with a simultaneous 95\% interval. Of 20 children in Lianyungang, 8, 7 and 19 had M1, M2 and M3, respectively. The corresponding counts in Fudan were 5, 4 and 21 of 21. Fudan relapse is the percentage flagged (changes in percentage points) and EFS measures time to relapse. Only evaluable endpoints are shown.}
+\label{tab:morph_config_ext}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Outcome & Model & F6 & M1 & M2 & M3 & Pick & Change [95\% CI]\\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Lianyungang}} \\
+Final Risk & GPT & 0.843 & \textbf{0.843} & \textbf{0.843} & \textbf{0.843} & M3 & 0.000 [0.000, 0.000] \\
+ & RF & 0.939 & \textbf{0.838} & 0.823 & \textbf{0.838} & M3 & $-$0.101 [$-$0.291, +0.089] \\
+\addlinespace[2pt]
+Relapse & GPT & 0.694 & 0.694 & 0.694 & \textbf{0.722} & M3 & +0.028 [$-$0.023, +0.079] \\
+ & RF & 0.514 & 0.639 & 0.708 & \textbf{0.875} & M3 & +0.361 [$-$0.215, +0.937] \\
+\addlinespace[2pt]
+EFS & GPT & 0.595 & 0.560 & 0.583 & \textbf{0.619} & M3 & +0.024 [$-$0.058, +0.106] \\
+ & RSF & 0.619 & 0.571 & \textbf{0.643} & 0.619 & M2 & +0.024 [$-$0.159, +0.207] \\
+\addlinespace[2pt]
+\midrule
+\multicolumn{8}{@{}l}{\textit{Fudan}} \\
+Final Risk & GPT & 0.883 & \textbf{0.883} & \textbf{0.883} & \textbf{0.883} & M3 & 0.000 [0.000, 0.000] \\
+ & RF & 0.944 & \textbf{0.978} & 0.961 & 0.956 & M1 & +0.033 [$-$0.055, +0.122] \\
+\addlinespace[2pt]
+D19 MRD & GPT & 0.449 & 0.419 & 0.449 & \textbf{0.507} & M3 & +0.059 [$-$0.017, +0.135] \\
+ & RF & 0.478 & 0.434 & \textbf{0.471} & 0.346 & M2 & $-$0.007 [$-$0.365, +0.350] \\
+\addlinespace[2pt]
+Relapse & GPT & 10\% & \textbf{10\%} & \textbf{10\%} & 5\% & M2 & 0 [$-$10, +10] \\
+ & RF & 38\% & 57\% & \textbf{71\%} & 33\% & M2 & +33 [+10, +57] \\
+\addlinespace[2pt]
+EFS & GPT & 0.648 & \textbf{0.653} & \textbf{0.653} & \textbf{0.653} & M3 & +0.005 [$-$0.046, +0.056] \\
+ & RSF & 0.399 & 0.532 & 0.537 & \textbf{0.552} & M3 & +0.153 [$-$0.040, +0.346] \\
+\addlinespace[2pt]
+OS & GPT & 0.829 & \textbf{0.819} & \textbf{0.819} & 0.790 & M2 & $-$0.010 [$-$0.114, +0.095] \\
+ & RSF & 0.571 & \textbf{0.752} & 0.648 & \textbf{0.752} & M3 & +0.181 [$-$0.074, +0.436] \\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\subsection{Results for individual models and patients with complete data}
+
+Tables~\ref{tab:morph_all_S2}--\ref{tab:morph_all_FD} show all clinical and morphology scores at $\mathcal{F}_6$ for the five LLMs and five local families. GPT denotes GPT-6.1-Sol, Argon denotes Gemini-4-Argon, Gemma denotes Gemma-4-31B-it, InternVL denotes InternVL3.5-30B-A3B and Qwen denotes Qwen3.6-35B-A3B. For classification and survival, the forest row refers to RF and RSF, respectively.
+
+\textbf{Patient coverage.}
+Table~\ref{tab:ml_morph} uses the intersection of the three profiles in Split~2. In this group the highest observed EFS C-index for the forest was 0.616, compared with 0.514 for clinical data alone. Both the case mix and baseline performance differed from the full test cohort. We used the same fitted models and restricted the evaluation set. Results in this subset do not estimate population-wide benefit.
+
+\textbf{Reading the supplementary data.}
+Supplementary Data~1 gives local-model results for all temporal splits, both among children with the relevant profile and among those with all three. Supplementary Data~2 preserves the earlier search over $\mathcal{F}_3$--$\mathcal{F}_6$, which included abbreviated GPT survival reports. It is a historical record. The current analysis fixes $\mathcal{F}_6$ and uses the updated GPT survival reports. Supplementary Data~3 gives the cumulative analysis of M1 and Supplementary Data~4 gives the three-profile comparisons. Supplementary Data~5 gives the between-method contrasts from Table~\ref{tab:main}.
+
+In Supplementary Data~4, \texttt{full} identifies the primary GPT and local-model comparisons, \texttt{llm\_common} the shared LLM samples and \texttt{complete} the 86 children with all profiles. The field \texttt{covered} counts available profiles. The field \texttt{selected} records the tie-broken maximum and \texttt{tied\_max} marks all maxima. The \texttt{gain\_point} columns give pointwise percentile bounds, and \texttt{gain\_joint} gives the simultaneous bounds across three profiles. Scores and differences for Fudan relapse are stored as fractions. AUROC denotes classification discrimination, C-index denotes Harrell's C-index, and NE denotes an unevaluable endpoint.
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Results by model and morphology configuration in Split~2.}
+F6 is clinical only. M1--M3 add each profile to F6. Bold marks the highest morphology score for each model and endpoint before rounding. Values are AUROC or Harrell's C-index. LLMs share the children with valid clinical predictions from all five LLMs. Local models use all children with valid clinical GPT predictions, as in Table~\ref{tab:main}. For Final Risk the LLM comparison therefore uses 112 children and the main GPT comparison uses 113.}
+\label{tab:morph_all_S2}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Model & Input & Final Risk & D19 MRD & D46 MRD & Relapse & EFS & OS \\
+\midrule
+\textit{LLMs} & $n$ & 112 & 113 & 113 & 113 & 114 & 114 \\
+\midrule
+GPT & F6 & 0.907 & 0.763 & 0.628 & 0.562 & 0.672 & 0.731 \\
+ & M1 & 0.897 & 0.748 & 0.628 & 0.567 & \textbf{0.680} & 0.702 \\
+ & M2 & \textbf{0.907} & 0.719 & 0.628 & \textbf{0.573} & 0.677 & \textbf{0.710} \\
+ & M3 & 0.897 & \textbf{0.758} & \textbf{0.633} & 0.567 & 0.663 & 0.660 \\
+\addlinespace[3pt]
+Argon & F6 & 0.890 & 0.734 & 0.592 & 0.560 & 0.684 & 0.706 \\
+ & M1 & \textbf{0.888} & \textbf{0.801} & \textbf{0.734} & \textbf{0.569} & \textbf{0.688} & 0.704 \\
+ & M2 & 0.875 & 0.719 & 0.628 & 0.555 & 0.675 & 0.697 \\
+ & M3 & 0.881 & 0.768 & 0.638 & \textbf{0.569} & 0.676 & \textbf{0.721} \\
+\addlinespace[3pt]
+Gemma & F6 & 0.904 & 0.733 & 0.603 & 0.519 & 0.703 & 0.638 \\
+ & M1 & 0.900 & 0.751 & 0.634 & \textbf{0.553} & 0.663 & \textbf{0.661} \\
+ & M2 & \textbf{0.907} & 0.733 & \textbf{0.644} & 0.534 & 0.669 & 0.650 \\
+ & M3 & 0.900 & \textbf{0.766} & 0.603 & 0.540 & \textbf{0.695} & 0.633 \\
+\addlinespace[3pt]
+InternVL & F6 & 0.849 & 0.657 & 0.500 & 0.639 & 0.657 & 0.742 \\
+ & M1 & 0.844 & 0.597 & 0.496 & \textbf{0.644} & \textbf{0.686} & \textbf{0.701} \\
+ & M2 & 0.838 & 0.598 & 0.474 & 0.643 & 0.646 & 0.690 \\
+ & M3 & \textbf{0.853} & \textbf{0.632} & \textbf{0.555} & 0.579 & 0.655 & 0.687 \\
+\addlinespace[3pt]
+Qwen & F6 & 0.875 & 0.626 & 0.563 & 0.571 & 0.591 & 0.662 \\
+ & M1 & \textbf{0.878} & 0.631 & 0.574 & 0.585 & \textbf{0.653} & 0.655 \\
+ & M2 & \textbf{0.878} & \textbf{0.651} & 0.568 & \textbf{0.605} & 0.616 & 0.652 \\
+ & M3 & 0.860 & \textbf{0.651} & \textbf{0.608} & 0.581 & 0.643 & \textbf{0.694} \\
+\midrule
+\textit{Local models} & $n$ & 113 & 113 & 113 & 113 & 114 & 114 \\
+\midrule
+Tree & F6 & 0.907 & 0.686 & 0.549 & 0.407 & 0.444 & 0.508 \\
+ & M1 & 0.907 & 0.730 & 0.512 & 0.486 & 0.488 & 0.449 \\
+ & M2 & 0.907 & 0.681 & \textbf{0.639} & \textbf{0.512} & 0.565 & 0.566 \\
+ & M3 & \textbf{0.914} & \textbf{0.745} & 0.608 & 0.488 & \textbf{0.598} & \textbf{0.724} \\
+\addlinespace[3pt]
+Forest & F6 & 0.951 & 0.834 & 0.697 & 0.623 & 0.615 & 0.599 \\
+ & M1 & 0.945 & 0.801 & 0.490 & 0.581 & \textbf{0.593} & 0.507 \\
+ & M2 & \textbf{0.953} & 0.753 & \textbf{0.576} & 0.609 & 0.570 & 0.502 \\
+ & M3 & 0.942 & \textbf{0.842} & 0.568 & \textbf{0.613} & 0.593 & \textbf{0.607} \\
+\addlinespace[3pt]
+L2 & F6 & 0.942 & 0.686 & 0.601 & 0.503 & 0.486 & 0.624 \\
+ & M1 & \textbf{0.955} & \textbf{0.879} & 0.545 & 0.510 & \textbf{0.580} & 0.598 \\
+ & M2 & 0.924 & 0.658 & 0.543 & \textbf{0.585} & 0.468 & \textbf{0.617} \\
+ & M3 & 0.919 & 0.627 & \textbf{0.550} & 0.513 & 0.434 & 0.546 \\
+\addlinespace[3pt]
+RBF-SVM & F6 & 0.922 & 0.555 & 0.400 & 0.528 & 0.504 & 0.672 \\
+ & M1 & \textbf{0.920} & \textbf{0.821} & 0.476 & 0.534 & \textbf{0.574} & 0.605 \\
+ & M2 & 0.904 & 0.606 & 0.430 & 0.542 & 0.494 & \textbf{0.633} \\
+ & M3 & 0.907 & 0.525 & \textbf{0.540} & \textbf{0.542} & 0.482 & 0.621 \\
+\addlinespace[3pt]
+XGBoost & F6 & 0.925 & 0.864 & 0.517 & 0.475 & 0.524 & 0.573 \\
+ & M1 & \textbf{0.932} & 0.832 & 0.585 & 0.534 & 0.539 & 0.485 \\
+ & M2 & 0.923 & 0.815 & 0.552 & 0.520 & \textbf{0.561} & 0.515 \\
+ & M3 & 0.930 & \textbf{0.871} & \textbf{0.590} & \textbf{0.577} & 0.513 & \textbf{0.578} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Results by model and morphology configuration in Lianyungang.}
+F6 is clinical only. M1--M3 add each profile to F6. Bold marks the highest morphology score for each model and endpoint before rounding. Values are AUROC or Harrell's C-index. LLMs share the children with valid clinical predictions from all five LLMs. Local models use all children with valid clinical GPT predictions, as in Table~\ref{tab:main}. Dashes mark unevaluable endpoints.}
+\label{tab:morph_all_LYG}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Model & Input & Final Risk & D19 MRD & D46 MRD & Relapse & EFS & OS \\
+\midrule
+\textit{LLMs} & $n$ & 20 & -- & -- & 20 & 20 & -- \\
+\midrule
+GPT & F6 & 0.843 & -- & -- & 0.694 & 0.595 & -- \\
+ & M1 & \textbf{0.843} & -- & -- & 0.694 & 0.560 & -- \\
+ & M2 & \textbf{0.843} & -- & -- & 0.694 & 0.583 & -- \\
+ & M3 & \textbf{0.843} & -- & -- & \textbf{0.722} & \textbf{0.619} & -- \\
+\addlinespace[3pt]
+Argon & F6 & 0.843 & -- & -- & 0.611 & 0.702 & -- \\
+ & M1 & \textbf{0.843} & -- & -- & 0.583 & \textbf{0.726} & -- \\
+ & M2 & \textbf{0.843} & -- & -- & \textbf{0.611} & 0.702 & -- \\
+ & M3 & \textbf{0.843} & -- & -- & 0.583 & 0.702 & -- \\
+\addlinespace[3pt]
+Gemma & F6 & 0.843 & -- & -- & 0.611 & 0.750 & -- \\
+ & M1 & 0.798 & -- & -- & \textbf{0.611} & 0.750 & -- \\
+ & M2 & \textbf{0.843} & -- & -- & \textbf{0.611} & 0.750 & -- \\
+ & M3 & \textbf{0.843} & -- & -- & 0.583 & \textbf{0.762} & -- \\
+\addlinespace[3pt]
+InternVL & F6 & 0.798 & -- & -- & 0.417 & 0.762 & -- \\
+ & M1 & 0.798 & -- & -- & \textbf{0.444} & \textbf{0.774} & -- \\
+ & M2 & \textbf{0.843} & -- & -- & 0.389 & 0.738 & -- \\
+ & M3 & \textbf{0.843} & -- & -- & 0.417 & 0.690 & -- \\
+\addlinespace[3pt]
+Qwen & F6 & 0.798 & -- & -- & 0.667 & 0.679 & -- \\
+ & M1 & 0.798 & -- & -- & 0.667 & \textbf{0.690} & -- \\
+ & M2 & \textbf{0.843} & -- & -- & 0.667 & 0.667 & -- \\
+ & M3 & 0.798 & -- & -- & \textbf{0.694} & 0.667 & -- \\
+\midrule
+\textit{Local models} & $n$ & 20 & -- & -- & 20 & 20 & -- \\
+\midrule
+Tree & F6 & 0.939 & -- & -- & 0.528 & 0.690 & -- \\
+ & M1 & 0.899 & -- & -- & \textbf{0.653} & 0.536 & -- \\
+ & M2 & 0.859 & -- & -- & 0.528 & \textbf{0.738} & -- \\
+ & M3 & \textbf{0.929} & -- & -- & 0.444 & 0.274 & -- \\
+\addlinespace[3pt]
+Forest & F6 & 0.939 & -- & -- & 0.514 & 0.619 & -- \\
+ & M1 & \textbf{0.838} & -- & -- & 0.639 & 0.571 & -- \\
+ & M2 & 0.823 & -- & -- & 0.708 & \textbf{0.643} & -- \\
+ & M3 & \textbf{0.838} & -- & -- & \textbf{0.875} & 0.619 & -- \\
+\addlinespace[3pt]
+L2 & F6 & 0.929 & -- & -- & 0.444 & 0.643 & -- \\
+ & M1 & 0.879 & -- & -- & 0.278 & 0.524 & -- \\
+ & M2 & 0.929 & -- & -- & 0.444 & 0.548 & -- \\
+ & M3 & \textbf{0.960} & -- & -- & \textbf{0.806} & \textbf{0.690} & -- \\
+\addlinespace[3pt]
+RBF-SVM & F6 & 0.919 & -- & -- & 0.611 & 0.643 & -- \\
+ & M1 & 0.909 & -- & -- & 0.250 & \textbf{0.643} & -- \\
+ & M2 & 0.919 & -- & -- & 0.472 & 0.619 & -- \\
+ & M3 & \textbf{0.929} & -- & -- & \textbf{0.917} & \textbf{0.643} & -- \\
+\addlinespace[3pt]
+XGBoost & F6 & 0.904 & -- & -- & 0.528 & 0.738 & -- \\
+ & M1 & 0.838 & -- & -- & \textbf{0.694} & 0.595 & -- \\
+ & M2 & 0.889 & -- & -- & 0.556 & \textbf{0.762} & -- \\
+ & M3 & \textbf{0.929} & -- & -- & 0.361 & 0.500 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Results by model and morphology configuration in Fudan.}
+F6 is clinical only. M1--M3 add each profile to F6. Bold marks the highest morphology score for each model and endpoint before rounding. Values are AUROC or Harrell's C-index. LLMs share the children with valid clinical predictions from all five LLMs. Local models use all children with valid clinical GPT predictions, as in Table~\ref{tab:main}. Relapse is the percentage flagged and EFS measures time to relapse. Dashes mark unevaluable endpoints.}
+\label{tab:morph_all_FD}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Model & Input & Final Risk & D19 MRD & D46 MRD & Relapse & EFS & OS \\
+\midrule
+\textit{LLMs} & $n$ & 21 & 21 & -- & 21 & 21 & 21 \\
+\midrule
+GPT & F6 & 0.883 & 0.449 & -- & 10\% & 0.648 & 0.829 \\
+ & M1 & \textbf{0.883} & 0.419 & -- & \textbf{10\%} & \textbf{0.653} & \textbf{0.819} \\
+ & M2 & \textbf{0.883} & 0.449 & -- & \textbf{10\%} & \textbf{0.653} & \textbf{0.819} \\
+ & M3 & \textbf{0.883} & \textbf{0.507} & -- & 5\% & \textbf{0.653} & 0.790 \\
+\addlinespace[3pt]
+Argon & F6 & 0.850 & 0.596 & -- & 24\% & 0.599 & 0.757 \\
+ & M1 & \textbf{0.850} & \textbf{0.596} & -- & 29\% & 0.594 & \textbf{0.786} \\
+ & M2 & \textbf{0.850} & \textbf{0.596} & -- & 24\% & 0.618 & 0.748 \\
+ & M3 & \textbf{0.850} & 0.478 & -- & \textbf{38\%} & \textbf{0.643} & 0.748 \\
+\addlinespace[3pt]
+Gemma & F6 & 0.850 & 0.360 & -- & 48\% & 0.594 & 0.562 \\
+ & M1 & \textbf{0.850} & \textbf{0.360} & -- & \textbf{48\%} & \textbf{0.628} & 0.576 \\
+ & M2 & \textbf{0.850} & \textbf{0.360} & -- & \textbf{48\%} & 0.596 & 0.581 \\
+ & M3 & \textbf{0.850} & 0.331 & -- & 43\% & 0.591 & \textbf{0.700} \\
+\addlinespace[3pt]
+InternVL & F6 & 0.683 & 0.493 & -- & 76\% & 0.611 & 0.700 \\
+ & M1 & \textbf{0.683} & \textbf{0.463} & -- & \textbf{76\%} & \textbf{0.643} & 0.724 \\
+ & M2 & \textbf{0.683} & \textbf{0.463} & -- & \textbf{76\%} & 0.633 & 0.733 \\
+ & M3 & \textbf{0.683} & 0.426 & -- & 71\% & 0.564 & \textbf{0.757} \\
+\addlinespace[3pt]
+Qwen & F6 & 0.817 & 0.537 & -- & 19\% & 0.635 & 0.752 \\
+ & M1 & 0.817 & 0.478 & -- & \textbf{29\%} & 0.589 & \textbf{0.752} \\
+ & M2 & 0.817 & \textbf{0.507} & -- & 19\% & 0.635 & \textbf{0.752} \\
+ & M3 & \textbf{0.850} & 0.478 & -- & 14\% & \textbf{0.704} & \textbf{0.752} \\
+\midrule
+\textit{Local models} & $n$ & 21 & 21 & -- & 21 & 21 & 21 \\
+\midrule
+Tree & F6 & 0.900 & 0.522 & -- & 76\% & 0.433 & 0.657 \\
+ & M1 & 0.889 & \textbf{0.471} & -- & \textbf{95\%} & 0.498 & \textbf{0.681} \\
+ & M2 & 0.878 & 0.382 & -- & 76\% & 0.451 & 0.529 \\
+ & M3 & \textbf{0.939} & 0.331 & -- & 71\% & \textbf{0.530} & 0.619 \\
+\addlinespace[3pt]
+Forest & F6 & 0.944 & 0.478 & -- & 38\% & 0.399 & 0.571 \\
+ & M1 & \textbf{0.978} & 0.434 & -- & 57\% & 0.532 & \textbf{0.752} \\
+ & M2 & 0.961 & \textbf{0.471} & -- & \textbf{71\%} & 0.537 & 0.648 \\
+ & M3 & 0.956 & 0.346 & -- & 33\% & \textbf{0.552} & \textbf{0.752} \\
+\addlinespace[3pt]
+L2 & F6 & 0.967 & 0.456 & -- & 90\% & 0.443 & 0.686 \\
+ & M1 & 0.944 & 0.397 & -- & \textbf{95\%} & 0.433 & 0.610 \\
+ & M2 & 0.967 & \textbf{0.426} & -- & 81\% & 0.409 & 0.676 \\
+ & M3 & \textbf{0.978} & 0.324 & -- & 71\% & \textbf{0.468} & \textbf{0.771} \\
+\addlinespace[3pt]
+RBF-SVM & F6 & 0.933 & 0.471 & -- & 10\% & 0.443 & 0.676 \\
+ & M1 & 0.933 & 0.426 & -- & \textbf{52\%} & 0.443 & 0.648 \\
+ & M2 & \textbf{0.944} & 0.397 & -- & 19\% & \textbf{0.463} & \textbf{0.705} \\
+ & M3 & \textbf{0.944} & \textbf{0.441} & -- & 5\% & 0.453 & \textbf{0.705} \\
+\addlinespace[3pt]
+XGBoost & F6 & 0.883 & 0.368 & -- & 100\% & 0.522 & 0.581 \\
+ & M1 & 0.867 & 0.324 & -- & \textbf{100\%} & 0.468 & 0.643 \\
+ & M2 & 0.867 & 0.309 & -- & \textbf{100\%} & \textbf{0.525} & 0.676 \\
+ & M3 & \textbf{0.917} & \textbf{0.397} & -- & 76\% & 0.522 & \textbf{0.800} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\begin{table}[p]
+\caption{\textbf{Results by model and morphology configuration in the 86 children with all three profiles in Split~2.}
+F6 is clinical only. M1--M3 add each profile to F6. Bold marks the highest morphology score for each model and endpoint before rounding. Values are AUROC or Harrell's C-index. The same 86 children contributed to all rows (17 EFS events and five deaths). The fitted models were unchanged. This sensitivity analysis isolates the comparison among children with all profiles.}
+\label{tab:ml_morph}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Model & Input & Final Risk & D19 MRD & D46 MRD & Relapse & EFS & OS \\
+\midrule
+\textit{Complete measurements} & $n$ & 86 & 86 & 86 & 86 & 86 & 86 \\
+\midrule
+GPT & F6 & 0.910 & 0.785 & 0.621 & 0.474 & 0.586 & 0.580 \\
+ & M1 & 0.897 & 0.765 & 0.621 & 0.481 & \textbf{0.601} & 0.520 \\
+ & M2 & \textbf{0.910} & 0.733 & 0.621 & \textbf{0.487} & 0.598 & \textbf{0.533} \\
+ & M3 & 0.897 & \textbf{0.778} & \textbf{0.628} & 0.481 & 0.574 & 0.466 \\
+\addlinespace[3pt]
+Tree & F6 & 0.892 & 0.700 & 0.521 & 0.335 & 0.400 & 0.617 \\
+ & M1 & 0.892 & 0.755 & 0.516 & 0.503 & 0.405 & 0.386 \\
+ & M2 & 0.892 & 0.693 & \textbf{0.587} & \textbf{0.628} & 0.500 & 0.560 \\
+ & M3 & \textbf{0.897} & \textbf{0.767} & 0.575 & 0.416 & \textbf{0.656} & \textbf{0.682} \\
+\addlinespace[3pt]
+Forest & F6 & 0.942 & 0.862 & 0.649 & 0.470 & 0.514 & 0.400 \\
+ & M1 & 0.942 & 0.841 & 0.450 & \textbf{0.597} & \textbf{0.616} & 0.434 \\
+ & M2 & \textbf{0.946} & 0.782 & \textbf{0.580} & 0.492 & 0.565 & 0.412 \\
+ & M3 & 0.930 & \textbf{0.841} & 0.532 & 0.559 & 0.614 & \textbf{0.477} \\
+\addlinespace[3pt]
+L2 & F6 & 0.932 & 0.708 & 0.511 & 0.481 & 0.401 & 0.533 \\
+ & M1 & \textbf{0.949} & \textbf{0.913} & \textbf{0.505} & \textbf{0.625} & \textbf{0.569} & 0.484 \\
+ & M2 & 0.916 & 0.669 & 0.460 & 0.540 & 0.409 & \textbf{0.506} \\
+ & M3 & 0.897 & 0.652 & \textbf{0.505} & 0.511 & 0.397 & 0.453 \\
+\addlinespace[3pt]
+RBF-SVM & F6 & 0.905 & 0.504 & 0.315 & 0.459 & 0.412 & 0.614 \\
+ & M1 & \textbf{0.902} & \textbf{0.845} & 0.427 & \textbf{0.576} & \textbf{0.555} & 0.540 \\
+ & M2 & 0.881 & 0.564 & 0.359 & 0.534 & 0.426 & 0.530 \\
+ & M3 & 0.885 & 0.497 & \textbf{0.470} & 0.506 & 0.434 & \textbf{0.588} \\
+\addlinespace[3pt]
+XGBoost & F6 & 0.907 & 0.905 & 0.485 & 0.404 & 0.455 & 0.434 \\
+ & M1 & \textbf{0.922} & \textbf{0.875} & \textbf{0.590} & 0.459 & \textbf{0.534} & 0.414 \\
+ & M2 & 0.908 & 0.855 & 0.486 & 0.527 & 0.516 & 0.410 \\
+ & M3 & 0.913 & 0.864 & 0.532 & \textbf{0.538} & 0.525 & \textbf{0.467} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+\subsection{Cumulative addition of morphology descriptors}\label{sec:profile_groups}
+
+We compared GPT-6.1-Sol and the five local families across report lengths in the 90 children in Split~2 with all M1 measurements and evaluable outcomes. Starting with clinical data alone, we added cell size and shape (seven descriptors), nuclear proportions and chromatin (five), nucleoli (two), then uniformity and special cell forms (three). We used the same report order for every endpoint, giving 0, 7, 12, 14 and 17 descriptors. We retained the clinical prompt and task instructions across conditions and refitted each local model at every step. We compared each step with clinical data alone and with the preceding step by paired patient-level bootstrap. This exploratory analysis followed the original report layout without ranking descriptors by test performance. We reused clinical predictions and the full M1 classification predictions. On 16 December 2026 we obtained GPT predictions for the intermediate reports for all six outcomes and the complete M1 report for both survival outcomes using the original decoding settings. The external GPT survival comparisons also use the complete M1 report where available.
+
+The 90 children included 19 EFS events and five deaths. Of 360 paired GPT classification decisions, seven changed when all 17 descriptors were added. Two changed from incorrect to correct and five from correct to incorrect. This analysis tests one cumulative order within M1 and was excluded from the choice among M1, M2 and M3.
+
+\begin{table}[!ht]
+\caption{\textbf{Cumulative addition of the four M1 descriptor groups in Split~2.}
+Every row uses the same 90 children and the same clinical input ($\mathcal{F}_6$). The number of descriptors ($k$) increases from zero to seven (cell size and shape), twelve (adding nucleus and chromatin), fourteen (adding nucleoli) and seventeen (adding uniformity and special forms). Entries are classification AUROCs or Harrell's C-indices. Mean gives the unweighted average of six scores. Supplementary Data~3 gives paired differences with 95\% bootstrap intervals relative to the clinical baseline, the preceding step and the full report.}
+\label{tab:all_morph_configs}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& & \multicolumn{4}{c}{AUROC} & \multicolumn{2}{c}{Harrell's C} & \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}
+Model & $k$ & Final Risk & D19 MRD & D46 MRD & Relapse & EFS & OS & Mean \\
+\midrule
+GPT-6.1-Sol & 0 & 0.910 & 0.787 & 0.623 & 0.475 & 0.588 & 0.590 & 0.662 \\
+ & 7 & 0.897 & 0.780 & 0.623 & 0.475 & 0.618 & 0.475 & 0.645 \\
+ & 12 & 0.897 & 0.768 & 0.630 & 0.468 & 0.590 & 0.529 & 0.647 \\
+ & 14 & 0.897 & 0.774 & 0.623 & 0.468 & 0.600 & 0.510 & 0.646 \\
+ & 17 & 0.897 & 0.768 & 0.623 & 0.481 & 0.602 & 0.528 & 0.650 \\
+\midrule
+Tree & 0 & 0.891 & 0.696 & 0.527 & 0.404 & 0.404 & 0.621 & 0.591 \\
+ & 7 & 0.895 & 0.740 & 0.644 & 0.522 & 0.502 & 0.554 & 0.643 \\
+ & 12 & 0.891 & 0.770 & 0.521 & 0.478 & 0.519 & 0.554 & 0.622 \\
+ & 14 & 0.891 & 0.738 & 0.521 & 0.478 & 0.508 & 0.554 & 0.615 \\
+ & 17 & 0.891 & 0.746 & 0.521 & 0.478 & 0.442 & 0.391 & 0.578 \\
+\midrule
+Forest & 0 & 0.943 & 0.858 & 0.653 & 0.535 & 0.544 & 0.395 & 0.655 \\
+ & 7 & 0.946 & 0.848 & 0.516 & 0.516 & 0.592 & 0.377 & 0.633 \\
+ & 12 & 0.931 & 0.843 & 0.612 & 0.552 & 0.576 & 0.366 & 0.646 \\
+ & 14 & 0.947 & 0.867 & 0.547 & 0.575 & 0.573 & 0.508 & 0.669 \\
+ & 17 & 0.942 & 0.839 & 0.452 & 0.599 & 0.614 & 0.430 & 0.646 \\
+\midrule
+L2 & 0 & 0.930 & 0.700 & 0.499 & 0.537 & 0.439 & 0.538 & 0.607 \\
+ & 7 & 0.941 & 0.901 & 0.476 & 0.542 & 0.520 & 0.538 & 0.653 \\
+ & 12 & 0.950 & 0.892 & 0.503 & 0.498 & 0.529 & 0.543 & 0.652 \\
+ & 14 & 0.952 & 0.883 & 0.514 & 0.526 & 0.531 & 0.494 & 0.650 \\
+ & 17 & 0.950 & 0.909 & 0.501 & 0.529 & 0.548 & 0.485 & 0.654 \\
+\midrule
+RBF-SVM & 0 & 0.905 & 0.512 & 0.307 & 0.532 & 0.456 & 0.618 & 0.555 \\
+ & 7 & 0.896 & 0.567 & 0.320 & 0.541 & 0.475 & 0.517 & 0.553 \\
+ & 12 & 0.905 & 0.845 & 0.394 & 0.507 & 0.457 & 0.524 & 0.605 \\
+ & 14 & 0.905 & 0.612 & 0.383 & 0.573 & 0.507 & 0.632 & 0.602 \\
+ & 17 & 0.901 & 0.843 & 0.429 & 0.520 & 0.524 & 0.545 & 0.627 \\
+\midrule
+XGBoost & 0 & 0.909 & 0.897 & 0.494 & 0.451 & 0.452 & 0.441 & 0.607 \\
+ & 7 & 0.932 & 0.739 & 0.597 & 0.566 & 0.568 & 0.437 & 0.640 \\
+ & 12 & 0.922 & 0.839 & 0.572 & 0.480 & 0.531 & 0.437 & 0.630 \\
+ & 14 & 0.923 & 0.818 & 0.579 & 0.512 & 0.552 & 0.418 & 0.634 \\
+ & 17 & 0.923 & 0.870 & 0.588 & 0.521 & 0.525 & 0.418 & 0.641 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
